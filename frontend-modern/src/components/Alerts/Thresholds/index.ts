@@ -8,15 +8,30 @@
 export * from './types';
 
 // Hooks
-export { useCollapsedSections, type UseCollapsedSectionsResult } from './hooks/useCollapsedSections';
+export {
+  useCollapsedSections,
+  type UseCollapsedSectionsResult,
+} from './hooks/useCollapsedSections';
 
 // Components
-export { ThresholdBadge, ThresholdBadgeGroup, type ThresholdBadgeProps, type ThresholdBadgeGroupProps } from './components/ThresholdBadge';
+export {
+  ThresholdBadge,
+  ThresholdBadgeGroup,
+  type ThresholdBadgeProps,
+  type ThresholdBadgeGroupProps,
+} from './components/ThresholdBadge';
 export { ResourceCard, type ResourceCardProps } from './components/ResourceCard';
 export { GlobalDefaultsRow, type GlobalDefaultsRowProps } from './components/GlobalDefaultsRow';
 
 // Sections
-export { CollapsibleSection, SectionActionButton, NestedGroupHeader, type CollapsibleSectionProps, type SectionActionButtonProps, type NestedGroupHeaderProps } from './sections/CollapsibleSection';
+export {
+  CollapsibleSection,
+  SectionActionButton,
+  NestedGroupHeader,
+  type CollapsibleSectionProps,
+  type SectionActionButtonProps,
+  type NestedGroupHeaderProps,
+} from './sections/CollapsibleSection';
 export { ProxmoxNodesSection, type ProxmoxNodesSectionProps } from './sections/ProxmoxNodesSection';
 
 // Re-export existing components for compatibility during migration

@@ -1,5 +1,9 @@
 import { createSignal, createEffect, Show } from 'solid-js';
-import { createLocalStorageBooleanSignal, createLocalStorageStringSignal, STORAGE_KEYS } from '@/utils/localStorage';
+import {
+  createLocalStorageBooleanSignal,
+  createLocalStorageStringSignal,
+  STORAGE_KEYS,
+} from '@/utils/localStorage';
 import { useWebSocket } from '@/App';
 import GithubIcon from 'lucide-solid/icons/github';
 import StarIcon from 'lucide-solid/icons/star';
@@ -17,19 +21,19 @@ export function GitHubStarBanner() {
   // Track if user has dismissed the modal (permanent)
   const [dismissed, setDismissed] = createLocalStorageBooleanSignal(
     STORAGE_KEYS.GITHUB_STAR_DISMISSED,
-    false
+    false,
   );
 
   // Track the first date user had infrastructure connected
   const [firstSeenDate, setFirstSeenDate] = createLocalStorageStringSignal(
     STORAGE_KEYS.GITHUB_STAR_FIRST_SEEN,
-    ''
+    '',
   );
 
   // Track snooze date (when "Maybe later" was clicked, don't show again until this date)
   const [snoozedUntil, setSnoozedUntil] = createLocalStorageStringSignal(
     STORAGE_KEYS.GITHUB_STAR_SNOOZED_UNTIL,
-    ''
+    '',
   );
 
   const [showModal, setShowModal] = createSignal(false);
@@ -135,7 +139,8 @@ export function GitHubStarBanner() {
               Enjoying Pulse?
             </h2>
             <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
-              Pulse is built and maintained by an independent developer. If it's been useful for monitoring your infrastructure, a GitHub star helps more than you'd think.
+              Pulse is built and maintained by an independent developer. If it's been useful for
+              monitoring your infrastructure, a GitHub star helps more than you'd think.
             </p>
 
             {/* Buttons */}

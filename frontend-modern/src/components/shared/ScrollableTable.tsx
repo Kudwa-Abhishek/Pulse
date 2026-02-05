@@ -1,4 +1,12 @@
-import { Component, JSX, createSignal, createEffect, onMount, onCleanup, createMemo } from 'solid-js';
+import {
+  Component,
+  JSX,
+  createSignal,
+  createEffect,
+  onMount,
+  onCleanup,
+  createMemo,
+} from 'solid-js';
 import { Show } from 'solid-js';
 import { useBreakpoint } from '@/hooks/useBreakpoint';
 
@@ -38,7 +46,7 @@ export const ScrollableTable: Component<ScrollableTableProps> = (props) => {
   };
 
   onMount(() => {
-    const initialLeft = props.persistKey ? scrollPositions.get(props.persistKey) ?? 0 : 0;
+    const initialLeft = props.persistKey ? (scrollPositions.get(props.persistKey) ?? 0) : 0;
     if (scrollContainer) {
       scrollContainer.scrollLeft = initialLeft;
     }
@@ -82,9 +90,7 @@ export const ScrollableTable: Component<ScrollableTableProps> = (props) => {
         <style>{`
           .overflow-x-auto::-webkit-scrollbar { display: none; }
         `}</style>
-        <div style={{ 'min-width': effectiveMinWidth() }}>
-          {props.children}
-        </div>
+        <div style={{ 'min-width': effectiveMinWidth() }}>{props.children}</div>
       </div>
 
       {/* Right fade */}

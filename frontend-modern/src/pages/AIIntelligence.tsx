@@ -4,7 +4,16 @@
  * Central hub for Patrol intelligence - AI-powered findings with investigation support.
  */
 
-import { createSignal, createEffect, onMount, onCleanup, createMemo, createResource, For, Show } from 'solid-js';
+import {
+  createSignal,
+  createEffect,
+  onMount,
+  onCleanup,
+  createMemo,
+  createResource,
+  For,
+  Show,
+} from 'solid-js';
 import { aiIntelligenceStore } from '@/stores/aiIntelligence';
 import { FindingsPanel } from '@/components/AI/FindingsPanel';
 import {
@@ -49,7 +58,12 @@ import CheckCircleIcon from 'lucide-solid/icons/check-circle';
 import SettingsIcon from 'lucide-solid/icons/settings';
 import { PulsePatrolLogo } from '@/components/Brand/PulsePatrolLogo';
 import { TogglePrimitive, Toggle } from '@/components/shared/Toggle';
-import { ApprovalBanner, PatrolStatusBar, RunHistoryPanel, CountdownTimer } from '@/components/patrol';
+import {
+  ApprovalBanner,
+  PatrolStatusBar,
+  RunHistoryPanel,
+  CountdownTimer,
+} from '@/components/patrol';
 import { usePatrolStream } from '@/hooks/usePatrolStream';
 import { hasFeature } from '@/stores/license';
 import {
@@ -57,8 +71,6 @@ import {
   formatTriggerReason,
   groupModelsByProvider,
 } from '@/utils/patrolFormat';
-
-
 
 // Schedule presets in minutes
 const SCHEDULE_PRESETS = [
@@ -77,7 +89,9 @@ type PatrolTab = 'findings' | 'history';
 
 export function AIIntelligence() {
   const [activeTab, setActiveTab] = createSignal<PatrolTab>('findings');
-  const [findingsFilterOverride, setFindingsFilterOverride] = createSignal<'all' | 'active' | 'resolved' | 'approvals' | 'attention' | undefined>(undefined);
+  const [findingsFilterOverride, setFindingsFilterOverride] = createSignal<
+    'all' | 'active' | 'resolved' | 'approvals' | 'attention' | undefined
+  >(undefined);
   const [isRefreshing, setIsRefreshing] = createSignal(false);
   const [autonomyLevel, setAutonomyLevel] = createSignal<PatrolAutonomyLevel>('monitor');
   const [isUpdatingAutonomy, setIsUpdatingAutonomy] = createSignal(false);
@@ -150,8 +164,6 @@ export function AIIntelligence() {
   const [isTriggeringPatrol, setIsTriggeringPatrol] = createSignal(false);
   const [alertTriggeredAnalysis, setAlertTriggeredAnalysis] = createSignal<boolean>(false);
 
-
-
   // Re-apply patrol model select value when models load after settings
   // (select value is ignored by the browser if no matching option exists yet)
   createEffect(() => {
@@ -167,10 +179,8 @@ export function AIIntelligence() {
     const model = patrolModel();
     const models = availableModels();
     if (!model || models.length === 0) return false;
-    return !models.some(m => m.id === model);
+    return !models.some((m) => m.id === model);
   });
-
-
 
   // License feature gates
   const alertAnalysisLocked = createMemo(() => !hasFeature('ai_alerts'));
@@ -186,8 +196,6 @@ export function AIIntelligence() {
     }
     return options;
   });
-
-
 
   // Load available models
   async function loadModels() {
@@ -209,7 +217,6 @@ export function AIIntelligence() {
       setPatrolInterval(data.patrol_interval_minutes ?? 360);
       setPatrolEnabledLocal(data.patrol_enabled ?? true);
       setAlertTriggeredAnalysis(!alertAnalysisLocked() && data.alert_triggered_analysis !== false);
-
     } catch (err) {
       console.error('Failed to load AI settings:', err);
     }
@@ -246,7 +253,13 @@ export function AIIntelligence() {
   }
 
   async function handleRunPatrol() {
-    if (isTriggeringPatrol() || !canTriggerPatrol() || manualRunRequested() || patrolStream.isStreaming()) return;
+    if (
+      isTriggeringPatrol() ||
+      !canTriggerPatrol() ||
+      manualRunRequested() ||
+      patrolStream.isStreaming()
+    )
+      return;
     setIsTriggeringPatrol(true);
     setManualRunRequested(true);
 
@@ -336,15 +349,16 @@ export function AIIntelligence() {
     }
   }
 
-
   // Fetch patrol status (license_required reflects auto-fix, not patrol access)
-  const [patrolStatus, { refetch: refetchPatrolStatus }] = createResource<PatrolStatus | null>(async () => {
-    try {
-      return await getPatrolStatus();
-    } catch {
-      return null;
-    }
-  });
+  const [patrolStatus, { refetch: refetchPatrolStatus }] = createResource<PatrolStatus | null>(
+    async () => {
+      try {
+        return await getPatrolStatus();
+      } catch {
+        return null;
+      }
+    },
+  );
 
   const [patrolRunHistory] = createResource(
     () => activityRefreshTrigger(),
@@ -355,7 +369,7 @@ export function AIIntelligence() {
         console.error('Failed to load patrol run history:', err);
         return [];
       }
-    }
+    },
   );
 
   const licenseRequired = createMemo(() => patrolStatus()?.license_required ?? false);
@@ -537,7 +551,7 @@ export function AIIntelligence() {
         refetchPatrolStatus(),
       ]);
       // Trigger refresh of patrol status bar
-      setActivityRefreshTrigger(prev => prev + 1);
+      setActivityRefreshTrigger((prev) => prev + 1);
     } finally {
       setIsRefreshing(false);
     }
@@ -546,18 +560,19 @@ export function AIIntelligence() {
   const summaryStats = () => {
     const allFindings = aiIntelligenceStore.findings;
     // Only count Patrol findings (exclude threshold alerts)
-    const patrolFindings = allFindings.filter(f =>
-      f.source !== 'threshold' && !f.isThreshold && !f.alertId
+    const patrolFindings = allFindings.filter(
+      (f) => f.source !== 'threshold' && !f.isThreshold && !f.alertId,
     );
-    const activeFindings = patrolFindings.filter(f => f.status === 'active');
+    const activeFindings = patrolFindings.filter((f) => f.status === 'active');
 
-    const criticalCount = activeFindings.filter(f => f.severity === 'critical').length;
-    const warningCount = activeFindings.filter(f => f.severity === 'warning').length;
+    const criticalCount = activeFindings.filter((f) => f.severity === 'critical').length;
+    const warningCount = activeFindings.filter((f) => f.severity === 'warning').length;
     const totalActive = activeFindings.length;
-    const fixedCount = patrolFindings.filter(f =>
-      f.investigationOutcome === 'fix_verified' ||
-      f.investigationOutcome === 'fix_executed' ||
-      f.investigationOutcome === 'resolved'
+    const fixedCount = patrolFindings.filter(
+      (f) =>
+        f.investigationOutcome === 'fix_verified' ||
+        f.investigationOutcome === 'fix_executed' ||
+        f.investigationOutcome === 'resolved',
     ).length;
 
     return {
@@ -604,12 +619,23 @@ export function AIIntelligence() {
             {/* Run Patrol Button */}
             <button
               onClick={() => handleRunPatrol()}
-              disabled={isTriggeringPatrol() || !canTriggerPatrol() || manualRunRequested() || patrolStream.isStreaming()}
+              disabled={
+                isTriggeringPatrol() ||
+                !canTriggerPatrol() ||
+                manualRunRequested() ||
+                patrolStream.isStreaming()
+              }
               title={triggerPatrolDisabledReason()}
               class="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 dark:disabled:bg-gray-600 disabled:text-gray-500 rounded-md transition-colors"
             >
-              <PlayIcon class={`w-4 h-4 ${(isTriggeringPatrol() || manualRunRequested() || patrolStream.isStreaming()) ? 'animate-pulse' : ''}`} />
-              {isTriggeringPatrol() ? 'Starting…' : (manualRunRequested() || patrolStream.isStreaming()) ? 'Running…' : 'Run Patrol'}
+              <PlayIcon
+                class={`w-4 h-4 ${isTriggeringPatrol() || manualRunRequested() || patrolStream.isStreaming() ? 'animate-pulse' : ''}`}
+              />
+              {isTriggeringPatrol()
+                ? 'Starting…'
+                : manualRunRequested() || patrolStream.isStreaming()
+                  ? 'Running…'
+                  : 'Run Patrol'}
             </button>
 
             {/* Refresh Button */}
@@ -651,7 +677,11 @@ export function AIIntelligence() {
               onChange={(e) => handleModelChange(e.currentTarget.value)}
               disabled={isUpdatingSettings() || !patrolEnabledLocal()}
               class={`text-xs bg-gray-100 dark:bg-gray-700 border-0 rounded-md py-1 pl-2 pr-6 text-gray-700 dark:text-gray-300 focus:ring-1 focus:ring-blue-500 disabled:opacity-50 ${patrolModelStale() ? 'ring-1 ring-amber-400' : ''}`}
-              title={patrolModelStale() ? `Model "${patrolModel()}" is no longer available. Select a new model.` : ''}
+              title={
+                patrolModelStale()
+                  ? `Model "${patrolModel()}" is no longer available. Select a new model.`
+                  : ''
+              }
             >
               <option value="">Default ({defaultModel().split(':').pop() || 'not set'})</option>
               <Show when={patrolModelStale()}>
@@ -659,15 +689,15 @@ export function AIIntelligence() {
                   {patrolModel().split(':').pop()} (unavailable)
                 </option>
               </Show>
-              {Array.from(groupModelsByProvider(availableModels()).entries()).map(([provider, models]) => (
-                <optgroup label={provider.charAt(0).toUpperCase() + provider.slice(1)}>
-                  {models.map((model) => (
-                    <option value={model.id}>
-                      {model.name || model.id.split(':').pop()}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
+              {Array.from(groupModelsByProvider(availableModels()).entries()).map(
+                ([provider, models]) => (
+                  <optgroup label={provider.charAt(0).toUpperCase() + provider.slice(1)}>
+                    {models.map((model) => (
+                      <option value={model.id}>{model.name || model.id.split(':').pop()}</option>
+                    ))}
+                  </optgroup>
+                ),
+              )}
             </select>
           </div>
 
@@ -683,9 +713,7 @@ export function AIIntelligence() {
               class="text-xs bg-gray-100 dark:bg-gray-700 border-0 rounded-md py-1 pl-2 pr-6 text-gray-700 dark:text-gray-300 focus:ring-1 focus:ring-blue-500 disabled:opacity-50"
             >
               <For each={scheduleOptions()}>
-                {(preset) => (
-                  <option value={preset.value}>{preset.label}</option>
-                )}
+                {(preset) => <option value={preset.value}>{preset.label}</option>}
               </For>
             </select>
           </div>
@@ -696,28 +724,34 @@ export function AIIntelligence() {
           <div class="flex items-center gap-1.5">
             <span class="text-xs text-gray-500 dark:text-gray-400">Mode:</span>
             <div class="flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg p-0.5">
-              <For each={(['monitor', 'approval', 'assisted'] as PatrolAutonomyLevel[])}>
+              <For each={['monitor', 'approval', 'assisted'] as PatrolAutonomyLevel[]}>
                 {(level) => {
                   const isProLocked = () => autoFixLocked() && level === 'assisted';
                   const isDisabled = () => !patrolEnabledLocal() || isProLocked();
                   // Show as active for 'assisted' when actual level is 'assisted' or 'full' (full is assisted + critical toggle)
-                  const isActive = () => level === 'assisted'
-                    ? autonomyLevel() === 'assisted' || autonomyLevel() === 'full'
-                    : autonomyLevel() === level;
+                  const isActive = () =>
+                    level === 'assisted'
+                      ? autonomyLevel() === 'assisted' || autonomyLevel() === 'full'
+                      : autonomyLevel() === level;
 
                   return (
                     <button
                       onClick={() => handleAutonomyChange(level)}
                       disabled={isDisabled()}
                       title={isProLocked() ? 'Upgrade to Pulse Pro for automatic fixes' : undefined}
-                      class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${isActive()
-                        ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
-                        : isDisabled()
-                          ? 'text-gray-400 dark:text-gray-500'
-                          : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-                        } ${isDisabled() ? 'opacity-50 cursor-not-allowed' : ''}`}
+                      class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                        isActive()
+                          ? 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white shadow-sm'
+                          : isDisabled()
+                            ? 'text-gray-400 dark:text-gray-500'
+                            : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                      } ${isDisabled() ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                      {level === 'monitor' ? 'Monitor' : level === 'approval' ? 'Investigate' : 'Auto-fix'}
+                      {level === 'monitor'
+                        ? 'Monitor'
+                        : level === 'approval'
+                          ? 'Investigate'
+                          : 'Auto-fix'}
                     </button>
                   );
                 }}
@@ -729,15 +763,23 @@ export function AIIntelligence() {
                 <div class="space-y-2">
                   <div>
                     <span class="font-semibold text-gray-900 dark:text-white">Monitor</span>
-                    <p class="text-gray-600 dark:text-gray-400">Detect issues only. No investigation or fixes.</p>
+                    <p class="text-gray-600 dark:text-gray-400">
+                      Detect issues only. No investigation or fixes.
+                    </p>
                   </div>
                   <div>
                     <span class="font-semibold text-gray-900 dark:text-white">Investigate</span>
-                    <p class="text-gray-600 dark:text-gray-400">Investigates findings and proposes fixes. All fixes require your approval before execution.</p>
+                    <p class="text-gray-600 dark:text-gray-400">
+                      Investigates findings and proposes fixes. All fixes require your approval
+                      before execution.
+                    </p>
                   </div>
                   <div>
                     <span class="font-semibold text-gray-900 dark:text-white">Auto-fix</span>
-                    <p class="text-gray-600 dark:text-gray-400">Automatically fixes issues and verifies results. By default, critical findings still require approval — configure in ⚙️ settings.</p>
+                    <p class="text-gray-600 dark:text-gray-400">
+                      Automatically fixes issues and verifies results. By default, critical findings
+                      still require approval — configure in ⚙️ settings.
+                    </p>
                   </div>
                 </div>
               </div>
@@ -745,108 +787,142 @@ export function AIIntelligence() {
 
             {/* Advanced Settings Gear — visible to all users with gentle Pro upgrade hints */}
             <div class="relative" ref={advancedSettingsRef}>
-                <button
-                  onClick={() => setShowAdvancedSettings(!showAdvancedSettings())}
-                  disabled={!patrolEnabledLocal()}
-                  class={`p-1 rounded transition-colors ${showAdvancedSettings()
+              <button
+                onClick={() => setShowAdvancedSettings(!showAdvancedSettings())}
+                disabled={!patrolEnabledLocal()}
+                class={`p-1 rounded transition-colors ${
+                  showAdvancedSettings()
                     ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30'
                     : 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-300'
-                    } ${!patrolEnabledLocal() ? 'opacity-50 cursor-not-allowed' : ''}`}
-                  title="Advanced investigation settings"
-                >
-                  <SettingsIcon class="w-4 h-4" />
-                </button>
+                } ${!patrolEnabledLocal() ? 'opacity-50 cursor-not-allowed' : ''}`}
+                title="Advanced investigation settings"
+              >
+                <SettingsIcon class="w-4 h-4" />
+              </button>
 
-                {/* Advanced Settings Popover */}
-                <Show when={showAdvancedSettings()}>
-                  <div class="absolute right-0 top-8 z-50 w-72 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
-                    <div class="flex items-center justify-between mb-3">
-                      <h4 class="text-sm font-semibold text-gray-900 dark:text-white">Advanced Settings</h4>
-                      <button
-                        onClick={() => setShowAdvancedSettings(false)}
-                        class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-                      >
-                        <XIcon class="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div class="space-y-4">
-                      {/* Auto-fix critical issues toggle */}
-                      <div>
-                        <div class="flex items-start justify-between gap-3">
-                          <div class="flex-1">
-                            <label class="text-xs font-medium text-red-600 dark:text-red-400">Auto-fix critical issues</label>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
-                              When enabled, Patrol will automatically fix critical issues without requiring your approval.
-                            </p>
-                          </div>
-                          <Toggle
-                            checked={!autoFixLocked() && fullModeUnlocked()}
-                            onChange={(e) => setFullModeUnlocked(e.currentTarget.checked)}
-                            disabled={autoFixLocked() || !(autonomyLevel() === 'assisted' || autonomyLevel() === 'full')}
-                          />
-                        </div>
-                        <Show when={autoFixLocked()}>
-                          <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
-                            <a class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline" href="https://pulserelay.pro/" target="_blank" rel="noreferrer">Upgrade to Pro</a>
-                            {' '}to unlock auto-fix.
-                          </p>
-                        </Show>
-                        <Show when={!autoFixLocked() && !(autonomyLevel() === 'assisted' || autonomyLevel() === 'full')}>
-                          <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
-                            Select Auto-fix mode to configure this setting.
-                          </p>
-                        </Show>
-                        <Show when={!autoFixLocked() && fullModeUnlocked() && (autonomyLevel() === 'assisted' || autonomyLevel() === 'full')}>
-                          <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-2 flex items-center gap-1">
-                            <ShieldAlertIcon class="w-3 h-3 flex-shrink-0" />
-                            Critical issues will be auto-fixed without approval. Click Save to apply.
-                          </p>
-                        </Show>
-                      </div>
-
-                      {/* Alert-Triggered Analysis */}
-                      <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
-                        <div class="flex items-center justify-between gap-3">
-                          <div class="flex-1">
-                            <label class="text-xs font-medium text-gray-700 dark:text-gray-300">
-                              Alert-Triggered Analysis
-                            </label>
-                            <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
-                              Analyze infrastructure when alerts fire.
-                            </p>
-                          </div>
-                          <Toggle
-                            checked={alertTriggeredAnalysis()}
-                            onChange={(e) => handleAlertTriggeredAnalysisChange(e.currentTarget.checked)}
-                            disabled={isUpdatingSettings() || alertAnalysisLocked()}
-                          />
-                        </div>
-                        <Show when={alertAnalysisLocked()}>
-                          <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
-                            <a class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline" href="https://pulserelay.pro/" target="_blank" rel="noreferrer">Upgrade to Pro</a>
-                            {' '}to enable alert-triggered analysis.
-                          </p>
-                        </Show>
-                      </div>
-
-
-
-                      {/* Save Button (for investigation limits + full mode unlock) */}
-                      <button
-                        onClick={saveAdvancedSettings}
-                        disabled={isSavingAdvanced()}
-                        class="w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center justify-center gap-2"
-                      >
-                        <Show when={isSavingAdvanced()}>
-                          <div class="animate-spin h-3 w-3 border-2 border-white border-t-transparent rounded-full"></div>
-                        </Show>
-                        <Show when={!isSavingAdvanced()}>Save</Show>
-                      </button>
-                    </div>
+              {/* Advanced Settings Popover */}
+              <Show when={showAdvancedSettings()}>
+                <div class="absolute right-0 top-8 z-50 w-72 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700">
+                  <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-semibold text-gray-900 dark:text-white">
+                      Advanced Settings
+                    </h4>
+                    <button
+                      onClick={() => setShowAdvancedSettings(false)}
+                      class="p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                    >
+                      <XIcon class="w-4 h-4" />
+                    </button>
                   </div>
-                </Show>
-              </div>
+
+                  <div class="space-y-4">
+                    {/* Auto-fix critical issues toggle */}
+                    <div>
+                      <div class="flex items-start justify-between gap-3">
+                        <div class="flex-1">
+                          <label class="text-xs font-medium text-red-600 dark:text-red-400">
+                            Auto-fix critical issues
+                          </label>
+                          <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+                            When enabled, Patrol will automatically fix critical issues without
+                            requiring your approval.
+                          </p>
+                        </div>
+                        <Toggle
+                          checked={!autoFixLocked() && fullModeUnlocked()}
+                          onChange={(e) => setFullModeUnlocked(e.currentTarget.checked)}
+                          disabled={
+                            autoFixLocked() ||
+                            !(autonomyLevel() === 'assisted' || autonomyLevel() === 'full')
+                          }
+                        />
+                      </div>
+                      <Show when={autoFixLocked()}>
+                        <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                          <a
+                            class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
+                            href="https://pulserelay.pro/"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Upgrade to Pro
+                          </a>{' '}
+                          to unlock auto-fix.
+                        </p>
+                      </Show>
+                      <Show
+                        when={
+                          !autoFixLocked() &&
+                          !(autonomyLevel() === 'assisted' || autonomyLevel() === 'full')
+                        }
+                      >
+                        <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                          Select Auto-fix mode to configure this setting.
+                        </p>
+                      </Show>
+                      <Show
+                        when={
+                          !autoFixLocked() &&
+                          fullModeUnlocked() &&
+                          (autonomyLevel() === 'assisted' || autonomyLevel() === 'full')
+                        }
+                      >
+                        <p class="text-[10px] text-amber-600 dark:text-amber-400 mt-2 flex items-center gap-1">
+                          <ShieldAlertIcon class="w-3 h-3 flex-shrink-0" />
+                          Critical issues will be auto-fixed without approval. Click Save to apply.
+                        </p>
+                      </Show>
+                    </div>
+
+                    {/* Alert-Triggered Analysis */}
+                    <div class="pt-3 border-t border-gray-200 dark:border-gray-700">
+                      <div class="flex items-center justify-between gap-3">
+                        <div class="flex-1">
+                          <label class="text-xs font-medium text-gray-700 dark:text-gray-300">
+                            Alert-Triggered Analysis
+                          </label>
+                          <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5">
+                            Analyze infrastructure when alerts fire.
+                          </p>
+                        </div>
+                        <Toggle
+                          checked={alertTriggeredAnalysis()}
+                          onChange={(e) =>
+                            handleAlertTriggeredAnalysisChange(e.currentTarget.checked)
+                          }
+                          disabled={isUpdatingSettings() || alertAnalysisLocked()}
+                        />
+                      </div>
+                      <Show when={alertAnalysisLocked()}>
+                        <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
+                          <a
+                            class="text-indigo-600 dark:text-indigo-400 font-medium hover:underline"
+                            href="https://pulserelay.pro/"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            Upgrade to Pro
+                          </a>{' '}
+                          to enable alert-triggered analysis.
+                        </p>
+                      </Show>
+                    </div>
+
+                    {/* Save Button (for investigation limits + full mode unlock) */}
+                    <button
+                      onClick={saveAdvancedSettings}
+                      disabled={isSavingAdvanced()}
+                      class="w-full px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 rounded-lg transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Show when={isSavingAdvanced()}>
+                        <div class="animate-spin h-3 w-3 border-2 border-white border-t-transparent rounded-full"></div>
+                      </Show>
+                      <Show when={!isSavingAdvanced()}>Save</Show>
+                    </button>
+                  </div>
+                </div>
+              </Show>
+            </div>
           </div>
         </div>
       </div>
@@ -880,8 +956,15 @@ export function AIIntelligence() {
         <div class="flex-shrink-0 bg-blue-50 dark:bg-blue-900/20 border-b border-blue-200 dark:border-blue-800 px-3 py-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs text-blue-700 dark:text-blue-300">
-              <a class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline" href={upgradeUrl()} target="_blank" rel="noopener noreferrer">Upgrade to Pro</a>
-              {' '}to unlock automatic fixes and alert-triggered analysis.
+              <a
+                class="text-indigo-600 dark:text-indigo-400 font-semibold hover:underline"
+                href={upgradeUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Upgrade to Pro
+              </a>{' '}
+              to unlock automatic fixes and alert-triggered analysis.
             </p>
           </div>
         </div>
@@ -898,9 +981,7 @@ export function AIIntelligence() {
                 <p class="text-sm font-semibold text-amber-900 dark:text-amber-100">
                   Patrol paused
                 </p>
-                <p class="text-xs text-amber-700 dark:text-amber-300">
-                  {blockedReason()}
-                </p>
+                <p class="text-xs text-amber-700 dark:text-amber-300">{blockedReason()}</p>
                 <Show when={blockedAt()}>
                   <p class="text-[10px] text-amber-700/80 dark:text-amber-300/80">
                     Blocked {formatRelativeTime(blockedAt())}
@@ -932,10 +1013,10 @@ export function AIIntelligence() {
         </div>
       </Show>
 
-
-
       {/* Content */}
-      <div class={`flex-1 overflow-auto p-4 transition-opacity ${!patrolEnabledLocal() ? 'opacity-50 pointer-events-none' : ''}`}>
+      <div
+        class={`flex-1 overflow-auto p-4 transition-opacity ${!patrolEnabledLocal() ? 'opacity-50 pointer-events-none' : ''}`}
+      >
         <div class="space-y-4">
           {/* Approval Banner */}
           <ApprovalBanner
@@ -958,7 +1039,11 @@ export function AIIntelligence() {
 
           {/* Summary Cards */}
           <Show
-            when={summaryStats().criticalFindings > 0 || summaryStats().warningFindings > 0 || summaryStats().fixedCount > 0}
+            when={
+              summaryStats().criticalFindings > 0 ||
+              summaryStats().warningFindings > 0 ||
+              summaryStats().fixedCount > 0
+            }
             fallback={
               <Show when={patrolStatus()?.last_patrol_at}>
                 <div class="flex items-center gap-2 px-4 py-3 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
@@ -972,21 +1057,30 @@ export function AIIntelligence() {
               {/* Critical */}
               <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
                 <div class="flex items-center gap-2">
-                  <div class={`p-1.5 rounded ${summaryStats().criticalFindings > 0
-                    ? 'bg-red-100 dark:bg-red-900/30'
-                    : 'bg-gray-100 dark:bg-gray-700'
-                    }`}>
-                    <ShieldAlertIcon class={`w-4 h-4 ${summaryStats().criticalFindings > 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`} />
+                  <div
+                    class={`p-1.5 rounded ${
+                      summaryStats().criticalFindings > 0
+                        ? 'bg-red-100 dark:bg-red-900/30'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    }`}
+                  >
+                    <ShieldAlertIcon
+                      class={`w-4 h-4 ${
+                        summaryStats().criticalFindings > 0
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    />
                   </div>
                   <div>
                     <p class="text-xs text-gray-500 dark:text-gray-400">Critical</p>
-                    <p class={`text-lg font-bold ${summaryStats().criticalFindings > 0
-                      ? 'text-red-600 dark:text-red-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`}>
+                    <p
+                      class={`text-lg font-bold ${
+                        summaryStats().criticalFindings > 0
+                          ? 'text-red-600 dark:text-red-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    >
                       {summaryStats().criticalFindings}
                     </p>
                   </div>
@@ -996,21 +1090,30 @@ export function AIIntelligence() {
               {/* Warnings */}
               <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
                 <div class="flex items-center gap-2">
-                  <div class={`p-1.5 rounded ${summaryStats().warningFindings > 0
-                    ? 'bg-amber-100 dark:bg-amber-900/30'
-                    : 'bg-gray-100 dark:bg-gray-700'
-                    }`}>
-                    <ActivityIcon class={`w-4 h-4 ${summaryStats().warningFindings > 0
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`} />
+                  <div
+                    class={`p-1.5 rounded ${
+                      summaryStats().warningFindings > 0
+                        ? 'bg-amber-100 dark:bg-amber-900/30'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    }`}
+                  >
+                    <ActivityIcon
+                      class={`w-4 h-4 ${
+                        summaryStats().warningFindings > 0
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    />
                   </div>
                   <div>
                     <p class="text-xs text-gray-500 dark:text-gray-400">Warnings</p>
-                    <p class={`text-lg font-bold ${summaryStats().warningFindings > 0
-                      ? 'text-amber-600 dark:text-amber-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`}>
+                    <p
+                      class={`text-lg font-bold ${
+                        summaryStats().warningFindings > 0
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    >
                       {summaryStats().warningFindings}
                     </p>
                   </div>
@@ -1020,21 +1123,30 @@ export function AIIntelligence() {
               {/* Fixed (issues resolved by Patrol) */}
               <div class="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3">
                 <div class="flex items-center gap-2">
-                  <div class={`p-1.5 rounded ${summaryStats().fixedCount > 0
-                    ? 'bg-green-100 dark:bg-green-900/30'
-                    : 'bg-gray-100 dark:bg-gray-700'
-                    }`}>
-                    <CheckCircleIcon class={`w-4 h-4 ${summaryStats().fixedCount > 0
-                      ? 'text-green-600 dark:text-green-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`} />
+                  <div
+                    class={`p-1.5 rounded ${
+                      summaryStats().fixedCount > 0
+                        ? 'bg-green-100 dark:bg-green-900/30'
+                        : 'bg-gray-100 dark:bg-gray-700'
+                    }`}
+                  >
+                    <CheckCircleIcon
+                      class={`w-4 h-4 ${
+                        summaryStats().fixedCount > 0
+                          ? 'text-green-600 dark:text-green-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    />
                   </div>
                   <div>
                     <p class="text-xs text-gray-500 dark:text-gray-400">Fixed</p>
-                    <p class={`text-lg font-bold ${summaryStats().fixedCount > 0
-                      ? 'text-green-600 dark:text-green-400'
-                      : 'text-gray-400 dark:text-gray-500'
-                      }`}>
+                    <p
+                      class={`text-lg font-bold ${
+                        summaryStats().fixedCount > 0
+                          ? 'text-green-600 dark:text-green-400'
+                          : 'text-gray-400 dark:text-gray-500'
+                      }`}
+                    >
                       {summaryStats().fixedCount}
                     </p>
                   </div>
@@ -1048,28 +1160,36 @@ export function AIIntelligence() {
             <button
               type="button"
               onClick={() => setActiveTab('findings')}
-              class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab() === 'findings'
-                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                }`}
+              class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                activeTab() === 'findings'
+                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+              }`}
             >
               Findings
               <Show when={summaryStats().totalActive > 0}>
-                <span class={`ml-1.5 px-1.5 py-0.5 text-xs rounded-full ${summaryStats().criticalFindings > 0
-                  ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
-                  : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
-                  }`}>
+                <span
+                  class={`ml-1.5 px-1.5 py-0.5 text-xs rounded-full ${
+                    summaryStats().criticalFindings > 0
+                      ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                      : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                  }`}
+                >
                   {summaryStats().totalActive}
                 </span>
               </Show>
             </button>
             <button
               type="button"
-              onClick={() => { setActiveTab('history'); setFindingsFilterOverride(undefined); }}
-              class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${activeTab() === 'history'
-                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
-                }`}
+              onClick={() => {
+                setActiveTab('history');
+                setFindingsFilterOverride(undefined);
+              }}
+              class={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
+                activeTab() === 'history'
+                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                  : 'border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+              }`}
             >
               Run History
               <Show when={displayRunHistory().length > 0}>
@@ -1086,7 +1206,8 @@ export function AIIntelligence() {
               {(run) => (
                 <div class="flex items-center justify-between px-3 py-2 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 text-xs text-blue-700 dark:text-blue-300">
                   <span>
-                    Filtered to run {formatRelativeTime(run().started_at)} ({formatTriggerReason(run().trigger_reason)})
+                    Filtered to run {formatRelativeTime(run().started_at)} (
+                    {formatTriggerReason(run().trigger_reason)})
                   </span>
                   <button
                     type="button"
@@ -1122,7 +1243,6 @@ export function AIIntelligence() {
           </Show>
         </div>
       </div>
-
     </div>
   );
 }

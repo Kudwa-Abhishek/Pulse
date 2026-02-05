@@ -121,12 +121,9 @@ export function createWebSocketStore(url: string) {
       }
 
       const tokenChanged =
-        previous.revokedTokenId &&
-        host.tokenId &&
-        host.tokenId !== previous.revokedTokenId;
+        previous.revokedTokenId && host.tokenId && host.tokenId !== previous.revokedTokenId;
       const tokenUsedAfterRevocation =
-        typeof host.tokenLastUsedAt === 'number' &&
-        host.tokenLastUsedAt >= previous.tokenRevokedAt;
+        typeof host.tokenLastUsedAt === 'number' && host.tokenLastUsedAt >= previous.tokenRevokedAt;
 
       if (tokenChanged || tokenUsedAfterRevocation) {
         return host;
@@ -157,12 +154,9 @@ export function createWebSocketStore(url: string) {
       }
 
       const tokenChanged =
-        previous.revokedTokenId &&
-        host.tokenId &&
-        host.tokenId !== previous.revokedTokenId;
+        previous.revokedTokenId && host.tokenId && host.tokenId !== previous.revokedTokenId;
       const tokenUsedAfterRevocation =
-        typeof host.tokenLastUsedAt === 'number' &&
-        host.tokenLastUsedAt >= previous.tokenRevokedAt;
+        typeof host.tokenLastUsedAt === 'number' && host.tokenLastUsedAt >= previous.tokenRevokedAt;
 
       if (tokenChanged || tokenUsedAfterRevocation) {
         return host;
@@ -340,7 +334,6 @@ export function createWebSocketStore(url: string) {
       // Alerts will come with the initial state broadcast
     };
 
-
     ws.onmessage = (event) => {
       let data;
       try {
@@ -359,393 +352,418 @@ export function createWebSocketStore(url: string) {
         ) {
           // Update state properties individually, but batch the whole payload to
           // reduce reactive recomputations and UI thrash on large updates.
-          if (message.data) batch(() => {
-            // Mark that we've received usable data (initial payload or raw update)
-            if (!initialDataReceived()) {
-              setInitialDataReceived(true);
-            }
+          if (message.data)
+            batch(() => {
+              // Mark that we've received usable data (initial payload or raw update)
+              if (!initialDataReceived()) {
+                setInitialDataReceived(true);
+              }
 
-            // Only update if we have actual data, don't overwrite with empty arrays
-            if (message.data.nodes !== undefined) {
-              logger.debug('[WebSocket] Updating nodes', {
-                count: message.data.nodes?.length || 0,
-              });
-              setState('nodes', reconcile(message.data.nodes, { key: 'id' }));
+              // Only update if we have actual data, don't overwrite with empty arrays
+              if (message.data.nodes !== undefined) {
+                logger.debug('[WebSocket] Updating nodes', {
+                  count: message.data.nodes?.length || 0,
+                });
+                setState('nodes', reconcile(message.data.nodes, { key: 'id' }));
 
-              // Lifecycle cleanup: remove metrics for nodes that disappeared
-              const currentIds = new Set(message.data.nodes?.map((n: any) => n.id).filter(Boolean) || []);
-              pruneMetricsByPrefix(getMetricKeyPrefix('node'), currentIds);
-            }
-            if (message.data.vms !== undefined) {
-              // Transform tags from comma-separated strings to arrays
-              const transformedVMs = message.data.vms.map((vm: VM) => {
-                const originalTags = vm.tags;
-                let transformedTags: string[];
+                // Lifecycle cleanup: remove metrics for nodes that disappeared
+                const currentIds = new Set(
+                  message.data.nodes?.map((n: any) => n.id).filter(Boolean) || [],
+                );
+                pruneMetricsByPrefix(getMetricKeyPrefix('node'), currentIds);
+              }
+              if (message.data.vms !== undefined) {
+                // Transform tags from comma-separated strings to arrays
+                const transformedVMs = message.data.vms.map((vm: VM) => {
+                  const originalTags = vm.tags;
+                  let transformedTags: string[];
 
-                if (originalTags && typeof originalTags === 'string' && originalTags.trim()) {
-                  // String with content - split into array
-                  transformedTags = originalTags
-                    .split(',')
-                    .map((t: string) => t.trim())
-                    .filter((t: string) => t.length > 0);
-                } else if (Array.isArray(originalTags)) {
-                  // Already an array - filter out empty/whitespace-only tags
-                  transformedTags = originalTags.filter(
-                    (tag: string) => typeof tag === 'string' && tag.trim().length > 0,
-                  );
-                } else {
-                  // null, undefined, empty string, or other - convert to empty array
-                  transformedTags = [];
-                }
+                  if (originalTags && typeof originalTags === 'string' && originalTags.trim()) {
+                    // String with content - split into array
+                    transformedTags = originalTags
+                      .split(',')
+                      .map((t: string) => t.trim())
+                      .filter((t: string) => t.length > 0);
+                  } else if (Array.isArray(originalTags)) {
+                    // Already an array - filter out empty/whitespace-only tags
+                    transformedTags = originalTags.filter(
+                      (tag: string) => typeof tag === 'string' && tag.trim().length > 0,
+                    );
+                  } else {
+                    // null, undefined, empty string, or other - convert to empty array
+                    transformedTags = [];
+                  }
 
-                return {
-                  ...vm,
-                  tags: transformedTags,
-                };
-              });
-              setState('vms', reconcile(transformedVMs, { key: 'id' }));
+                  return {
+                    ...vm,
+                    tags: transformedTags,
+                  };
+                });
+                setState('vms', reconcile(transformedVMs, { key: 'id' }));
 
-              // Lifecycle cleanup: remove metrics for VMs that disappeared
-              const vmIds = new Set(transformedVMs.map((vm: VM) => vm.id).filter(Boolean));
-              pruneMetricsByPrefix(getMetricKeyPrefix('vm'), vmIds);
-            }
-            if (message.data.containers !== undefined) {
-              // Transform tags from comma-separated strings to arrays
-              const transformedContainers = message.data.containers.map((container: Container) => {
-                const originalTags = container.tags;
-                let transformedTags: string[];
+                // Lifecycle cleanup: remove metrics for VMs that disappeared
+                const vmIds = new Set(transformedVMs.map((vm: VM) => vm.id).filter(Boolean));
+                pruneMetricsByPrefix(getMetricKeyPrefix('vm'), vmIds);
+              }
+              if (message.data.containers !== undefined) {
+                // Transform tags from comma-separated strings to arrays
+                const transformedContainers = message.data.containers.map(
+                  (container: Container) => {
+                    const originalTags = container.tags;
+                    let transformedTags: string[];
 
-                if (originalTags && typeof originalTags === 'string' && originalTags.trim()) {
-                  // String with content - split into array
-                  transformedTags = originalTags
-                    .split(',')
-                    .map((t: string) => t.trim())
-                    .filter((t: string) => t.length > 0);
-                } else if (Array.isArray(originalTags)) {
-                  // Already an array - filter out empty/whitespace-only tags
-                  transformedTags = originalTags.filter(
-                    (tag: string) => typeof tag === 'string' && tag.trim().length > 0,
-                  );
-                } else {
-                  // null, undefined, empty string, or other - convert to empty array
-                  transformedTags = [];
-                }
+                    if (originalTags && typeof originalTags === 'string' && originalTags.trim()) {
+                      // String with content - split into array
+                      transformedTags = originalTags
+                        .split(',')
+                        .map((t: string) => t.trim())
+                        .filter((t: string) => t.length > 0);
+                    } else if (Array.isArray(originalTags)) {
+                      // Already an array - filter out empty/whitespace-only tags
+                      transformedTags = originalTags.filter(
+                        (tag: string) => typeof tag === 'string' && tag.trim().length > 0,
+                      );
+                    } else {
+                      // null, undefined, empty string, or other - convert to empty array
+                      transformedTags = [];
+                    }
 
-                return {
-                  ...container,
-                  tags: transformedTags,
-                };
-              });
-              setState('containers', reconcile(transformedContainers, { key: 'id' }));
+                    return {
+                      ...container,
+                      tags: transformedTags,
+                    };
+                  },
+                );
+                setState('containers', reconcile(transformedContainers, { key: 'id' }));
 
-              // Lifecycle cleanup: remove metrics for containers that disappeared
-              const containerIds = new Set(transformedContainers.map((c: Container) => c.id).filter(Boolean));
-              pruneMetricsByPrefix(getMetricKeyPrefix('container'), containerIds);
-            }
-            // Process dockerHosts and hosts together to prevent UI flapping.
-            // When a unified agent reports both host and docker data, the UI's
-            // allHosts memo depends on both state.hosts and state.dockerHosts.
-            // Updating them separately causes brief inconsistent states where
-            // the component sees only dockerHosts updated but not hosts yet,
-            // making the agent type badge flap between "Docker" and "Host & Docker".
-            // Fix: batch both updates into a single setState call. See #778.
-            const hasDockerHostsUpdate = message.data.dockerHosts !== undefined && message.data.dockerHosts !== null;
-            const hasHostsUpdate = message.data.hosts !== undefined && message.data.hosts !== null;
+                // Lifecycle cleanup: remove metrics for containers that disappeared
+                const containerIds = new Set(
+                  transformedContainers.map((c: Container) => c.id).filter(Boolean),
+                );
+                pruneMetricsByPrefix(getMetricKeyPrefix('container'), containerIds);
+              }
+              // Process dockerHosts and hosts together to prevent UI flapping.
+              // When a unified agent reports both host and docker data, the UI's
+              // allHosts memo depends on both state.hosts and state.dockerHosts.
+              // Updating them separately causes brief inconsistent states where
+              // the component sees only dockerHosts updated but not hosts yet,
+              // making the agent type badge flap between "Docker" and "Host & Docker".
+              // Fix: batch both updates into a single setState call. See #778.
+              const hasDockerHostsUpdate =
+                message.data.dockerHosts !== undefined && message.data.dockerHosts !== null;
+              const hasHostsUpdate =
+                message.data.hosts !== undefined && message.data.hosts !== null;
 
-            // Prepare dockerHosts data if present
-            let processedDockerHosts: DockerHost[] | null = null;
-            let shouldApplyDockerHosts = false;
+              // Prepare dockerHosts data if present
+              let processedDockerHosts: DockerHost[] | null = null;
+              let shouldApplyDockerHosts = false;
 
-            if (hasDockerHostsUpdate) {
-              if (Array.isArray(message.data.dockerHosts)) {
-                const incomingHosts = message.data.dockerHosts;
-                if (incomingHosts.length === 0) {
-                  consecutiveEmptyDockerUpdates += 1;
+              if (hasDockerHostsUpdate) {
+                if (Array.isArray(message.data.dockerHosts)) {
+                  const incomingHosts = message.data.dockerHosts;
+                  if (incomingHosts.length === 0) {
+                    consecutiveEmptyDockerUpdates += 1;
 
-                  // Check if all existing docker hosts are stale (>60s since lastSeen)
-                  // If so, they're probably really gone - apply the empty update immediately
-                  const now = Date.now();
-                  const staleThresholdMs = 60_000; // 60 seconds
-                  const existingDockerHosts = state.dockerHosts || [];
-                  const allStale = existingDockerHosts.length === 0 || existingDockerHosts.every(
-                    (h) => !h.lastSeen || (now - h.lastSeen) > staleThresholdMs
-                  );
+                    // Check if all existing docker hosts are stale (>60s since lastSeen)
+                    // If so, they're probably really gone - apply the empty update immediately
+                    const now = Date.now();
+                    const staleThresholdMs = 60_000; // 60 seconds
+                    const existingDockerHosts = state.dockerHosts || [];
+                    const allStale =
+                      existingDockerHosts.length === 0 ||
+                      existingDockerHosts.every(
+                        (h) => !h.lastSeen || now - h.lastSeen > staleThresholdMs,
+                      );
 
-                  shouldApplyDockerHosts =
-                    !hasReceivedNonEmptyDockerHosts ||
-                    allStale ||
-                    consecutiveEmptyDockerUpdates >= 3 ||
-                    message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
+                    shouldApplyDockerHosts =
+                      !hasReceivedNonEmptyDockerHosts ||
+                      allStale ||
+                      consecutiveEmptyDockerUpdates >= 3 ||
+                      message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
 
-                  if (shouldApplyDockerHosts) {
+                    if (shouldApplyDockerHosts) {
+                      logger.debug('[WebSocket] Updating dockerHosts', {
+                        count: incomingHosts.length,
+                        reason: allStale ? 'allStale' : 'threshold',
+                      });
+                      processedDockerHosts = mergeDockerHostRevocations(incomingHosts);
+                    } else {
+                      logger.debug('[WebSocket] Skipping transient empty dockerHosts payload', {
+                        streak: consecutiveEmptyDockerUpdates,
+                      });
+                    }
+                  } else {
+                    consecutiveEmptyDockerUpdates = 0;
+                    hasReceivedNonEmptyDockerHosts = true;
+                    shouldApplyDockerHosts = true;
                     logger.debug('[WebSocket] Updating dockerHosts', {
                       count: incomingHosts.length,
-                      reason: allStale ? 'allStale' : 'threshold',
                     });
                     processedDockerHosts = mergeDockerHostRevocations(incomingHosts);
-                  } else {
-                    logger.debug('[WebSocket] Skipping transient empty dockerHosts payload', {
-                      streak: consecutiveEmptyDockerUpdates,
-                    });
                   }
                 } else {
-                  consecutiveEmptyDockerUpdates = 0;
-                  hasReceivedNonEmptyDockerHosts = true;
-                  shouldApplyDockerHosts = true;
-                  logger.debug('[WebSocket] Updating dockerHosts', {
-                    count: incomingHosts.length,
+                  logger.warn('[WebSocket] Received non-array dockerHosts payload', {
+                    type: typeof message.data.dockerHosts,
                   });
-                  processedDockerHosts = mergeDockerHostRevocations(incomingHosts);
                 }
-              } else {
-                logger.warn('[WebSocket] Received non-array dockerHosts payload', {
-                  type: typeof message.data.dockerHosts,
-                });
+              } else if (message.data.dockerHosts === null) {
+                logger.debug('[WebSocket] Received null dockerHosts payload');
               }
-            } else if (message.data.dockerHosts === null) {
-              logger.debug('[WebSocket] Received null dockerHosts payload');
-            }
 
-            // Prepare hosts data if present (with same transient empty protection as dockerHosts)
-            let processedHosts: Host[] | null = null;
-            let shouldApplyHosts = false;
+              // Prepare hosts data if present (with same transient empty protection as dockerHosts)
+              let processedHosts: Host[] | null = null;
+              let shouldApplyHosts = false;
 
-            if (hasHostsUpdate) {
-              if (Array.isArray(message.data.hosts)) {
-                const incomingHosts = message.data.hosts;
-                if (incomingHosts.length === 0) {
-                  consecutiveEmptyHostUpdates += 1;
+              if (hasHostsUpdate) {
+                if (Array.isArray(message.data.hosts)) {
+                  const incomingHosts = message.data.hosts;
+                  if (incomingHosts.length === 0) {
+                    consecutiveEmptyHostUpdates += 1;
 
-                  // Check if all existing hosts are stale (>60s since lastSeen)
-                  // If so, they're probably really gone - apply the empty update immediately
-                  const now = Date.now();
-                  const staleThresholdMs = 60_000; // 60 seconds
-                  const existingHosts = state.hosts || [];
-                  const allHostsStale = existingHosts.length === 0 || existingHosts.every(
-                    (h) => !h.lastSeen || (now - h.lastSeen) > staleThresholdMs
-                  );
+                    // Check if all existing hosts are stale (>60s since lastSeen)
+                    // If so, they're probably really gone - apply the empty update immediately
+                    const now = Date.now();
+                    const staleThresholdMs = 60_000; // 60 seconds
+                    const existingHosts = state.hosts || [];
+                    const allHostsStale =
+                      existingHosts.length === 0 ||
+                      existingHosts.every(
+                        (h) => !h.lastSeen || now - h.lastSeen > staleThresholdMs,
+                      );
 
-                  shouldApplyHosts =
-                    !hasReceivedNonEmptyHosts ||
-                    allHostsStale ||
-                    consecutiveEmptyHostUpdates >= 3 ||
-                    message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
+                    shouldApplyHosts =
+                      !hasReceivedNonEmptyHosts ||
+                      allHostsStale ||
+                      consecutiveEmptyHostUpdates >= 3 ||
+                      message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
 
-                  if (shouldApplyHosts) {
+                    if (shouldApplyHosts) {
+                      logger.debug('[WebSocket] Updating hosts', {
+                        count: incomingHosts.length,
+                        reason: allHostsStale ? 'allStale' : 'threshold',
+                      });
+                      processedHosts = mergeHostRevocations(incomingHosts);
+                    } else {
+                      logger.debug('[WebSocket] Skipping transient empty hosts payload', {
+                        streak: consecutiveEmptyHostUpdates,
+                      });
+                    }
+                  } else {
+                    consecutiveEmptyHostUpdates = 0;
+                    hasReceivedNonEmptyHosts = true;
+                    shouldApplyHosts = true;
                     logger.debug('[WebSocket] Updating hosts', {
                       count: incomingHosts.length,
-                      reason: allHostsStale ? 'allStale' : 'threshold',
                     });
                     processedHosts = mergeHostRevocations(incomingHosts);
-                  } else {
-                    logger.debug('[WebSocket] Skipping transient empty hosts payload', {
-                      streak: consecutiveEmptyHostUpdates,
-                    });
                   }
                 } else {
-                  consecutiveEmptyHostUpdates = 0;
-                  hasReceivedNonEmptyHosts = true;
-                  shouldApplyHosts = true;
-                  logger.debug('[WebSocket] Updating hosts', {
-                    count: incomingHosts.length,
+                  logger.warn('[WebSocket] Received non-array hosts payload', {
+                    type: typeof message.data.hosts,
                   });
-                  processedHosts = mergeHostRevocations(incomingHosts);
                 }
-              } else {
-                logger.warn('[WebSocket] Received non-array hosts payload', {
-                  type: typeof message.data.hosts,
-                });
+              } else if (message.data.hosts === null) {
+                logger.debug('[WebSocket] Received null hosts payload');
               }
-            } else if (message.data.hosts === null) {
-              logger.debug('[WebSocket] Received null hosts payload');
-            }
 
-            // Apply updates - batch together if both are present to prevent flapping
-            if (shouldApplyDockerHosts && shouldApplyHosts) {
-              // Both dockerHosts and hosts in this message - batch them atomically
-              batch(() => {
-                setState('dockerHosts', reconcile(processedDockerHosts!, { key: 'id' }));
-                setState('hosts', reconcile(processedHosts!, { key: 'id' }));
-              });
-
-              // Lifecycle cleanup for Docker hosts and containers
-              const hostIds = new Set(processedDockerHosts!.map((h: DockerHost) => h.id).filter(Boolean));
-              const dockerContainerIds = new Set<string>();
-              processedDockerHosts!.forEach((h: DockerHost) => {
-                h.containers?.forEach((c: any) => {
-                  if (c.id) dockerContainerIds.add(c.id);
+              // Apply updates - batch together if both are present to prevent flapping
+              if (shouldApplyDockerHosts && shouldApplyHosts) {
+                // Both dockerHosts and hosts in this message - batch them atomically
+                batch(() => {
+                  setState('dockerHosts', reconcile(processedDockerHosts!, { key: 'id' }));
+                  setState('hosts', reconcile(processedHosts!, { key: 'id' }));
                 });
-              });
-              pruneMetricsByPrefix(getMetricKeyPrefix('dockerHost'), hostIds);
-              pruneMetricsByPrefix(getMetricKeyPrefix('dockerContainer'), dockerContainerIds);
-            } else {
-              // Update separately if only one is present
-              if (shouldApplyDockerHosts && processedDockerHosts !== null) {
-                setState('dockerHosts', reconcile(processedDockerHosts, { key: 'id' }));
 
                 // Lifecycle cleanup for Docker hosts and containers
-                const hostIds = new Set(processedDockerHosts.map((h: DockerHost) => h.id).filter(Boolean));
+                const hostIds = new Set(
+                  processedDockerHosts!.map((h: DockerHost) => h.id).filter(Boolean),
+                );
                 const dockerContainerIds = new Set<string>();
-                processedDockerHosts.forEach((h: DockerHost) => {
+                processedDockerHosts!.forEach((h: DockerHost) => {
                   h.containers?.forEach((c: any) => {
                     if (c.id) dockerContainerIds.add(c.id);
                   });
                 });
                 pruneMetricsByPrefix(getMetricKeyPrefix('dockerHost'), hostIds);
                 pruneMetricsByPrefix(getMetricKeyPrefix('dockerContainer'), dockerContainerIds);
-              }
-              if (shouldApplyHosts && processedHosts !== null) {
-                setState('hosts', reconcile(processedHosts, { key: 'id' }));
-              }
-            }
+              } else {
+                // Update separately if only one is present
+                if (shouldApplyDockerHosts && processedDockerHosts !== null) {
+                  setState('dockerHosts', reconcile(processedDockerHosts, { key: 'id' }));
 
-            // Sync container update states with host command statuses for real-time progress
-            if (shouldApplyDockerHosts && processedDockerHosts !== null) {
-              processedDockerHosts.forEach((host: DockerHost) => {
-                if (host.command) {
-                  syncWithHostCommand(host.id, host.command);
-                }
-              });
-            }
-            if (message.data.removedDockerHosts !== undefined) {
-              const removed = Array.isArray(message.data.removedDockerHosts)
-                ? (message.data.removedDockerHosts as RemovedDockerHost[])
-                : [];
-              setState('removedDockerHosts', reconcile(removed, { key: 'id' }));
-            }
-            // Process Kubernetes clusters with transient empty payload protection
-            // (same logic as dockerHosts/hosts to prevent UI flapping)
-            if (message.data.kubernetesClusters !== undefined) {
-              if (Array.isArray(message.data.kubernetesClusters)) {
-                const incomingClusters = message.data.kubernetesClusters as KubernetesCluster[];
-                if (incomingClusters.length === 0) {
-                  consecutiveEmptyK8sUpdates += 1;
-
-                  // Check if all existing clusters are stale (>60s since lastSeen)
-                  // If so, they're probably really gone - apply the empty update immediately
-                  const now = Date.now();
-                  const staleThresholdMs = 60_000; // 60 seconds
-                  const existingClusters = state.kubernetesClusters || [];
-                  const allStale = existingClusters.length === 0 || existingClusters.every(
-                    (c) => !c.lastSeen || (now - c.lastSeen) > staleThresholdMs
+                  // Lifecycle cleanup for Docker hosts and containers
+                  const hostIds = new Set(
+                    processedDockerHosts.map((h: DockerHost) => h.id).filter(Boolean),
                   );
+                  const dockerContainerIds = new Set<string>();
+                  processedDockerHosts.forEach((h: DockerHost) => {
+                    h.containers?.forEach((c: any) => {
+                      if (c.id) dockerContainerIds.add(c.id);
+                    });
+                  });
+                  pruneMetricsByPrefix(getMetricKeyPrefix('dockerHost'), hostIds);
+                  pruneMetricsByPrefix(getMetricKeyPrefix('dockerContainer'), dockerContainerIds);
+                }
+                if (shouldApplyHosts && processedHosts !== null) {
+                  setState('hosts', reconcile(processedHosts, { key: 'id' }));
+                }
+              }
 
-                  const shouldApply =
-                    !hasReceivedNonEmptyK8sClusters ||
-                    allStale ||
-                    consecutiveEmptyK8sUpdates >= 3 ||
-                    message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
+              // Sync container update states with host command statuses for real-time progress
+              if (shouldApplyDockerHosts && processedDockerHosts !== null) {
+                processedDockerHosts.forEach((host: DockerHost) => {
+                  if (host.command) {
+                    syncWithHostCommand(host.id, host.command);
+                  }
+                });
+              }
+              if (message.data.removedDockerHosts !== undefined) {
+                const removed = Array.isArray(message.data.removedDockerHosts)
+                  ? (message.data.removedDockerHosts as RemovedDockerHost[])
+                  : [];
+                setState('removedDockerHosts', reconcile(removed, { key: 'id' }));
+              }
+              // Process Kubernetes clusters with transient empty payload protection
+              // (same logic as dockerHosts/hosts to prevent UI flapping)
+              if (message.data.kubernetesClusters !== undefined) {
+                if (Array.isArray(message.data.kubernetesClusters)) {
+                  const incomingClusters = message.data.kubernetesClusters as KubernetesCluster[];
+                  if (incomingClusters.length === 0) {
+                    consecutiveEmptyK8sUpdates += 1;
 
-                  if (shouldApply) {
+                    // Check if all existing clusters are stale (>60s since lastSeen)
+                    // If so, they're probably really gone - apply the empty update immediately
+                    const now = Date.now();
+                    const staleThresholdMs = 60_000; // 60 seconds
+                    const existingClusters = state.kubernetesClusters || [];
+                    const allStale =
+                      existingClusters.length === 0 ||
+                      existingClusters.every(
+                        (c) => !c.lastSeen || now - c.lastSeen > staleThresholdMs,
+                      );
+
+                    const shouldApply =
+                      !hasReceivedNonEmptyK8sClusters ||
+                      allStale ||
+                      consecutiveEmptyK8sUpdates >= 3 ||
+                      message.type === WEBSOCKET.MESSAGE_TYPES.INITIAL_STATE;
+
+                    if (shouldApply) {
+                      logger.debug('[WebSocket] Updating kubernetesClusters', {
+                        count: incomingClusters.length,
+                        reason: allStale ? 'allStale' : 'threshold',
+                      });
+                      setState('kubernetesClusters', reconcile(incomingClusters, { key: 'id' }));
+                    } else {
+                      logger.debug(
+                        '[WebSocket] Skipping transient empty kubernetesClusters payload',
+                        {
+                          streak: consecutiveEmptyK8sUpdates,
+                        },
+                      );
+                    }
+                  } else {
+                    consecutiveEmptyK8sUpdates = 0;
+                    hasReceivedNonEmptyK8sClusters = true;
                     logger.debug('[WebSocket] Updating kubernetesClusters', {
                       count: incomingClusters.length,
-                      reason: allStale ? 'allStale' : 'threshold',
                     });
                     setState('kubernetesClusters', reconcile(incomingClusters, { key: 'id' }));
-                  } else {
-                    logger.debug('[WebSocket] Skipping transient empty kubernetesClusters payload', {
-                      streak: consecutiveEmptyK8sUpdates,
-                    });
                   }
                 } else {
-                  consecutiveEmptyK8sUpdates = 0;
-                  hasReceivedNonEmptyK8sClusters = true;
-                  logger.debug('[WebSocket] Updating kubernetesClusters', {
-                    count: incomingClusters.length,
+                  logger.warn('[WebSocket] Received non-array kubernetesClusters payload', {
+                    type: typeof message.data.kubernetesClusters,
                   });
-                  setState('kubernetesClusters', reconcile(incomingClusters, { key: 'id' }));
                 }
-              } else {
-                logger.warn('[WebSocket] Received non-array kubernetesClusters payload', {
-                  type: typeof message.data.kubernetesClusters,
-                });
               }
-            }
-            if (message.data.removedKubernetesClusters !== undefined) {
-              const removed = Array.isArray(message.data.removedKubernetesClusters)
-                ? (message.data.removedKubernetesClusters as RemovedKubernetesCluster[])
-                : [];
-              setState('removedKubernetesClusters', reconcile(removed, { key: 'id' }));
-            }
-            if (message.data.storage !== undefined) setState('storage', reconcile(message.data.storage, { key: 'id' }));
-            if (message.data.cephClusters !== undefined)
-              setState('cephClusters', reconcile(message.data.cephClusters, { key: 'id' }));
-            if (message.data.pbs !== undefined) setState('pbs', reconcile(message.data.pbs, { key: 'id' }));
-            if (message.data.pmg !== undefined) setState('pmg', reconcile(message.data.pmg, { key: 'id' }));
-            if (message.data.replicationJobs !== undefined)
-              setState('replicationJobs', reconcile(message.data.replicationJobs, { key: 'id' }));
-            if (message.data.backups !== undefined) {
-              setState('backups', message.data.backups);
-              if (message.data.backups.pve !== undefined)
-                setState('pveBackups', message.data.backups.pve);
-              if (message.data.backups.pbs !== undefined)
-                setState('pbsBackups', message.data.backups.pbs);
-              if (message.data.backups.pmg !== undefined)
-                setState('pmgBackups', message.data.backups.pmg);
-            }
-            if (message.data.pbsBackups !== undefined)
-              setState('pbsBackups', message.data.pbsBackups);
-            if (message.data.pmgBackups !== undefined)
-              setState('pmgBackups', message.data.pmgBackups);
-            if (message.data.metrics !== undefined) setState('metrics', message.data.metrics);
-            if (message.data.pveBackups !== undefined)
-              setState('pveBackups', message.data.pveBackups);
-            if (message.data.performance !== undefined)
-              setState('performance', message.data.performance);
-            if (message.data.connectionHealth !== undefined)
-              setState('connectionHealth', message.data.connectionHealth);
-            if (message.data.stats !== undefined) setState('stats', message.data.stats);
-            if (message.data.physicalDisks !== undefined)
-              setState('physicalDisks', reconcile(message.data.physicalDisks, { key: 'id' }));
-            // Handle unified resources
-            if (message.data.resources !== undefined) {
-              logger.debug('[WebSocket] Updating resources', {
-                count: message.data.resources?.length || 0,
-                types: [...new Set(message.data.resources?.map((r: any) => r.type) || [])],
-              });
-              setState('resources', reconcile(message.data.resources, { key: 'id' }));
-            }
-            // Sync active alerts from state
-            if (message.data.activeAlerts !== undefined) {
-              const newAlerts: Record<string, Alert> = {};
-              if (message.data.activeAlerts && Array.isArray(message.data.activeAlerts)) {
-                message.data.activeAlerts.forEach((alert: Alert) => {
-                  newAlerts[alert.id] = alert;
-                });
+              if (message.data.removedKubernetesClusters !== undefined) {
+                const removed = Array.isArray(message.data.removedKubernetesClusters)
+                  ? (message.data.removedKubernetesClusters as RemovedKubernetesCluster[])
+                  : [];
+                setState('removedKubernetesClusters', reconcile(removed, { key: 'id' }));
               }
-
-              lastActiveAlertsPayload = newAlerts;
-              applyActiveAlerts(alertsEnabled ? newAlerts : {});
-            }
-            // Sync recently resolved alerts
-            if (message.data.recentlyResolved !== undefined) {
-              // Received recentlyResolved update
-
-              // Update resolved alerts atomically to prevent race conditions
-              const newResolvedAlerts: Record<string, ResolvedAlert> = {};
-              if (message.data.recentlyResolved && Array.isArray(message.data.recentlyResolved)) {
-                message.data.recentlyResolved.forEach((alert: ResolvedAlert) => {
-                  newResolvedAlerts[alert.id] = alert;
-                });
+              if (message.data.storage !== undefined)
+                setState('storage', reconcile(message.data.storage, { key: 'id' }));
+              if (message.data.cephClusters !== undefined)
+                setState('cephClusters', reconcile(message.data.cephClusters, { key: 'id' }));
+              if (message.data.pbs !== undefined)
+                setState('pbs', reconcile(message.data.pbs, { key: 'id' }));
+              if (message.data.pmg !== undefined)
+                setState('pmg', reconcile(message.data.pmg, { key: 'id' }));
+              if (message.data.replicationJobs !== undefined)
+                setState('replicationJobs', reconcile(message.data.replicationJobs, { key: 'id' }));
+              if (message.data.backups !== undefined) {
+                setState('backups', message.data.backups);
+                if (message.data.backups.pve !== undefined)
+                  setState('pveBackups', message.data.backups.pve);
+                if (message.data.backups.pbs !== undefined)
+                  setState('pbsBackups', message.data.backups.pbs);
+                if (message.data.backups.pmg !== undefined)
+                  setState('pmgBackups', message.data.backups.pmg);
               }
-
-              // Clear existing resolved alerts and set new ones
-              const currentResolvedIds = Object.keys(recentlyResolved);
-              currentResolvedIds.forEach((id) => {
-                if (!newResolvedAlerts[id]) {
-                  setRecentlyResolved(id, undefined as unknown as ResolvedAlert);
+              if (message.data.pbsBackups !== undefined)
+                setState('pbsBackups', message.data.pbsBackups);
+              if (message.data.pmgBackups !== undefined)
+                setState('pmgBackups', message.data.pmgBackups);
+              if (message.data.metrics !== undefined) setState('metrics', message.data.metrics);
+              if (message.data.pveBackups !== undefined)
+                setState('pveBackups', message.data.pveBackups);
+              if (message.data.performance !== undefined)
+                setState('performance', message.data.performance);
+              if (message.data.connectionHealth !== undefined)
+                setState('connectionHealth', message.data.connectionHealth);
+              if (message.data.stats !== undefined) setState('stats', message.data.stats);
+              if (message.data.physicalDisks !== undefined)
+                setState('physicalDisks', reconcile(message.data.physicalDisks, { key: 'id' }));
+              // Handle unified resources
+              if (message.data.resources !== undefined) {
+                logger.debug('[WebSocket] Updating resources', {
+                  count: message.data.resources?.length || 0,
+                  types: [...new Set(message.data.resources?.map((r: any) => r.type) || [])],
+                });
+                setState('resources', reconcile(message.data.resources, { key: 'id' }));
+              }
+              // Sync active alerts from state
+              if (message.data.activeAlerts !== undefined) {
+                const newAlerts: Record<string, Alert> = {};
+                if (message.data.activeAlerts && Array.isArray(message.data.activeAlerts)) {
+                  message.data.activeAlerts.forEach((alert: Alert) => {
+                    newAlerts[alert.id] = alert;
+                  });
                 }
-              });
 
-              // Add new resolved alerts
-              Object.entries(newResolvedAlerts).forEach(([id, alert]) => {
-                setRecentlyResolved(id, alert);
-              });
+                lastActiveAlertsPayload = newAlerts;
+                applyActiveAlerts(alertsEnabled ? newAlerts : {});
+              }
+              // Sync recently resolved alerts
+              if (message.data.recentlyResolved !== undefined) {
+                // Received recentlyResolved update
 
-              // Updated recentlyResolved
-            }
-            setState('lastUpdate', message.data.lastUpdate || new Date().toISOString());
-          });
+                // Update resolved alerts atomically to prevent race conditions
+                const newResolvedAlerts: Record<string, ResolvedAlert> = {};
+                if (message.data.recentlyResolved && Array.isArray(message.data.recentlyResolved)) {
+                  message.data.recentlyResolved.forEach((alert: ResolvedAlert) => {
+                    newResolvedAlerts[alert.id] = alert;
+                  });
+                }
+
+                // Clear existing resolved alerts and set new ones
+                const currentResolvedIds = Object.keys(recentlyResolved);
+                currentResolvedIds.forEach((id) => {
+                  if (!newResolvedAlerts[id]) {
+                    setRecentlyResolved(id, undefined as unknown as ResolvedAlert);
+                  }
+                });
+
+                // Add new resolved alerts
+                Object.entries(newResolvedAlerts).forEach(([id, alert]) => {
+                  setRecentlyResolved(id, alert);
+                });
+
+                // Updated recentlyResolved
+              }
+              setState('lastUpdate', message.data.lastUpdate || new Date().toISOString());
+            });
           logger.debug('message', {
             type: message.type,
             hasData: !!message.data,
@@ -813,9 +831,12 @@ export function createWebSocketStore(url: string) {
             scanning: false,
             timestamp: message.data?.timestamp,
           });
-        } else if ((message as {type: string}).type === 'ai_discovery_progress') {
+        } else if ((message as { type: string }).type === 'ai_discovery_progress') {
           // AI-powered discovery progress update
-          eventBus.emit('ai_discovery_progress', (message as {data: unknown}).data as import('../types/discovery').DiscoveryProgress);
+          eventBus.emit(
+            'ai_discovery_progress',
+            (message as { data: unknown }).data as import('../types/discovery').DiscoveryProgress,
+          );
         } else if (message.type === 'settingsUpdate') {
           // Settings have been updated (e.g., theme change)
           if (message.data?.theme) {

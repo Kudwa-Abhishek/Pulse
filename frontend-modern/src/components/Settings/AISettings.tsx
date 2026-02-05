@@ -43,7 +43,12 @@ function getProviderFromModelId(modelId: string): string {
     return modelId.substring(0, colonIndex);
   }
   // Default detection for models without prefix
-  if (modelId.includes('claude') || modelId.includes('opus') || modelId.includes('sonnet') || modelId.includes('haiku')) {
+  if (
+    modelId.includes('claude') ||
+    modelId.includes('opus') ||
+    modelId.includes('sonnet') ||
+    modelId.includes('haiku')
+  ) {
     return 'anthropic';
   }
   if (modelId.includes('gpt') || modelId.includes('o1') || modelId.includes('o3')) {
@@ -62,12 +67,18 @@ function getProviderFromModelId(modelId: string): string {
 function isProviderConfigured(provider: string, settings: AISettingsType | null): boolean {
   if (!settings) return false;
   switch (provider) {
-    case 'anthropic': return settings.anthropic_configured;
-    case 'openai': return settings.openai_configured;
-    case 'deepseek': return settings.deepseek_configured;
-    case 'gemini': return settings.gemini_configured;
-    case 'ollama': return settings.ollama_configured;
-    default: return false;
+    case 'anthropic':
+      return settings.anthropic_configured;
+    case 'openai':
+      return settings.openai_configured;
+    case 'deepseek':
+      return settings.deepseek_configured;
+    case 'gemini':
+      return settings.gemini_configured;
+    case 'ollama':
+      return settings.ollama_configured;
+    default:
+      return false;
   }
 }
 
@@ -78,7 +89,9 @@ function isModelProviderConfigured(modelId: string, settings: AISettingsType | n
 }
 
 // Group models by provider for optgroup rendering
-function groupModelsByProvider(models: { id: string; name: string; description?: string }[]): Map<string, { id: string; name: string; description?: string }[]> {
+function groupModelsByProvider(
+  models: { id: string; name: string; description?: string }[],
+): Map<string, { id: string; name: string; description?: string }[]> {
   const grouped = new Map<string, { id: string; name: string; description?: string }[]>();
 
   for (const model of models) {
@@ -99,7 +112,9 @@ export const AISettings: Component = () => {
   const [testing, setTesting] = createSignal(false);
 
   // Dynamic model list from provider API
-  const [availableModels, setAvailableModels] = createSignal<{ id: string; name: string; description?: string }[]>([]);
+  const [availableModels, setAvailableModels] = createSignal<
+    { id: string; name: string; description?: string }[]
+  >([]);
   const [modelsLoading, setModelsLoading] = createSignal(false);
 
   const [chatSessions, setChatSessions] = createSignal<ChatSession[]>([]);
@@ -114,11 +129,17 @@ export const AISettings: Component = () => {
   const [diffSessionLabel, setDiffSessionLabel] = createSignal('');
 
   // Accordion state for provider configuration sections
-  const [expandedProviders, setExpandedProviders] = createSignal<Set<AIProvider>>(new Set(['anthropic']));
+  const [expandedProviders, setExpandedProviders] = createSignal<Set<AIProvider>>(
+    new Set(['anthropic']),
+  );
 
   // Per-provider test state
   const [testingProvider, setTestingProvider] = createSignal<string | null>(null);
-  const [providerTestResult, setProviderTestResult] = createSignal<{ provider: string; success: boolean; message: string } | null>(null);
+  const [providerTestResult, setProviderTestResult] = createSignal<{
+    provider: string;
+    success: boolean;
+    message: string;
+  } | null>(null);
   const hasAutoFixFeature = createMemo(() => hasFeature('ai_autofix'));
   const autoFixLocked = createMemo(() => !hasAutoFixFeature());
 
@@ -127,7 +148,9 @@ export const AISettings: Component = () => {
 
   // First-time setup modal state
   const [showSetupModal, setShowSetupModal] = createSignal(false);
-  const [setupProvider, setSetupProvider] = createSignal<'anthropic' | 'openai' | 'deepseek' | 'gemini' | 'ollama'>('anthropic');
+  const [setupProvider, setSetupProvider] = createSignal<
+    'anthropic' | 'openai' | 'deepseek' | 'gemini' | 'ollama'
+  >('anthropic');
   const [setupApiKey, setSetupApiKey] = createSignal('');
   const [setupOllamaUrl, setSetupOllamaUrl] = createSignal('http://localhost:11434');
   const [setupSaving, setSetupSaving] = createSignal(false);
@@ -369,7 +392,7 @@ export const AISettings: Component = () => {
       setDiffFiles(files);
       setDiffSummary(diff.summary || '');
       const session = selectedChatSession();
-      setDiffSessionLabel(session ? (session.title || 'Untitled session') : 'Selected session');
+      setDiffSessionLabel(session ? session.title || 'Untitled session' : 'Selected session');
       setShowDiffModal(true);
     } catch (error) {
       logger.error('[AISettings] Failed to get session diff:', error);
@@ -439,10 +462,10 @@ export const AISettings: Component = () => {
     loadSettings();
   } else if (oauthError) {
     const errorMessages: Record<string, string> = {
-      'missing_params': 'OAuth callback missing required parameters',
-      'invalid_state': 'Invalid OAuth state - please try again',
-      'token_exchange_failed': 'Failed to complete authentication with Claude',
-      'save_failed': 'Failed to save OAuth credentials',
+      missing_params: 'OAuth callback missing required parameters',
+      invalid_state: 'Invalid OAuth state - please try again',
+      token_exchange_failed: 'Failed to complete authentication with Claude',
+      save_failed: 'Failed to save OAuth credentials',
     };
     notificationStore.error(errorMessages[oauthError] || `OAuth error: ${oauthError}`);
     // Clean up URL
@@ -471,7 +494,7 @@ export const AISettings: Component = () => {
         if (!isAddingCredential) {
           notificationStore.error(
             `Cannot save: Model "${selectedModel}" requires ${PROVIDER_DISPLAY_NAMES[modelProvider] || modelProvider} to be configured. ` +
-            `Please add an API key for ${PROVIDER_DISPLAY_NAMES[modelProvider] || modelProvider} or select a different model.`
+              `Please add an API key for ${PROVIDER_DISPLAY_NAMES[modelProvider] || modelProvider} or select a different model.`,
           );
           return;
         }
@@ -549,7 +572,10 @@ export const AISettings: Component = () => {
       }
       // Always include Ollama URL if it has a value and differs from what's saved
       // Compare against actual saved value (empty string if not set), not a prefilled default
-      if (form.ollamaBaseUrl.trim() && form.ollamaBaseUrl.trim() !== (settings()?.ollama_base_url || '')) {
+      if (
+        form.ollamaBaseUrl.trim() &&
+        form.ollamaBaseUrl.trim() !== (settings()?.ollama_base_url || '')
+      ) {
         payload.ollama_base_url = form.ollamaBaseUrl.trim();
       }
       if (form.openaiBaseUrl !== (settings()?.openai_base_url || '')) {
@@ -609,7 +635,8 @@ export const AISettings: Component = () => {
       aiChatStore.notifySettingsChanged();
     } catch (error) {
       logger.error('[AISettings] Failed to save settings:', error);
-      const message = error instanceof Error ? error.message : 'Failed to save Pulse Assistant settings';
+      const message =
+        error instanceof Error ? error.message : 'Failed to save Pulse Assistant settings';
       notificationStore.error(message);
     } finally {
       setSaving(false);
@@ -658,7 +685,13 @@ export const AISettings: Component = () => {
   const handleClearProvider = async (provider: string) => {
     // Check if this is the last configured provider
     const s = settings();
-    const configuredCount = [s?.anthropic_configured, s?.openai_configured, s?.deepseek_configured, s?.gemini_configured, s?.ollama_configured].filter(Boolean).length;
+    const configuredCount = [
+      s?.anthropic_configured,
+      s?.openai_configured,
+      s?.deepseek_configured,
+      s?.gemini_configured,
+      s?.ollama_configured,
+    ].filter(Boolean).length;
     const isLastProvider = configuredCount === 1 && isProviderConfigured(provider, s);
 
     // Check if current model uses this provider
@@ -737,48 +770,56 @@ export const AISettings: Component = () => {
             />
           </svg>
         }
-        action={
-          (() => {
-            const s = settings();
-            const hasConfiguredProvider = s && (s.anthropic_configured || s.openai_configured || s.deepseek_configured || s.ollama_configured);
+        action={(() => {
+          const s = settings();
+          const hasConfiguredProvider =
+            s &&
+            (s.anthropic_configured ||
+              s.openai_configured ||
+              s.deepseek_configured ||
+              s.ollama_configured);
 
-            return (
-              <Toggle
-                checked={form.enabled}
-                onChange={async (event) => {
-                  const newValue = event.currentTarget.checked;
-                  // Show setup modal if trying to enable without a configured provider
-                  if (newValue && !hasConfiguredProvider) {
-                    event.currentTarget.checked = false;
-                    setShowSetupModal(true);
-                    return;
-                  }
-                  setForm('enabled', newValue);
-                  // Auto-save the enabled toggle immediately
-                  try {
-                    const updated = await AIAPI.updateSettings({ enabled: newValue });
-                    setSettings(updated);
-                    notificationStore.success(newValue ? 'Pulse Assistant enabled' : 'Pulse Assistant disabled');
-                    aiChatStore.notifySettingsChanged();
-                  } catch (error) {
-                    // Revert on failure
-                    setForm('enabled', !newValue);
-                    logger.error('[AISettings] Failed to toggle AI:', error);
-                    const message = error instanceof Error ? error.message : 'Failed to update Pulse Assistant setting';
-                    notificationStore.error(message);
-                  }
-                }}
-                disabled={loading() || saving()}
-                containerClass="items-center gap-2"
-                label={
-                  <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
-                    {form.enabled ? 'Enabled' : 'Disabled'}
-                  </span>
+          return (
+            <Toggle
+              checked={form.enabled}
+              onChange={async (event) => {
+                const newValue = event.currentTarget.checked;
+                // Show setup modal if trying to enable without a configured provider
+                if (newValue && !hasConfiguredProvider) {
+                  event.currentTarget.checked = false;
+                  setShowSetupModal(true);
+                  return;
                 }
-              />
-            );
-          })()
-        }
+                setForm('enabled', newValue);
+                // Auto-save the enabled toggle immediately
+                try {
+                  const updated = await AIAPI.updateSettings({ enabled: newValue });
+                  setSettings(updated);
+                  notificationStore.success(
+                    newValue ? 'Pulse Assistant enabled' : 'Pulse Assistant disabled',
+                  );
+                  aiChatStore.notifySettingsChanged();
+                } catch (error) {
+                  // Revert on failure
+                  setForm('enabled', !newValue);
+                  logger.error('[AISettings] Failed to toggle AI:', error);
+                  const message =
+                    error instanceof Error
+                      ? error.message
+                      : 'Failed to update Pulse Assistant setting';
+                  notificationStore.error(message);
+                }
+              }}
+              disabled={loading() || saving()}
+              containerClass="items-center gap-2"
+              label={
+                <span class="text-xs font-medium text-gray-600 dark:text-gray-300">
+                  {form.enabled ? 'Enabled' : 'Disabled'}
+                </span>
+              }
+            />
+          );
+        })()}
       >
         <form class="space-y-6" onSubmit={handleSave}>
           <Show when={loading()}>
@@ -791,8 +832,18 @@ export const AISettings: Component = () => {
           <Show when={!loading()}>
             <Show when={form.enabled}>
               <div class="flex items-start gap-2 text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 mb-4">
-                <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-4 h-4 mt-0.5 shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <span>
                   Patrol runs automatically every{' '}
@@ -800,13 +851,13 @@ export const AISettings: Component = () => {
                     ? `${Math.round(form.patrolIntervalMinutes / 60)} hour${Math.round(form.patrolIntervalMinutes / 60) === 1 ? '' : 's'}`
                     : `${form.patrolIntervalMinutes} minute${form.patrolIntervalMinutes === 1 ? '' : 's'}`}{' '}
                   to monitor your infrastructure.{' '}
-                    <button
-                      type="button"
-                      class="underline hover:text-blue-800 dark:hover:text-blue-300"
-                      onClick={() => navigate('/ai')}
-                    >
-                      Configure schedule & autonomy
-                    </button>
+                  <button
+                    type="button"
+                    class="underline hover:text-blue-800 dark:hover:text-blue-300"
+                    onClick={() => navigate('/ai')}
+                  >
+                    Configure schedule & autonomy
+                  </button>
                 </span>
               </div>
             </Show>
@@ -816,7 +867,9 @@ export const AISettings: Component = () => {
                 <div class="flex items-center justify-between mb-1">
                   <label class={labelClass()}>
                     Default Model
-                    {modelsLoading() && <span class="ml-2 text-xs text-gray-500">(loading...)</span>}
+                    {modelsLoading() && (
+                      <span class="ml-2 text-xs text-gray-500">(loading...)</span>
+                    )}
                   </label>
                   <button
                     type="button"
@@ -825,33 +878,50 @@ export const AISettings: Component = () => {
                     class="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 disabled:opacity-50 flex items-center gap-1"
                     title="Refresh model list from all configured providers"
                   >
-                    <svg class={`w-3 h-3 ${modelsLoading() ? 'animate-spin' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    <svg
+                      class={`w-3 h-3 ${modelsLoading() ? 'animate-spin' : ''}`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                      />
                     </svg>
                     Refresh
                   </button>
                 </div>
-                <Show when={availableModels().length > 0} fallback={
-                  <input
-                    type="text"
-                    value={form.model}
-                    onInput={(e) => setForm('model', e.currentTarget.value)}
-                    placeholder="Configure a provider below to see available models"
-                    class={controlClass()}
-                    disabled={saving()}
-                  />
-                }>
+                <Show
+                  when={availableModels().length > 0}
+                  fallback={
+                    <input
+                      type="text"
+                      value={form.model}
+                      onInput={(e) => setForm('model', e.currentTarget.value)}
+                      placeholder="Configure a provider below to see available models"
+                      class={controlClass()}
+                      disabled={saving()}
+                    />
+                  }
+                >
                   <select
                     value={form.model}
                     onChange={(e) => setForm('model', e.currentTarget.value)}
                     class={controlClass()}
                     disabled={saving()}
                   >
-                    <Show when={!form.model || !availableModels().some(m => m.id === form.model)}>
+                    <Show when={!form.model || !availableModels().some((m) => m.id === form.model)}>
                       <option value={form.model}>{form.model || 'Select a model...'}</option>
                     </Show>
                     {/* Show configured providers first */}
-                    <For each={Array.from(groupModelsByProvider(availableModels()).entries()).filter(([p]) => isProviderConfigured(p, settings()))}>
+                    <For
+                      each={Array.from(groupModelsByProvider(availableModels()).entries()).filter(
+                        ([p]) => isProviderConfigured(p, settings()),
+                      )}
+                    >
                       {([provider, models]) => (
                         <optgroup label={PROVIDER_DISPLAY_NAMES[provider] || provider}>
                           <For each={models}>
@@ -865,12 +935,22 @@ export const AISettings: Component = () => {
                       )}
                     </For>
                     {/* Show unconfigured providers in a separate section with warning */}
-                    <For each={Array.from(groupModelsByProvider(availableModels()).entries()).filter(([p]) => !isProviderConfigured(p, settings()))}>
+                    <For
+                      each={Array.from(groupModelsByProvider(availableModels()).entries()).filter(
+                        ([p]) => !isProviderConfigured(p, settings()),
+                      )}
+                    >
                       {([provider, models]) => (
-                        <optgroup label={`⚠️ ${PROVIDER_DISPLAY_NAMES[provider] || provider} (not configured)`}>
+                        <optgroup
+                          label={`⚠️ ${PROVIDER_DISPLAY_NAMES[provider] || provider} (not configured)`}
+                        >
                           <For each={models}>
                             {(model) => (
-                              <option value={model.id} selected={model.id === form.model} class="text-gray-400">
+                              <option
+                                value={model.id}
+                                selected={model.id === form.model}
+                                class="text-gray-400"
+                              >
                                 {model.name || model.id.split(':').pop()}
                               </option>
                             )}
@@ -883,11 +963,23 @@ export const AISettings: Component = () => {
                 {/* Warning if selected model's provider is not configured */}
                 <Show when={form.model && !isModelProviderConfigured(form.model, settings())}>
                   <p class="text-xs text-amber-600 dark:text-amber-400 mt-1 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    <svg
+                      class="w-3.5 h-3.5 flex-shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+                      />
                     </svg>
-                    This model requires {PROVIDER_DISPLAY_NAMES[getProviderFromModelId(form.model)] || getProviderFromModelId(form.model)} to be configured.
-                    Add an API key below or select a different model.
+                    This model requires{' '}
+                    {PROVIDER_DISPLAY_NAMES[getProviderFromModelId(form.model)] ||
+                      getProviderFromModelId(form.model)}{' '}
+                    to be configured. Add an API key below or select a different model.
                   </p>
                 </Show>
               </div>
@@ -900,16 +992,40 @@ export const AISettings: Component = () => {
                   onClick={() => setShowAdvancedModels(!showAdvancedModels())}
                 >
                   <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    <svg
+                      class="w-4 h-4 text-gray-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                      />
                     </svg>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Advanced Model Selection</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Advanced Model Selection
+                    </span>
                     <Show when={form.chatModel || form.patrolModel}>
-                      <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">Customized</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                        Customized
+                      </span>
                     </Show>
                   </div>
-                  <svg class={`w-4 h-4 text-gray-500 transition-transform ${showAdvancedModels() ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <svg
+                    class={`w-4 h-4 text-gray-500 transition-transform ${showAdvancedModels() ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
                 <Show when={showAdvancedModels()}>
@@ -919,26 +1035,37 @@ export const AISettings: Component = () => {
                     </p>
                     {/* Chat Model */}
                     <div>
-                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-0.5">Chat Model (Interactive)</label>
-                      <p class="text-[11px] text-gray-400 dark:text-gray-500 mb-1">Used for chat and fix execution — a more capable model is recommended.</p>
-                      <Show when={availableModels().length > 0} fallback={
-                        <input
-                          type="text"
-                          value={form.chatModel}
-                          onInput={(e) => setForm('chatModel', e.currentTarget.value)}
-                          placeholder="Use default model"
-                          class={controlClass()}
-                          disabled={saving()}
-                        />
-                      }>
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                        Chat Model (Interactive)
+                      </label>
+                      <p class="text-[11px] text-gray-400 dark:text-gray-500 mb-1">
+                        Used for chat and fix execution — a more capable model is recommended.
+                      </p>
+                      <Show
+                        when={availableModels().length > 0}
+                        fallback={
+                          <input
+                            type="text"
+                            value={form.chatModel}
+                            onInput={(e) => setForm('chatModel', e.currentTarget.value)}
+                            placeholder="Use default model"
+                            class={controlClass()}
+                            disabled={saving()}
+                          />
+                        }
+                      >
                         <select
                           value={form.chatModel}
                           onChange={(e) => setForm('chatModel', e.currentTarget.value)}
                           class={controlClass()}
                           disabled={saving()}
                         >
-                          <option value="">Use default ({form.model?.split(':').pop() || 'not set'})</option>
-                          <For each={Array.from(groupModelsByProvider(availableModels()).entries())}>
+                          <option value="">
+                            Use default ({form.model?.split(':').pop() || 'not set'})
+                          </option>
+                          <For
+                            each={Array.from(groupModelsByProvider(availableModels()).entries())}
+                          >
                             {([provider, models]) => (
                               <optgroup label={PROVIDER_DISPLAY_NAMES[provider] || provider}>
                                 <For each={models}>
@@ -956,26 +1083,37 @@ export const AISettings: Component = () => {
                     </div>
                     {/* Patrol Model */}
                     <div>
-                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-0.5">Patrol Model (Background)</label>
-                      <p class="text-[11px] text-gray-400 dark:text-gray-500 mb-1">Runs frequently for detection — a smaller, cheaper model keeps costs low.</p>
-                      <Show when={availableModels().length > 0} fallback={
-                        <input
-                          type="text"
-                          value={form.patrolModel}
-                          onInput={(e) => setForm('patrolModel', e.currentTarget.value)}
-                          placeholder="Use default model"
-                          class={controlClass()}
-                          disabled={saving()}
-                        />
-                      }>
+                      <label class="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-0.5">
+                        Patrol Model (Background)
+                      </label>
+                      <p class="text-[11px] text-gray-400 dark:text-gray-500 mb-1">
+                        Runs frequently for detection — a smaller, cheaper model keeps costs low.
+                      </p>
+                      <Show
+                        when={availableModels().length > 0}
+                        fallback={
+                          <input
+                            type="text"
+                            value={form.patrolModel}
+                            onInput={(e) => setForm('patrolModel', e.currentTarget.value)}
+                            placeholder="Use default model"
+                            class={controlClass()}
+                            disabled={saving()}
+                          />
+                        }
+                      >
                         <select
                           value={form.patrolModel}
                           onChange={(e) => setForm('patrolModel', e.currentTarget.value)}
                           class={controlClass()}
                           disabled={saving()}
                         >
-                          <option value="">Use default ({form.model?.split(':').pop() || 'not set'})</option>
-                          <For each={Array.from(groupModelsByProvider(availableModels()).entries())}>
+                          <option value="">
+                            Use default ({form.model?.split(':').pop() || 'not set'})
+                          </option>
+                          <For
+                            each={Array.from(groupModelsByProvider(availableModels()).entries())}
+                          >
                             {([provider, models]) => (
                               <optgroup label={PROVIDER_DISPLAY_NAMES[provider] || provider}>
                                 <For each={models}>
@@ -996,23 +1134,38 @@ export const AISettings: Component = () => {
               </div>
 
               {/* Provider Configuration - Configure API keys for all providers */}
-              <div class={`${formField} p-5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40`}>
+              <div
+                class={`${formField} p-5 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40`}
+              >
                 <div class="mb-3">
                   <h4 class="font-medium text-gray-900 dark:text-white flex items-center gap-2">
-                    <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                    <svg
+                      class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                      />
                     </svg>
                     Provider Configuration
                   </h4>
                   <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                    Configure API keys for each provider you want to use. Models from all configured providers will appear in the model selectors.
+                    Configure API keys for each provider you want to use. Models from all configured
+                    providers will appear in the model selectors.
                   </p>
                 </div>
 
                 {/* Provider Accordions */}
                 <div class="space-y-2">
                   {/* Anthropic */}
-                  <div class={`border rounded-lg overflow-hidden ${settings()?.anthropic_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <div
+                    class={`border rounded-lg overflow-hidden ${settings()?.anthropic_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}
+                  >
                     <button
                       type="button"
                       class="w-full px-3 py-2 flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -1027,11 +1180,23 @@ export const AISettings: Component = () => {
                       <div class="flex items-center gap-2">
                         <span class="font-medium text-sm">Anthropic</span>
                         <Show when={settings()?.anthropic_configured}>
-                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">Configured</span>
+                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
+                            Configured
+                          </span>
                         </Show>
                       </div>
-                      <svg class={`w-4 h-4 transition-transform ${expandedProviders().has('anthropic') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <svg
+                        class={`w-4 h-4 transition-transform ${expandedProviders().has('anthropic') ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
                     <Show when={expandedProviders().has('anthropic')}>
@@ -1040,13 +1205,24 @@ export const AISettings: Component = () => {
                           type="password"
                           value={form.anthropicApiKey}
                           onInput={(e) => setForm('anthropicApiKey', e.currentTarget.value)}
-                          placeholder={settings()?.anthropic_configured ? '••••••••••• (configured)' : 'sk-ant-...'}
+                          placeholder={
+                            settings()?.anthropic_configured
+                              ? '••••••••••• (configured)'
+                              : 'sk-ant-...'
+                          }
                           class={controlClass()}
                           disabled={saving()}
                         />
                         <div class="flex items-center justify-between">
                           <p class="text-xs text-gray-500">
-                            <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">Get API key →</a>
+                            <a
+                              href="https://console.anthropic.com/settings/keys"
+                              target="_blank"
+                              rel="noopener"
+                              class="text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Get API key →
+                            </a>
                           </p>
                           <Show when={settings()?.anthropic_configured}>
                             <div class="flex gap-1">
@@ -1071,7 +1247,9 @@ export const AISettings: Component = () => {
                           </Show>
                         </div>
                         <Show when={providerTestResult()?.provider === 'anthropic'}>
-                          <p class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}>
+                          <p
+                            class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}
+                          >
                             {providerTestResult()?.message}
                           </p>
                         </Show>
@@ -1080,7 +1258,9 @@ export const AISettings: Component = () => {
                   </div>
 
                   {/* OpenAI */}
-                  <div class={`border rounded-lg overflow-hidden ${settings()?.openai_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <div
+                    class={`border rounded-lg overflow-hidden ${settings()?.openai_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}
+                  >
                     <button
                       type="button"
                       class="w-full px-3 py-2 flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -1095,11 +1275,23 @@ export const AISettings: Component = () => {
                       <div class="flex items-center gap-2">
                         <span class="font-medium text-sm">OpenAI</span>
                         <Show when={settings()?.openai_configured}>
-                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">Configured</span>
+                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
+                            Configured
+                          </span>
                         </Show>
                       </div>
-                      <svg class={`w-4 h-4 transition-transform ${expandedProviders().has('openai') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <svg
+                        class={`w-4 h-4 transition-transform ${expandedProviders().has('openai') ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
                     <Show when={expandedProviders().has('openai')}>
@@ -1108,7 +1300,9 @@ export const AISettings: Component = () => {
                           type="password"
                           value={form.openaiApiKey}
                           onInput={(e) => setForm('openaiApiKey', e.currentTarget.value)}
-                          placeholder={settings()?.openai_configured ? '••••••••••• (configured)' : 'sk-...'}
+                          placeholder={
+                            settings()?.openai_configured ? '••••••••••• (configured)' : 'sk-...'
+                          }
                           class={controlClass()}
                           disabled={saving()}
                         />
@@ -1128,7 +1322,14 @@ export const AISettings: Component = () => {
                         </div>
                         <div class="flex items-center justify-between">
                           <p class="text-xs text-gray-500">
-                            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">Get API key →</a>
+                            <a
+                              href="https://platform.openai.com/api-keys"
+                              target="_blank"
+                              rel="noopener"
+                              class="text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Get API key →
+                            </a>
                           </p>
                           <Show when={settings()?.openai_configured}>
                             <div class="flex gap-1">
@@ -1153,7 +1354,9 @@ export const AISettings: Component = () => {
                           </Show>
                         </div>
                         <Show when={providerTestResult()?.provider === 'openai'}>
-                          <p class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}>
+                          <p
+                            class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}
+                          >
                             {providerTestResult()?.message}
                           </p>
                         </Show>
@@ -1162,7 +1365,9 @@ export const AISettings: Component = () => {
                   </div>
 
                   {/* DeepSeek */}
-                  <div class={`border rounded-lg overflow-hidden ${settings()?.deepseek_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <div
+                    class={`border rounded-lg overflow-hidden ${settings()?.deepseek_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}
+                  >
                     <button
                       type="button"
                       class="w-full px-3 py-2 flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -1177,11 +1382,23 @@ export const AISettings: Component = () => {
                       <div class="flex items-center gap-2">
                         <span class="font-medium text-sm">DeepSeek</span>
                         <Show when={settings()?.deepseek_configured}>
-                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">Configured</span>
+                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
+                            Configured
+                          </span>
                         </Show>
                       </div>
-                      <svg class={`w-4 h-4 transition-transform ${expandedProviders().has('deepseek') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <svg
+                        class={`w-4 h-4 transition-transform ${expandedProviders().has('deepseek') ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
                     <Show when={expandedProviders().has('deepseek')}>
@@ -1190,13 +1407,22 @@ export const AISettings: Component = () => {
                           type="password"
                           value={form.deepseekApiKey}
                           onInput={(e) => setForm('deepseekApiKey', e.currentTarget.value)}
-                          placeholder={settings()?.deepseek_configured ? '••••••••••• (configured)' : 'sk-...'}
+                          placeholder={
+                            settings()?.deepseek_configured ? '••••••••••• (configured)' : 'sk-...'
+                          }
                           class={controlClass()}
                           disabled={saving()}
                         />
                         <div class="flex items-center justify-between">
                           <p class="text-xs text-gray-500">
-                            <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">Get API key →</a>
+                            <a
+                              href="https://platform.deepseek.com/api_keys"
+                              target="_blank"
+                              rel="noopener"
+                              class="text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Get API key →
+                            </a>
                           </p>
                           <Show when={settings()?.deepseek_configured}>
                             <div class="flex gap-1">
@@ -1221,7 +1447,9 @@ export const AISettings: Component = () => {
                           </Show>
                         </div>
                         <Show when={providerTestResult()?.provider === 'deepseek'}>
-                          <p class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}>
+                          <p
+                            class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}
+                          >
                             {providerTestResult()?.message}
                           </p>
                         </Show>
@@ -1230,7 +1458,9 @@ export const AISettings: Component = () => {
                   </div>
 
                   {/* Google Gemini */}
-                  <div class={`border rounded-lg overflow-hidden ${settings()?.gemini_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <div
+                    class={`border rounded-lg overflow-hidden ${settings()?.gemini_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}
+                  >
                     <button
                       type="button"
                       class="w-full px-3 py-2 flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -1245,11 +1475,23 @@ export const AISettings: Component = () => {
                       <div class="flex items-center gap-2">
                         <span class="font-medium text-sm">Google Gemini</span>
                         <Show when={settings()?.gemini_configured}>
-                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">Configured</span>
+                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
+                            Configured
+                          </span>
                         </Show>
                       </div>
-                      <svg class={`w-4 h-4 transition-transform ${expandedProviders().has('gemini') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <svg
+                        class={`w-4 h-4 transition-transform ${expandedProviders().has('gemini') ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
                     <Show when={expandedProviders().has('gemini')}>
@@ -1258,13 +1500,22 @@ export const AISettings: Component = () => {
                           type="password"
                           value={form.geminiApiKey}
                           onInput={(e) => setForm('geminiApiKey', e.currentTarget.value)}
-                          placeholder={settings()?.gemini_configured ? '••••••••••• (configured)' : 'AIza...'}
+                          placeholder={
+                            settings()?.gemini_configured ? '••••••••••• (configured)' : 'AIza...'
+                          }
                           class={controlClass()}
                           disabled={saving()}
                         />
                         <div class="flex items-center justify-between">
                           <p class="text-xs text-gray-500">
-                            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">Get API key →</a>
+                            <a
+                              href="https://aistudio.google.com/app/apikey"
+                              target="_blank"
+                              rel="noopener"
+                              class="text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Get API key →
+                            </a>
                           </p>
                           <Show when={settings()?.gemini_configured}>
                             <div class="flex gap-1">
@@ -1289,7 +1540,9 @@ export const AISettings: Component = () => {
                           </Show>
                         </div>
                         <Show when={providerTestResult()?.provider === 'gemini'}>
-                          <p class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}>
+                          <p
+                            class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}
+                          >
                             {providerTestResult()?.message}
                           </p>
                         </Show>
@@ -1298,7 +1551,9 @@ export const AISettings: Component = () => {
                   </div>
 
                   {/* Ollama */}
-                  <div class={`border rounded-lg overflow-hidden ${settings()?.ollama_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}>
+                  <div
+                    class={`border rounded-lg overflow-hidden ${settings()?.ollama_configured ? 'border-green-300 dark:border-green-700' : 'border-gray-200 dark:border-gray-700'}`}
+                  >
                     <button
                       type="button"
                       class="w-full px-3 py-2 flex items-center justify-between bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
@@ -1313,11 +1568,23 @@ export const AISettings: Component = () => {
                       <div class="flex items-center gap-2">
                         <span class="font-medium text-sm">Ollama</span>
                         <Show when={settings()?.ollama_configured}>
-                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">Available</span>
+                          <span class="px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
+                            Available
+                          </span>
                         </Show>
                       </div>
-                      <svg class={`w-4 h-4 transition-transform ${expandedProviders().has('ollama') ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      <svg
+                        class={`w-4 h-4 transition-transform ${expandedProviders().has('ollama') ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
                       </svg>
                     </button>
                     <Show when={expandedProviders().has('ollama')}>
@@ -1338,7 +1605,14 @@ export const AISettings: Component = () => {
                         </div>
                         <div class="flex items-center justify-between">
                           <p class="text-xs text-gray-500">
-                            <a href="https://ollama.ai" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 hover:underline">Learn about Ollama →</a>
+                            <a
+                              href="https://ollama.ai"
+                              target="_blank"
+                              rel="noopener"
+                              class="text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              Learn about Ollama →
+                            </a>
                             <span class="text-gray-400"> · Free & local</span>
                           </p>
                           <Show when={settings()?.ollama_configured}>
@@ -1364,7 +1638,9 @@ export const AISettings: Component = () => {
                           </Show>
                         </div>
                         <Show when={providerTestResult()?.provider === 'ollama'}>
-                          <p class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}>
+                          <p
+                            class={`text-xs ${providerTestResult()?.success ? 'text-green-600' : 'text-red-600'}`}
+                          >
                             {providerTestResult()?.message}
                           </p>
                         </Show>
@@ -1382,22 +1658,48 @@ export const AISettings: Component = () => {
                   onClick={() => setShowDiscoverySettings(!showDiscoverySettings())}
                 >
                   <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-cyan-600 dark:text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    <svg
+                      class="w-4 h-4 text-cyan-600 dark:text-cyan-400"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                      />
                     </svg>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Discovery Settings</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Discovery Settings
+                    </span>
                     {/* Summary badges */}
                     <Show when={form.discoveryEnabled}>
                       <span class="px-1.5 py-0.5 text-[10px] font-medium bg-cyan-100 dark:bg-cyan-800 text-cyan-700 dark:text-cyan-300 rounded">
-                        {form.discoveryIntervalHours > 0 ? `${form.discoveryIntervalHours}h` : 'Manual'}
+                        {form.discoveryIntervalHours > 0
+                          ? `${form.discoveryIntervalHours}h`
+                          : 'Manual'}
                       </span>
                     </Show>
                     <Show when={!form.discoveryEnabled}>
-                      <span class="px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded">Off</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-400 rounded">
+                        Off
+                      </span>
                     </Show>
                   </div>
-                  <svg class={`w-4 h-4 text-gray-500 transition-transform ${showDiscoverySettings() ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <svg
+                    class={`w-4 h-4 text-gray-500 transition-transform ${showDiscoverySettings() ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
                 <Show when={showDiscoverySettings()}>
@@ -1406,11 +1708,20 @@ export const AISettings: Component = () => {
                     <div class="flex items-center justify-between gap-2">
                       <label class="text-xs font-medium text-gray-600 dark:text-gray-400 flex items-center gap-1.5">
                         Enable Discovery
-                        <HelpIcon inline={{ title: "What is Discovery?", description: "Discovery scans your VMs, containers, and Docker hosts to identify what services are running (databases, web servers, etc.), their versions, and how to access them. This information helps Pulse AI give you accurate troubleshooting commands and understand your infrastructure." }} size="xs" />
+                        <HelpIcon
+                          inline={{
+                            title: 'What is Discovery?',
+                            description:
+                              'Discovery scans your VMs, containers, and Docker hosts to identify what services are running (databases, web servers, etc.), their versions, and how to access them. This information helps Pulse AI give you accurate troubleshooting commands and understand your infrastructure.',
+                          }}
+                          size="xs"
+                        />
                       </label>
                       <Toggle
                         checked={form.discoveryEnabled}
-                        onChange={(event) => setForm('discoveryEnabled', event.currentTarget.checked)}
+                        onChange={(event) =>
+                          setForm('discoveryEnabled', event.currentTarget.checked)
+                        }
                         disabled={saving()}
                       />
                     </div>
@@ -1419,11 +1730,15 @@ export const AISettings: Component = () => {
                     <Show when={form.discoveryEnabled}>
                       <div class="flex flex-col gap-1">
                         <div class="flex items-center gap-3">
-                          <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-32 flex-shrink-0">Scan Interval</label>
+                          <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-32 flex-shrink-0">
+                            Scan Interval
+                          </label>
                           <select
                             class="flex-1 px-2 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-700"
                             value={form.discoveryIntervalHours}
-                            onChange={(e) => setForm('discoveryIntervalHours', parseInt(e.currentTarget.value, 10))}
+                            onChange={(e) =>
+                              setForm('discoveryIntervalHours', parseInt(e.currentTarget.value, 10))
+                            }
                             disabled={saving()}
                           >
                             <option value={0}>Manual only</option>
@@ -1443,7 +1758,9 @@ export const AISettings: Component = () => {
                     </Show>
 
                     <p class="text-[10px] text-gray-500 dark:text-gray-400">
-                      💡 Without Discovery, Pulse AI won't know what's running where. With it enabled, AI can suggest correct commands like "docker exec mydb psql..." instead of generic advice.
+                      💡 Without Discovery, Pulse AI won't know what's running where. With it
+                      enabled, AI can suggest correct commands like "docker exec mydb psql..."
+                      instead of generic advice.
                     </p>
                   </div>
                 </Show>
@@ -1451,12 +1768,26 @@ export const AISettings: Component = () => {
 
               {/* Usage Cost Controls - Compact */}
               <div class="flex items-center gap-3 p-3 rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20">
-                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <label class="text-xs font-medium text-gray-700 dark:text-gray-300">30-day Budget</label>
+                <label class="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  30-day Budget
+                </label>
                 <div class="relative flex-shrink-0">
-                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xs">$</span>
+                  <span class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400 text-xs">
+                    $
+                  </span>
                   <input
                     type="number"
                     class="w-24 pl-5 pr-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800"
@@ -1469,19 +1800,35 @@ export const AISettings: Component = () => {
                   />
                 </div>
                 <Show when={parseFloat(form.costBudgetUSD30d) > 0}>
-                  <span class="text-xs text-gray-500">≈ ${(parseFloat(form.costBudgetUSD30d) / 30).toFixed(2)}/day</span>
+                  <span class="text-xs text-gray-500">
+                    ≈ ${(parseFloat(form.costBudgetUSD30d) / 30).toFixed(2)}/day
+                  </span>
                 </Show>
                 <Show when={!form.costBudgetUSD30d || parseFloat(form.costBudgetUSD30d) === 0}>
-                  <span class="text-[10px] text-amber-600 dark:text-amber-400">💡 Set budget for alerts</span>
+                  <span class="text-[10px] text-amber-600 dark:text-amber-400">
+                    💡 Set budget for alerts
+                  </span>
                 </Show>
               </div>
 
               {/* Request Timeout - For slow Ollama hardware */}
               <div class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/40">
-                <svg class="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg
+                  class="w-4 h-4 text-gray-500 dark:text-gray-400 flex-shrink-0"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
-                <label class="text-xs font-medium text-gray-700 dark:text-gray-300">Request Timeout</label>
+                <label class="text-xs font-medium text-gray-700 dark:text-gray-300">
+                  Request Timeout
+                </label>
                 <input
                   type="number"
                   class="w-20 px-2 py-1.5 text-sm border border-gray-300 dark:border-gray-600 rounded bg-white dark:bg-gray-800"
@@ -1508,19 +1855,36 @@ export const AISettings: Component = () => {
               </p>
 
               {/* Pulse Permission Level */}
-              <div class={`space-y-3 p-4 rounded-lg border ${form.controlLevel === 'autonomous' ? 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20' : 'border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20'}`}>
+              <div
+                class={`space-y-3 p-4 rounded-lg border ${form.controlLevel === 'autonomous' ? 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20' : 'border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/20'}`}
+              >
                 <div class="flex items-center gap-2">
-                  <svg class="w-4 h-4 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  <svg
+                    class="w-4 h-4 text-purple-600 dark:text-purple-400"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                    />
                   </svg>
-                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Pulse Permission Level</span>
+                  <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    Pulse Permission Level
+                  </span>
                   <Show when={form.controlLevel !== 'read_only'}>
-                    <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${form.controlLevel === 'autonomous'
-                      ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'
-                      : form.controlLevel === 'controlled'
-                        ? 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300'
-                        : 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
-                      }`}>
+                    <span
+                      class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                        form.controlLevel === 'autonomous'
+                          ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'
+                          : form.controlLevel === 'controlled'
+                            ? 'bg-amber-100 dark:bg-amber-900 text-amber-700 dark:text-amber-300'
+                            : 'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
+                      }`}
+                    >
                       {form.controlLevel}
                     </span>
                   </Show>
@@ -1528,7 +1892,9 @@ export const AISettings: Component = () => {
 
                 {/* Permission Level */}
                 <div class="flex items-center gap-3">
-                  <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-28 flex-shrink-0">Permission</label>
+                  <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-28 flex-shrink-0">
+                    Permission
+                  </label>
                   <select
                     value={form.controlLevel}
                     onChange={(e) => setForm('controlLevel', e.currentTarget.value as ControlLevel)}
@@ -1536,18 +1902,34 @@ export const AISettings: Component = () => {
                     disabled={saving()}
                   >
                     <option value="read_only">Read Only - Pulse Assistant can only observe</option>
-                    <option value="controlled">Controlled - Pulse Assistant executes with your approval</option>
-                    <option value="autonomous">Autonomous - Pulse Assistant executes without approval (Pro)</option>
+                    <option value="controlled">
+                      Controlled - Pulse Assistant executes with your approval
+                    </option>
+                    <option value="autonomous">
+                      Autonomous - Pulse Assistant executes without approval (Pro)
+                    </option>
                   </select>
                 </div>
                 <p class="text-[10px] text-gray-500 dark:text-gray-400 ml-[7.5rem]">
-                  {form.controlLevel === 'read_only' && '🔒 Pulse Assistant can only query and observe - no commands or control actions'}
-                  {form.controlLevel === 'controlled' && '✅ Pulse Assistant can execute commands and control VMs/containers with your approval'}
-                  {form.controlLevel === 'autonomous' && '⚠️ Pulse Assistant executes all commands and control actions without asking'}
+                  {form.controlLevel === 'read_only' &&
+                    '🔒 Pulse Assistant can only query and observe - no commands or control actions'}
+                  {form.controlLevel === 'controlled' &&
+                    '✅ Pulse Assistant can execute commands and control VMs/containers with your approval'}
+                  {form.controlLevel === 'autonomous' &&
+                    '⚠️ Pulse Assistant executes all commands and control actions without asking'}
                 </p>
                 <Show when={form.controlLevel === 'autonomous'}>
                   <div class="p-2 bg-amber-100/50 dark:bg-amber-900/30 rounded border border-amber-200 dark:border-amber-800 text-[10px] text-amber-800 dark:text-amber-200">
-                    <strong>Legal Disclaimer:</strong> Model-driven systems can hallucinate. You are responsible for any damage caused by autonomous actions. See <a href="https://github.com/rcourtman/Pulse/blob/main/TERMS.md" target="_blank" class="underline">Terms of Service</a>.
+                    <strong>Legal Disclaimer:</strong> Model-driven systems can hallucinate. You are
+                    responsible for any damage caused by autonomous actions. See{' '}
+                    <a
+                      href="https://github.com/rcourtman/Pulse/blob/main/TERMS.md"
+                      target="_blank"
+                      class="underline"
+                    >
+                      Terms of Service
+                    </a>
+                    .
                   </div>
                 </Show>
                 <Show when={form.controlLevel === 'autonomous' && autoFixLocked()}>
@@ -1567,7 +1949,9 @@ export const AISettings: Component = () => {
                 {/* Protected Guests - Only show if control is enabled */}
                 <Show when={form.controlLevel !== 'read_only'}>
                   <div class="flex items-start gap-3 pt-2 border-t border-purple-200 dark:border-purple-700">
-                    <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-28 flex-shrink-0 pt-1">Protected</label>
+                    <label class="text-xs font-medium text-gray-600 dark:text-gray-400 w-28 flex-shrink-0 pt-1">
+                      Protected
+                    </label>
                     <div class="flex-1">
                       <input
                         type="text"
@@ -1599,22 +1983,47 @@ export const AISettings: Component = () => {
                   }}
                 >
                   <div class="flex items-center gap-2">
-                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                    <svg
+                      class="w-4 h-4 text-gray-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"
+                      />
                     </svg>
-                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Chat Session Maintenance</span>
+                    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      Chat Session Maintenance
+                    </span>
                   </div>
-                  <svg class={`w-4 h-4 text-gray-500 transition-transform ${showChatMaintenance() ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  <svg
+                    class={`w-4 h-4 text-gray-500 transition-transform ${showChatMaintenance() ? 'rotate-180' : ''}`}
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
                   </svg>
                 </button>
                 <Show when={showChatMaintenance()}>
                   <div class="px-3 py-3 bg-white dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-700 space-y-3">
                     <p class="text-xs text-gray-500 dark:text-gray-400">
-                      Use this panel to summarize, inspect, or revert a specific chat session. It does not change your default Pulse Assistant settings.
+                      Use this panel to summarize, inspect, or revert a specific chat session. It
+                      does not change your default Pulse Assistant settings.
                     </p>
                     <div class="flex items-center justify-between">
-                      <label class="text-xs font-medium text-gray-600 dark:text-gray-400">Session</label>
+                      <label class="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        Session
+                      </label>
                       <button
                         type="button"
                         onClick={loadChatSessions}
@@ -1626,7 +2035,9 @@ export const AISettings: Component = () => {
                     </div>
 
                     <Show when={chatSessionsLoading()}>
-                      <div class="text-xs text-gray-500 dark:text-gray-400">Loading chat sessions...</div>
+                      <div class="text-xs text-gray-500 dark:text-gray-400">
+                        Loading chat sessions...
+                      </div>
                     </Show>
                     <Show when={!chatSessionsLoading()}>
                       <Show when={chatSessionsError()}>
@@ -1649,15 +2060,14 @@ export const AISettings: Component = () => {
                           >
                             <For each={chatSessions()}>
                               {(session) => (
-                                <option value={session.id}>
-                                  {formatSessionLabel(session)}
-                                </option>
+                                <option value={session.id}>{formatSessionLabel(session)}</option>
                               )}
                             </For>
                           </select>
                           <Show when={selectedChatSession()}>
                             <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-1">
-                              Last updated {new Date(selectedChatSession()!.updated_at).toLocaleString()}
+                              Last updated{' '}
+                              {new Date(selectedChatSession()!.updated_at).toLocaleString()}
                             </p>
                           </Show>
                         </Show>
@@ -1671,7 +2081,9 @@ export const AISettings: Component = () => {
                         disabled={!selectedSessionId() || sessionActionLoading() !== null}
                         class="px-3 py-1.5 text-xs font-medium rounded border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50"
                       >
-                        {sessionActionLoading() === 'summarize' ? 'Summarizing...' : 'Summarize context'}
+                        {sessionActionLoading() === 'summarize'
+                          ? 'Summarizing...'
+                          : 'Summarize context'}
                       </button>
                       <button
                         type="button"
@@ -1696,20 +2108,21 @@ export const AISettings: Component = () => {
                   </div>
                 </Show>
               </div>
-
             </div>
 
             {/* Status indicator */}
             <Show when={settings()}>
               <div
-                class={`flex items-center gap-2 p-3 rounded-lg ${settings()?.configured
-                  ? 'bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-200'
-                  : 'bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200'
-                  }`}
+                class={`flex items-center gap-2 p-3 rounded-lg ${
+                  settings()?.configured
+                    ? 'bg-green-50 dark:bg-green-900/30 text-green-800 dark:text-green-200'
+                    : 'bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200'
+                }`}
               >
                 <div
-                  class={`w-2 h-2 rounded-full ${settings()?.configured ? 'bg-green-500' : 'bg-amber-500'
-                    }`}
+                  class={`w-2 h-2 rounded-full ${
+                    settings()?.configured ? 'bg-green-500' : 'bg-amber-500'
+                  }`}
                 />
                 <div class="flex-1">
                   <span class="text-xs font-medium">
@@ -1772,7 +2185,9 @@ export const AISettings: Component = () => {
           >
             <div class="flex items-start justify-between gap-4 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
               <div>
-                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Session File Changes</h3>
+                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                  Session File Changes
+                </h3>
                 <p class="text-xs text-gray-500 dark:text-gray-400">
                   {diffSessionLabel() || 'Selected session'}
                 </p>
@@ -1789,7 +2204,9 @@ export const AISettings: Component = () => {
               <Show when={diffSummary()}>
                 <div class="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/40 p-3">
                   <p class="text-xs font-semibold text-gray-700 dark:text-gray-200">Summary</p>
-                  <p class="text-xs text-gray-600 dark:text-gray-300 mt-1 whitespace-pre-wrap">{diffSummary()}</p>
+                  <p class="text-xs text-gray-600 dark:text-gray-300 mt-1 whitespace-pre-wrap">
+                    {diffSummary()}
+                  </p>
                 </div>
               </Show>
               <div class="space-y-2">
@@ -1804,7 +2221,9 @@ export const AISettings: Component = () => {
                         </span>
                         <span class="text-gray-700 dark:text-gray-200 truncate">{file.path}</span>
                       </div>
-                      <span class="text-gray-500 dark:text-gray-400 flex-shrink-0">{formatDiffStats(file)}</span>
+                      <span class="text-gray-500 dark:text-gray-400 flex-shrink-0">
+                        {formatDiffStats(file)}
+                      </span>
                     </div>
                   )}
                 </For>
@@ -1830,10 +2249,11 @@ export const AISettings: Component = () => {
                 <button
                   type="button"
                   onClick={() => setSetupProvider('anthropic')}
-                  class={`p-3 rounded-lg border-2 transition-all text-center ${setupProvider() === 'anthropic'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
+                  class={`p-3 rounded-lg border-2 transition-all text-center ${
+                    setupProvider() === 'anthropic'
+                      ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                  }`}
                 >
                   <div class="text-sm font-medium">Anthropic</div>
                   <div class="text-xs text-gray-500 mt-0.5">Claude</div>
@@ -1841,10 +2261,11 @@ export const AISettings: Component = () => {
                 <button
                   type="button"
                   onClick={() => setSetupProvider('openai')}
-                  class={`p-3 rounded-lg border-2 transition-all text-center ${setupProvider() === 'openai'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
+                  class={`p-3 rounded-lg border-2 transition-all text-center ${
+                    setupProvider() === 'openai'
+                      ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                  }`}
                 >
                   <div class="text-sm font-medium">OpenAI</div>
                   <div class="text-xs text-gray-500 mt-0.5">ChatGPT</div>
@@ -1852,10 +2273,11 @@ export const AISettings: Component = () => {
                 <button
                   type="button"
                   onClick={() => setSetupProvider('deepseek')}
-                  class={`p-3 rounded-lg border-2 transition-all text-center ${setupProvider() === 'deepseek'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
+                  class={`p-3 rounded-lg border-2 transition-all text-center ${
+                    setupProvider() === 'deepseek'
+                      ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                  }`}
                 >
                   <div class="text-sm font-medium">DeepSeek</div>
                   <div class="text-xs text-gray-500 mt-0.5">V3</div>
@@ -1863,10 +2285,11 @@ export const AISettings: Component = () => {
                 <button
                   type="button"
                   onClick={() => setSetupProvider('gemini')}
-                  class={`p-3 rounded-lg border-2 transition-all text-center ${setupProvider() === 'gemini'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
+                  class={`p-3 rounded-lg border-2 transition-all text-center ${
+                    setupProvider() === 'gemini'
+                      ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                  }`}
                 >
                   <div class="text-sm font-medium">Gemini</div>
                   <div class="text-xs text-gray-500 mt-0.5">Google</div>
@@ -1874,10 +2297,11 @@ export const AISettings: Component = () => {
                 <button
                   type="button"
                   onClick={() => setSetupProvider('ollama')}
-                  class={`p-3 rounded-lg border-2 transition-all text-center ${setupProvider() === 'ollama'
-                    ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
-                    }`}
+                  class={`p-3 rounded-lg border-2 transition-all text-center ${
+                    setupProvider() === 'ollama'
+                      ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/30'
+                      : 'border-gray-200 dark:border-gray-700 hover:border-purple-300'
+                  }`}
                 >
                   <div class="text-sm font-medium">Ollama</div>
                   <div class="text-xs text-gray-500 mt-0.5">Local</div>
@@ -1885,37 +2309,54 @@ export const AISettings: Component = () => {
               </div>
 
               {/* API Key / URL Input */}
-              <Show when={setupProvider() === 'ollama'} fallback={
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                    {setupProvider() === 'anthropic' ? 'Anthropic' : setupProvider() === 'openai' ? 'OpenAI' : setupProvider() === 'gemini' ? 'Google Gemini' : 'DeepSeek'} API Key
-                  </label>
-                  <input
-                    type="password"
-                    value={setupApiKey()}
-                    onInput={(e) => setSetupApiKey(e.currentTarget.value)}
-                    placeholder={setupProvider() === 'anthropic' ? 'sk-ant-...' : setupProvider() === 'gemini' ? 'AIza...' : 'sk-...'}
-                    class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                  />
-                  <p class="text-xs text-gray-500 mt-1.5">
-                    <a
-                      href={setupProvider() === 'anthropic'
-                        ? 'https://console.anthropic.com/settings/keys'
+              <Show
+                when={setupProvider() === 'ollama'}
+                fallback={
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                      {setupProvider() === 'anthropic'
+                        ? 'Anthropic'
                         : setupProvider() === 'openai'
-                          ? 'https://platform.openai.com/api-keys'
+                          ? 'OpenAI'
                           : setupProvider() === 'gemini'
-                            ? 'https://aistudio.google.com/app/apikey'
-                            : 'https://platform.deepseek.com/api_keys'
+                            ? 'Google Gemini'
+                            : 'DeepSeek'}{' '}
+                      API Key
+                    </label>
+                    <input
+                      type="password"
+                      value={setupApiKey()}
+                      onInput={(e) => setSetupApiKey(e.currentTarget.value)}
+                      placeholder={
+                        setupProvider() === 'anthropic'
+                          ? 'sk-ant-...'
+                          : setupProvider() === 'gemini'
+                            ? 'AIza...'
+                            : 'sk-...'
                       }
-                      target="_blank"
-                      rel="noopener"
-                      class="text-purple-600 hover:underline"
-                    >
-                      Get your API key →
-                    </a>
-                  </p>
-                </div>
-              }>
+                      class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                    <p class="text-xs text-gray-500 mt-1.5">
+                      <a
+                        href={
+                          setupProvider() === 'anthropic'
+                            ? 'https://console.anthropic.com/settings/keys'
+                            : setupProvider() === 'openai'
+                              ? 'https://platform.openai.com/api-keys'
+                              : setupProvider() === 'gemini'
+                                ? 'https://aistudio.google.com/app/apikey'
+                                : 'https://platform.deepseek.com/api_keys'
+                        }
+                        target="_blank"
+                        rel="noopener"
+                        class="text-purple-600 hover:underline"
+                      >
+                        Get your API key →
+                      </a>
+                    </p>
+                  </div>
+                }
+              >
                 <div>
                   <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
                     Ollama Server URL
@@ -1997,7 +2438,9 @@ export const AISettings: Component = () => {
                     resetForm(updated);
                     setShowSetupModal(false);
                     setSetupApiKey('');
-                    notificationStore.success('Pulse Assistant enabled! You can customize settings below.');
+                    notificationStore.success(
+                      'Pulse Assistant enabled! You can customize settings below.',
+                    );
                     // Load models after setup
                     loadModels();
                     // Notify other components (like AIChat) that settings changed
@@ -2011,9 +2454,15 @@ export const AISettings: Component = () => {
                   }
                 }}
                 class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 flex items-center gap-2"
-                disabled={setupSaving() || (setupProvider() !== 'ollama' && !setupApiKey().trim()) || (setupProvider() === 'ollama' && !setupOllamaUrl().trim())}
+                disabled={
+                  setupSaving() ||
+                  (setupProvider() !== 'ollama' && !setupApiKey().trim()) ||
+                  (setupProvider() === 'ollama' && !setupOllamaUrl().trim())
+                }
               >
-                {setupSaving() && <span class="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />}
+                {setupSaving() && (
+                  <span class="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                )}
                 Enable Pulse Assistant
               </button>
             </div>

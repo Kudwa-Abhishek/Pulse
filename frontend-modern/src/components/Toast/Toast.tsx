@@ -157,7 +157,10 @@ export const ToastContainer: Component = () => {
 
   // Expose global toast function
   window.showToast = (type: ToastType, title: string, message?: string, duration?: number) => {
-    const id = (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString());
+    const id =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now().toString();
     setToasts([...toasts(), { id, type, title, message, duration }]);
     return id;
   };

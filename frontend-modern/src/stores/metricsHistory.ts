@@ -11,20 +11,20 @@ import { buildMetricKey } from '@/utils/metricsKeys';
 
 export interface MetricSnapshot {
   timestamp: number; // Unix timestamp in ms
-  cpu: number;       // 0-100
-  memory: number;    // 0-100
-  disk: number;      // 0-100
+  cpu: number; // 0-100
+  memory: number; // 0-100
+  disk: number; // 0-100
 }
 
 interface RingBuffer {
   buffer: MetricSnapshot[];
-  head: number;  // Index of oldest item
-  size: number;  // Number of items currently stored
+  head: number; // Index of oldest item
+  size: number; // Number of items currently stored
 }
 
 // Configuration
 const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days (age filter for all sparkline ranges)
-const SAMPLE_INTERVAL_MS = 30 * 1000;   // 30 seconds
+const SAMPLE_INTERVAL_MS = 30 * 1000; // 30 seconds
 const MAX_POINTS = 2000; // Ring buffer capacity: holds seed data + ~12h of live updates
 const STORAGE_KEY = 'pulse_metrics_history';
 const STORAGE_VERSION = 4; // Bumped: reduced buffer from 86400 to 2000 points
@@ -34,16 +34,26 @@ const STORAGE_VERSION = 4; // Bumped: reduced buffer from 86400 to 2000 points
  */
 function timeRangeToMs(range: TimeRange): number {
   switch (range) {
-    case '5m': return 5 * 60 * 1000;
-    case '15m': return 15 * 60 * 1000;
-    case '30m': return 30 * 60 * 1000;
-    case '1h': return 60 * 60 * 1000;
-    case '4h': return 4 * 60 * 60 * 1000;
-    case '12h': return 12 * 60 * 60 * 1000;
-    case '24h': return 24 * 60 * 60 * 1000;
-    case '7d': return 7 * 24 * 60 * 60 * 1000;
-    case '30d': return 30 * 24 * 60 * 60 * 1000;
-    default: return 60 * 60 * 1000; // Default 1h
+    case '5m':
+      return 5 * 60 * 1000;
+    case '15m':
+      return 15 * 60 * 1000;
+    case '30m':
+      return 30 * 60 * 1000;
+    case '1h':
+      return 60 * 60 * 1000;
+    case '4h':
+      return 4 * 60 * 60 * 1000;
+    case '12h':
+      return 12 * 60 * 60 * 1000;
+    case '24h':
+      return 24 * 60 * 60 * 1000;
+    case '7d':
+      return 7 * 24 * 60 * 60 * 1000;
+    case '30d':
+      return 30 * 24 * 60 * 60 * 1000;
+    default:
+      return 60 * 60 * 1000; // Default 1h
   }
 }
 
@@ -174,7 +184,9 @@ function loadFromLocalStorage(): void {
     const cutoffTime = Date.now() - MAX_AGE_MS;
 
     // Restore data
-    for (const [resourceId, snapshots] of Object.entries(payload.data as Record<string, MetricSnapshot[]>)) {
+    for (const [resourceId, snapshots] of Object.entries(
+      payload.data as Record<string, MetricSnapshot[]>,
+    )) {
       const ring = createRingBuffer();
 
       // Only restore non-expired snapshots
@@ -201,12 +213,7 @@ function loadFromLocalStorage(): void {
 /**
  * Add a metric snapshot for a resource
  */
-export function recordMetric(
-  resourceId: string,
-  cpu: number,
-  memory: number,
-  disk: number,
-): void {
+export function recordMetric(resourceId: string, cpu: number, memory: number, disk: number): void {
   const now = Date.now();
 
   // Enforce sampling interval - don't record if we sampled too recently
@@ -219,7 +226,7 @@ export function recordMetric(
 
   const snapshot: MetricSnapshot = {
     timestamp: now,
-    cpu: Math.round(cpu * 10) / 10,      // Round to 1 decimal
+    cpu: Math.round(cpu * 10) / 10, // Round to 1 decimal
     memory: Math.round(memory * 10) / 10,
     disk: Math.round(disk * 10) / 10,
   };
@@ -298,14 +305,14 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
 
         // Find all unique timestamps across all metrics
         const timestampSet = new Set<number>();
-        cpuPoints.forEach(p => timestampSet.add(p.timestamp));
-        memPoints.forEach(p => timestampSet.add(p.timestamp));
-        diskPoints.forEach(p => timestampSet.add(p.timestamp));
+        cpuPoints.forEach((p) => timestampSet.add(p.timestamp));
+        memPoints.forEach((p) => timestampSet.add(p.timestamp));
+        diskPoints.forEach((p) => timestampSet.add(p.timestamp));
 
         // Create lookup maps for efficient access
-        const cpuMap = new Map(cpuPoints.map(p => [p.timestamp, p.value]));
-        const memMap = new Map(memPoints.map(p => [p.timestamp, p.value]));
-        const diskMap = new Map(diskPoints.map(p => [p.timestamp, p.value]));
+        const cpuMap = new Map(cpuPoints.map((p) => [p.timestamp, p.value]));
+        const memMap = new Map(memPoints.map((p) => [p.timestamp, p.value]));
+        const diskMap = new Map(diskPoints.map((p) => [p.timestamp, p.value]));
 
         // Sort timestamps and create snapshots
         const timestamps = Array.from(timestampSet).sort((a, b) => a - b);
@@ -347,8 +354,12 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
 
         if (response.guestTypes) {
           // Preferred: Use backend-provided types (no race condition)
-          guestTypeMap = new Map(Object.entries(response.guestTypes) as [string, 'vm' | 'container'][]);
-          logger.debug('[MetricsHistory] Using backend-provided guestTypes', { count: guestTypeMap.size });
+          guestTypeMap = new Map(
+            Object.entries(response.guestTypes) as [string, 'vm' | 'container'][],
+          );
+          logger.debug('[MetricsHistory] Using backend-provided guestTypes', {
+            count: guestTypeMap.size,
+          });
         } else {
           // Fallback: Try WebSocket state (legacy backends without guestTypes)
           guestTypeMap = new Map<string, 'vm' | 'container'>();
@@ -370,7 +381,9 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
           } catch {
             logger.warn('[MetricsHistory] Failed to load WebSocket state for guest types');
           }
-          logger.debug('[MetricsHistory] Using WebSocket state for guestTypes', { count: guestTypeMap.size });
+          logger.debug('[MetricsHistory] Using WebSocket state for guestTypes', {
+            count: guestTypeMap.size,
+          });
         }
 
         for (const [id, chartData] of Object.entries(response.data)) {
@@ -396,7 +409,7 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
           processChartData(resourceKey, chartData as ChartData);
         }
         logger.debug('[MetricsHistory] Processed Docker container data', {
-          count: Object.keys(response.dockerData).length
+          count: Object.keys(response.dockerData).length,
         });
       }
 
@@ -407,7 +420,7 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
           processChartData(resourceKey, chartData as ChartData);
         }
         logger.debug('[MetricsHistory] Processed Docker host data', {
-          count: Object.keys(response.dockerHostData).length
+          count: Object.keys(response.dockerHostData).length,
         });
       }
 
@@ -418,15 +431,18 @@ export async function seedFromBackend(range: TimeRange = '1h'): Promise<void> {
           processChartData(resourceKey, chartData as ChartData);
         }
         logger.debug('[MetricsHistory] Processed unified host agent data', {
-          count: Object.keys(response.hostData).length
+          count: Object.keys(response.hostData).length,
         });
       }
 
       hasSeededFromBackend = true;
-      logger.info('[MetricsHistory] Seeded from backend', { seededCount, totalResources: metricsHistoryMap.size });
+      logger.info('[MetricsHistory] Seeded from backend', {
+        seededCount,
+        totalResources: metricsHistoryMap.size,
+      });
 
       // Increment version to trigger reactive component updates
-      setMetricsVersion(v => v + 1);
+      setMetricsVersion((v) => v + 1);
 
       // Save to localStorage
       saveToLocalStorage();
@@ -454,7 +470,6 @@ export function resetSeedingState(): void {
 export function hasSeedData(): boolean {
   return hasSeededFromBackend;
 }
-
 
 /**
  * Get metric history for a resource (full history)

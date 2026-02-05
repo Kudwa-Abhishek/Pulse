@@ -157,12 +157,16 @@ const splitList = (input: string) =>
     .filter(Boolean);
 
 const mappingsToString = (mappings?: Record<string, string>) =>
-  mappings ? Object.entries(mappings).map(([k, v]) => `${k}=${v}`).join(', ') : '';
+  mappings
+    ? Object.entries(mappings)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')
+    : '';
 
 const stringToMappings = (input: string) => {
   const result: Record<string, string> = {};
-  splitList(input).forEach(pair => {
-    const [k, v] = pair.split('=').map(s => s.trim());
+  splitList(input).forEach((pair) => {
+    const [k, v] = pair.split('=').map((s) => s.trim());
     if (k && v) result[k] = v;
   });
   return result;
@@ -508,12 +512,16 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
     <div class="space-y-6">
       {/* License banner */}
       <Show when={licenseLoaded() && !hasAdvancedSSO() && !loading()}>
-        <Card padding="md" class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800">
+        <Card
+          padding="md"
+          class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800"
+        >
           <div class="flex flex-col sm:flex-row items-center gap-4">
             <div class="flex-1">
               <h4 class="text-base font-semibold text-gray-900 dark:text-white">Advanced SSO</h4>
               <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                SAML 2.0 and multi-provider SSO requires Pulse Pro. Basic OIDC is available in the free tier.
+                SAML 2.0 and multi-provider SSO requires Pulse Pro. Basic OIDC is available in the
+                free tier.
               </p>
             </div>
             <a
@@ -592,10 +600,14 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
             <div class="space-y-3">
               <For each={providers()}>
                 {(provider) => (
-                  <div class={`p-4 rounded-lg border ${provider.enabled ? 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 opacity-60'}`}>
+                  <div
+                    class={`p-4 rounded-lg border ${provider.enabled ? 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700' : 'bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-700 opacity-60'}`}
+                  >
                     <div class="flex items-center justify-between gap-4">
                       <div class="flex items-center gap-3 min-w-0">
-                        <div class={`p-2 rounded-lg ${provider.type === 'oidc' ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-purple-100 dark:bg-purple-900/40'}`}>
+                        <div
+                          class={`p-2 rounded-lg ${provider.type === 'oidc' ? 'bg-blue-100 dark:bg-blue-900/40' : 'bg-purple-100 dark:bg-purple-900/40'}`}
+                        >
                           {provider.type === 'oidc' ? (
                             <Globe class="w-5 h-5 text-blue-600 dark:text-blue-300" />
                           ) : (
@@ -607,7 +619,9 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                             <span class="font-medium text-gray-900 dark:text-white truncate">
                               {provider.name}
                             </span>
-                            <span class={`px-1.5 py-0.5 text-xs font-medium rounded ${provider.type === 'oidc' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'}`}>
+                            <span
+                              class={`px-1.5 py-0.5 text-xs font-medium rounded ${provider.type === 'oidc' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300'}`}
+                            >
                               {provider.type.toUpperCase()}
                             </span>
                           </div>
@@ -651,7 +665,9 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                             <span class="text-gray-500">SP Metadata:</span>
                             <button
                               type="button"
-                              onClick={() => copyToClipboard(provider.samlMetadataUrl || '', 'Metadata URL')}
+                              onClick={() =>
+                                copyToClipboard(provider.samlMetadataUrl || '', 'Metadata URL')
+                              }
                               class="text-blue-600 hover:underline flex items-center gap-1"
                             >
                               {provider.samlMetadataUrl}
@@ -682,7 +698,10 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
 
       {/* Add/Edit Modal */}
       <Show when={showModal()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowModal(false)}>
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowModal(false)}
+        >
           <div
             class="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
@@ -764,7 +783,9 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                         type="password"
                         value={form.oidcClientSecret}
                         onInput={(e) => setForm('oidcClientSecret', e.currentTarget.value)}
-                        placeholder={editingProvider() ? '•••••••• (leave blank to keep)' : 'Optional for PKCE'}
+                        placeholder={
+                          editingProvider() ? '•••••••• (leave blank to keep)' : 'Optional for PKCE'
+                        }
                         class={controlClass()}
                       />
                     </div>
@@ -787,8 +808,9 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                 <div class="space-y-4">
                   <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
                     <p class="text-xs text-blue-800 dark:text-blue-200">
-                      <strong>Setup:</strong> Provide either IdP Metadata URL (preferred) or configure SSO URL + Certificate manually.
-                      Use the SP Metadata URL below to configure your Identity Provider.
+                      <strong>Setup:</strong> Provide either IdP Metadata URL (preferred) or
+                      configure SSO URL + Certificate manually. Use the SP Metadata URL below to
+                      configure your Identity Provider.
                     </p>
                     <Show when={publicUrl()}>
                       <div class="mt-2 flex items-center gap-2">
@@ -833,7 +855,9 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                     <p class={formHelpText}>URL to fetch IdP metadata (preferred method)</p>
                   </div>
 
-                  <div class="text-center text-xs text-gray-500 dark:text-gray-400">— or configure manually —</div>
+                  <div class="text-center text-xs text-gray-500 dark:text-gray-400">
+                    — or configure manually —
+                  </div>
 
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class={formField}>
@@ -942,40 +966,59 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
                         {testResult()?.message}
                       </p>
                       <Show when={testResult()?.error}>
-                        <p class="text-xs text-red-600 dark:text-red-400 mt-1">{testResult()?.error}</p>
+                        <p class="text-xs text-red-600 dark:text-red-400 mt-1">
+                          {testResult()?.error}
+                        </p>
                       </Show>
                       <Show when={testResult()?.success && testResult()?.details}>
                         <dl class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-xs">
                           <Show when={testResult()?.details?.entityId}>
                             <div class="flex gap-2">
                               <dt class="text-gray-500 dark:text-gray-400">Entity ID:</dt>
-                              <dd class="text-gray-700 dark:text-gray-300 truncate">{testResult()?.details?.entityId}</dd>
+                              <dd class="text-gray-700 dark:text-gray-300 truncate">
+                                {testResult()?.details?.entityId}
+                              </dd>
                             </div>
                           </Show>
                           <Show when={testResult()?.details?.ssoUrl}>
                             <div class="flex gap-2">
                               <dt class="text-gray-500 dark:text-gray-400">SSO URL:</dt>
-                              <dd class="text-gray-700 dark:text-gray-300 truncate">{testResult()?.details?.ssoUrl}</dd>
+                              <dd class="text-gray-700 dark:text-gray-300 truncate">
+                                {testResult()?.details?.ssoUrl}
+                              </dd>
                             </div>
                           </Show>
                           <Show when={testResult()?.details?.tokenEndpoint}>
                             <div class="flex gap-2">
                               <dt class="text-gray-500 dark:text-gray-400">Token Endpoint:</dt>
-                              <dd class="text-gray-700 dark:text-gray-300 truncate">{testResult()?.details?.tokenEndpoint}</dd>
+                              <dd class="text-gray-700 dark:text-gray-300 truncate">
+                                {testResult()?.details?.tokenEndpoint}
+                              </dd>
                             </div>
                           </Show>
-                          <Show when={testResult()?.details?.certificates && testResult()!.details!.certificates!.length > 0}>
+                          <Show
+                            when={
+                              testResult()?.details?.certificates &&
+                              testResult()!.details!.certificates!.length > 0
+                            }
+                          >
                             <div class="col-span-2 mt-1">
                               <dt class="text-gray-500 dark:text-gray-400 mb-1">Certificates:</dt>
                               <dd class="space-y-1">
                                 <For each={testResult()?.details?.certificates}>
                                   {(cert) => (
-                                    <div class={`text-xs px-2 py-1 rounded ${cert.isExpired ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>
+                                    <div
+                                      class={`text-xs px-2 py-1 rounded ${cert.isExpired ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}
+                                    >
                                       <span class="font-medium">{cert.subject}</span>
                                       <span class="mx-1">•</span>
-                                      <span>Expires: {new Date(cert.notAfter).toLocaleDateString()}</span>
+                                      <span>
+                                        Expires: {new Date(cert.notAfter).toLocaleDateString()}
+                                      </span>
                                       <Show when={cert.isExpired}>
-                                        <span class="ml-1 text-red-600 dark:text-red-400 font-medium">(Expired!)</span>
+                                        <span class="ml-1 text-red-600 dark:text-red-400 font-medium">
+                                          (Expired!)
+                                        </span>
                                       </Show>
                                     </div>
                                   )}
@@ -1083,14 +1126,20 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
 
       {/* Delete confirmation modal */}
       <Show when={deleteConfirm()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setDeleteConfirm(null)}>
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setDeleteConfirm(null)}
+        >
           <div
             class="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-md w-full p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">Delete Provider?</h3>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              Delete Provider?
+            </h3>
             <p class="text-sm text-gray-600 dark:text-gray-400 mb-4">
-              This will permanently delete this SSO provider. Users will no longer be able to sign in using this provider.
+              This will permanently delete this SSO provider. Users will no longer be able to sign
+              in using this provider.
             </p>
             <div class="flex justify-end gap-3">
               <button
@@ -1114,14 +1163,19 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
 
       {/* Metadata Preview modal */}
       <Show when={showMetadataPreview() && metadataPreview()}>
-        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setShowMetadataPreview(false)}>
+        <div
+          class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowMetadataPreview(false)}
+        >
           <div
             class="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal header */}
             <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between flex-shrink-0">
-              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">IdP Metadata Preview</h3>
+              <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                IdP Metadata Preview
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowMetadataPreview(false)}
@@ -1133,40 +1187,59 @@ export const SSOProvidersPanel: Component<Props> = (props) => {
 
             {/* Parsed info summary */}
             <div class="px-6 py-4 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
-              <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">Parsed Information</h4>
+              <h4 class="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                Parsed Information
+              </h4>
               <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
-                  <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">Entity ID</dt>
+                  <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                    Entity ID
+                  </dt>
                   <dd class="text-gray-900 dark:text-white font-mono text-xs mt-0.5 break-all">
                     {metadataPreview()?.parsed.entityId || 'N/A'}
                   </dd>
                 </div>
                 <div>
-                  <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">SSO URL</dt>
+                  <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                    SSO URL
+                  </dt>
                   <dd class="text-gray-900 dark:text-white font-mono text-xs mt-0.5 break-all">
                     {metadataPreview()?.parsed.ssoUrl || 'N/A'}
                   </dd>
                 </div>
                 <Show when={metadataPreview()?.parsed.sloUrl}>
                   <div>
-                    <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">SLO URL</dt>
+                    <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                      SLO URL
+                    </dt>
                     <dd class="text-gray-900 dark:text-white font-mono text-xs mt-0.5 break-all">
                       {metadataPreview()?.parsed.sloUrl}
                     </dd>
                   </div>
                 </Show>
-                <Show when={metadataPreview()?.parsed.certificates && metadataPreview()!.parsed.certificates!.length > 0}>
+                <Show
+                  when={
+                    metadataPreview()?.parsed.certificates &&
+                    metadataPreview()!.parsed.certificates!.length > 0
+                  }
+                >
                   <div class="sm:col-span-2">
-                    <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">Certificates</dt>
+                    <dt class="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">
+                      Certificates
+                    </dt>
                     <dd class="space-y-1">
                       <For each={metadataPreview()?.parsed.certificates}>
                         {(cert) => (
-                          <div class={`text-xs px-2 py-1 rounded ${cert.isExpired ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}>
+                          <div
+                            class={`text-xs px-2 py-1 rounded ${cert.isExpired ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300' : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'}`}
+                          >
                             <span class="font-medium">{cert.subject}</span>
                             <span class="mx-1">•</span>
                             <span>Expires: {new Date(cert.notAfter).toLocaleDateString()}</span>
                             <Show when={cert.isExpired}>
-                              <span class="ml-1 text-red-600 dark:text-red-400 font-medium">(Expired!)</span>
+                              <span class="ml-1 text-red-600 dark:text-red-400 font-medium">
+                                (Expired!)
+                              </span>
                             </Show>
                           </div>
                         )}

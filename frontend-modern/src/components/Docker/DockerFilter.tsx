@@ -1,4 +1,13 @@
-import { Component, Show, For, createSignal, createMemo, onMount, createEffect, onCleanup } from 'solid-js';
+import {
+  Component,
+  Show,
+  For,
+  createSignal,
+  createMemo,
+  onMount,
+  createEffect,
+  onCleanup,
+} from 'solid-js';
 import { Card } from '@/components/shared/Card';
 import { SearchTipsPopover } from '@/components/shared/SearchTipsPopover';
 import { MetricsViewToggle } from '@/components/shared/MetricsViewToggle';
@@ -42,19 +51,33 @@ const UpdateAllButton: Component<{ count: number; onUpdate: () => void }> = (pro
           setTimeout(() => setConfirming(false), 3000);
         }
       }}
-      class={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg transition-colors ${confirming()
-        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 hover:bg-amber-200'
-        : 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 hover:bg-blue-200'
-        }`}
-      title={confirming() ? "Click again to confirm" : `Update ${props.count} containers`}
+      class={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg transition-colors ${
+        confirming()
+          ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200 hover:bg-amber-200'
+          : 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200 hover:bg-blue-200'
+      }`}
+      title={confirming() ? 'Click again to confirm' : `Update ${props.count} containers`}
     >
-      <Show when={!confirming()} fallback={
+      <Show
+        when={!confirming()}
+        fallback={
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+        }
+      >
         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-        </svg>
-      }>
-        <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+          />
         </svg>
       </Show>
       <span>{confirming() ? 'Confirm Update All?' : `Update All (${props.count})`}</span>
@@ -81,10 +104,11 @@ const RefreshButton: Component<{ onRefresh: () => void }> = (props) => {
       type="button"
       onClick={handleClick}
       disabled={loading()}
-      class={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg transition-all ${loading()
-        ? 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed'
-        : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
-        }`}
+      class={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg transition-all ${
+        loading()
+          ? 'bg-gray-100 text-gray-400 dark:bg-gray-800 dark:text-gray-500 cursor-not-allowed'
+          : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
+      }`}
       title="Force check for container updates on this host"
     >
       <svg
@@ -104,7 +128,6 @@ const RefreshButton: Component<{ onRefresh: () => void }> = (props) => {
     </button>
   );
 };
-
 
 export const DockerFilter: Component<DockerFilterProps> = (props) => {
   const historyManager = createSearchHistoryManager(STORAGE_KEYS.DOCKER_SEARCH_HISTORY);
@@ -284,11 +307,7 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
               onMouseDown={markSuppressCommit}
               aria-haspopup="listbox"
               aria-expanded={isHistoryOpen()}
-              title={
-                searchHistory().length > 0
-                  ? 'Show recent searches'
-                  : 'No recent searches yet'
-              }
+              title={searchHistory().length > 0 ? 'Show recent searches' : 'No recent searches yet'}
             >
               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -352,7 +371,12 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                           onClick={() => deleteHistoryEntry(entry)}
                           onMouseDown={markSuppressCommit}
                         >
-                          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg
+                            class="h-3.5 w-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
                             <path
                               stroke-linecap="round"
                               stroke-linejoin="round"
@@ -395,10 +419,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                 type="button"
                 aria-pressed={props.statusFilter?.() === 'all'}
                 onClick={() => props.setStatusFilter?.('all')}
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter?.() === 'all'
-                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.statusFilter?.() === 'all'
+                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Show all hosts"
               >
                 All
@@ -409,10 +434,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                 onClick={() =>
                   props.setStatusFilter?.(props.statusFilter?.() === 'online' ? 'all' : 'online')
                 }
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter?.() === 'online'
-                  ? 'bg-white dark:bg-gray-800 text-green-600 dark:text-green-400 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.statusFilter?.() === 'online'
+                    ? 'bg-white dark:bg-gray-800 text-green-600 dark:text-green-400 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Show online hosts only"
               >
                 Online
@@ -425,10 +451,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                     props.statusFilter?.() === 'degraded' ? 'all' : 'degraded',
                   )
                 }
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter?.() === 'degraded'
-                  ? 'bg-white dark:bg-gray-800 text-amber-600 dark:text-amber-400 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.statusFilter?.() === 'degraded'
+                    ? 'bg-white dark:bg-gray-800 text-amber-600 dark:text-amber-400 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Show degraded hosts only"
               >
                 Degraded
@@ -437,14 +464,13 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                 type="button"
                 aria-pressed={props.statusFilter?.() === 'offline'}
                 onClick={() =>
-                  props.setStatusFilter?.(
-                    props.statusFilter?.() === 'offline' ? 'all' : 'offline',
-                  )
+                  props.setStatusFilter?.(props.statusFilter?.() === 'offline' ? 'all' : 'offline')
                 }
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter?.() === 'offline'
-                  ? 'bg-white dark:bg-gray-800 text-red-600 dark:text-red-400 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.statusFilter?.() === 'offline'
+                    ? 'bg-white dark:bg-gray-800 text-red-600 dark:text-red-400 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Show offline hosts only"
               >
                 Offline
@@ -457,10 +483,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
               <button
                 type="button"
                 onClick={() => props.setGroupingMode?.('grouped')}
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.groupingMode?.() === 'grouped'
-                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.groupingMode?.() === 'grouped'
+                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Group containers by host"
               >
                 Grouped
@@ -468,10 +495,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
               <button
                 type="button"
                 onClick={() => props.setGroupingMode?.('flat')}
-                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.groupingMode?.() === 'flat'
-                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                  }`}
+                class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                  props.groupingMode?.() === 'flat'
+                    ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                }`}
                 title="Show all containers in a flat list"
               >
                 List
@@ -480,10 +508,11 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
                 <button
                   type="button"
                   onClick={() => props.setGroupingMode?.('cluster')}
-                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.groupingMode?.() === 'cluster'
-                    ? 'bg-white dark:bg-gray-800 text-purple-600 dark:text-purple-400 shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                    }`}
+                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                    props.groupingMode?.() === 'cluster'
+                      ? 'bg-white dark:bg-gray-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                      : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                  }`}
                   title="Show Swarm services grouped by cluster"
                 >
                   Cluster
@@ -511,34 +540,60 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
           <MetricsViewToggle />
 
           <Show when={props.updateAvailableCount && props.updateAvailableCount > 1}>
-            <div class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block" aria-hidden="true"></div>
-            <UpdateAllButton
-              count={props.updateAvailableCount!}
-              onUpdate={props.onUpdateAll!}
-            />
+            <div
+              class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block"
+              aria-hidden="true"
+            ></div>
+            <UpdateAllButton count={props.updateAvailableCount!} onUpdate={props.onUpdateAll!} />
           </Show>
 
-
           <Show when={props.onCheckUpdates && props.activeHostId}>
-            <div class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block" aria-hidden="true"></div>
-            <Show when={props.checkingUpdatesStatus && ['queued', 'dispatched', 'acknowledged', 'in_progress'].includes(props.checkingUpdatesStatus)}>
+            <div
+              class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block"
+              aria-hidden="true"
+            ></div>
+            <Show
+              when={
+                props.checkingUpdatesStatus &&
+                ['queued', 'dispatched', 'acknowledged', 'in_progress'].includes(
+                  props.checkingUpdatesStatus,
+                )
+              }
+            >
               <div class="flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                <svg class="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                <svg
+                  class="h-3.5 w-3.5 animate-spin"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                  />
                 </svg>
                 <span>Checking updates...</span>
               </div>
             </Show>
-            <Show when={!props.checkingUpdatesStatus || !['queued', 'dispatched', 'acknowledged', 'in_progress'].includes(props.checkingUpdatesStatus)}>
-              <RefreshButton
-                onRefresh={() => props.onCheckUpdates!(props.activeHostId!)}
-              />
+            <Show
+              when={
+                !props.checkingUpdatesStatus ||
+                !['queued', 'dispatched', 'acknowledged', 'in_progress'].includes(
+                  props.checkingUpdatesStatus,
+                )
+              }
+            >
+              <RefreshButton onRefresh={() => props.onCheckUpdates!(props.activeHostId!)} />
             </Show>
           </Show>
 
           <Show when={hasActiveFilters()}>
-
-            <div class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block" aria-hidden="true"></div>
+            <div
+              class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block"
+              aria-hidden="true"
+            ></div>
             <button
               type="button"
               onClick={handleReset}
@@ -563,6 +618,6 @@ export const DockerFilter: Component<DockerFilterProps> = (props) => {
           </Show>
         </div>
       </div>
-    </Card >
+    </Card>
   );
 };

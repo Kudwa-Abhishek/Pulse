@@ -19,7 +19,7 @@ import { useBreakpoint } from '@/hooks/useBreakpoint';
 import { useMetricsViewMode } from '@/stores/metricsViewMode';
 
 // Lazy load NodeDrawer to avoid circular dependencies and reduce bundle size
-const NodeDrawer = lazy(() => import('./NodeDrawer').then(m => ({ default: m.NodeDrawer })));
+const NodeDrawer = lazy(() => import('./NodeDrawer').then((m) => ({ default: m.NodeDrawer })));
 
 interface NodeSummaryTableProps {
   nodes: Node[];
@@ -46,7 +46,10 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
 
   const isTemperatureMonitoringEnabled = (node: Node): boolean => {
     const globalEnabled = props.globalTemperatureMonitoringEnabled ?? true;
-    if (node.temperatureMonitoringEnabled !== undefined && node.temperatureMonitoringEnabled !== null) {
+    if (
+      node.temperatureMonitoringEnabled !== undefined &&
+      node.temperatureMonitoringEnabled !== null
+    ) {
       return node.temperatureMonitoringEnabled;
     }
     return globalEnabled;
@@ -77,7 +80,7 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
 
   const toggleNodeExpand = (nodeId: string, e: MouseEvent) => {
     e.stopPropagation();
-    setExpandedNodeId(prev => prev === nodeId ? null : nodeId);
+    setExpandedNodeId((prev) => (prev === nodeId ? null : nodeId));
   };
 
   const hasAnyTemperatureData = createMemo(() => {
@@ -92,8 +95,10 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
   const totalColumnCount = createMemo(() => {
     let count = 6; // Base: Name, Uptime, CPU, Memory, Disk, Link
     if (hasAnyTemperatureData()) count += 1;
-    if (props.currentTab === 'dashboard') count += 2; // VMs, CTs
-    else if (props.currentTab === 'storage') count += 2; // Storage, Disks
+    if (props.currentTab === 'dashboard')
+      count += 2; // VMs, CTs
+    else if (props.currentTab === 'storage')
+      count += 2; // Storage, Disks
     else if (props.currentTab === 'backups') count += 1; // Backups
     return count;
   });
@@ -264,13 +269,9 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
   const getSortValue = (item: TableItem, key: SortKey): number | string | null => {
     switch (key) {
       case 'name':
-        return isPVE(item)
-          ? getNodeDisplayName(item)
-          : item.name;
+        return isPVE(item) ? getNodeDisplayName(item) : item.name;
       case 'uptime':
-        return isPVE(item)
-          ? item.uptime ?? 0
-          : item.uptime ?? 0;
+        return isPVE(item) ? (item.uptime ?? 0) : (item.uptime ?? 0);
       case 'cpu':
         return getCpuPercent(item);
       case 'memory':
@@ -299,21 +300,21 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
     const bOnline = isItemOnline(b);
     if (aOnline !== bOnline) return aOnline ? -1 : 1;
 
-    const aName = aIsPVE
-      ? getNodeDisplayName(a)
-      : a.name;
-    const bName = bIsPVE
-      ? getNodeDisplayName(b)
-      : b.name;
+    const aName = aIsPVE ? getNodeDisplayName(a) : a.name;
+    const bName = bIsPVE ? getNodeDisplayName(b) : b.name;
 
     return aName.localeCompare(bName);
   };
 
   const compareValues = (valueA: number | string | null, valueB: number | string | null) => {
     const aEmpty =
-      valueA === null || valueA === undefined || (typeof valueA === 'number' && Number.isNaN(valueA));
+      valueA === null ||
+      valueA === undefined ||
+      (typeof valueA === 'number' && Number.isNaN(valueA));
     const bEmpty =
-      valueB === null || valueB === undefined || (typeof valueB === 'number' && Number.isNaN(valueB));
+      valueB === null ||
+      valueB === undefined ||
+      (typeof valueB === 'number' && Number.isNaN(valueB));
 
     if (aEmpty && bEmpty) return 0;
     if (aEmpty) return 1;
@@ -362,67 +363,123 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
     return sortDirection() === 'asc' ? '▲' : '▼';
   };
 
-  const thClassBase = "px-2 py-1 text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 whitespace-nowrap";
+  const thClassBase =
+    'px-2 py-1 text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 whitespace-nowrap';
   const thClass = `${thClassBase} text-center`;
 
   // Cell class constants for consistency
-  const tdClass = "px-2 py-1 align-middle";
-  const metricColumnStyle = { "min-width": "140px", "max-width": "180px" } as const;
+  const tdClass = 'px-2 py-1 align-middle';
+  const metricColumnStyle = { 'min-width': '140px', 'max-width': '180px' } as const;
 
   return (
     <Card padding="none" tone="glass" class="mb-4 overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full border-collapse whitespace-nowrap" style={{ "table-layout": "fixed", "min-width": "800px" }}>
+        <table
+          class="w-full border-collapse whitespace-nowrap"
+          style={{ 'table-layout': 'fixed', 'min-width': '800px' }}
+        >
           <thead>
             <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
+              <th class={`${thClassBase} text-left pl-3`} onClick={() => handleSort('name')}>
+                {props.currentTab === 'backups' ? 'Node / PBS' : 'Node'}{' '}
+                {renderSortIndicator('name')}
+              </th>
 
               <th
-                class={`${thClassBase} text-left pl-3`}
-                onClick={() => handleSort('name')}
+                class={thClass}
+                style={{ width: '80px', 'min-width': '80px', 'max-width': '80px' }}
+                onClick={() => handleSort('uptime')}
               >
-                {props.currentTab === 'backups' ? 'Node / PBS' : 'Node'} {renderSortIndicator('name')}
-              </th>
-
-              <th class={thClass} style={{ width: '80px', "min-width": '80px', "max-width": '80px' }} onClick={() => handleSort('uptime')}>
                 Uptime {renderSortIndicator('uptime')}
               </th>
-              <th class={thClass} style={isMobile() ? { "min-width": "80px" } : { "min-width": "140px", "max-width": "180px" }} onClick={() => handleSort('cpu')}>
+              <th
+                class={thClass}
+                style={
+                  isMobile()
+                    ? { 'min-width': '80px' }
+                    : { 'min-width': '140px', 'max-width': '180px' }
+                }
+                onClick={() => handleSort('cpu')}
+              >
                 CPU {renderSortIndicator('cpu')}
               </th>
-              <th class={thClass} style={isMobile() ? { "min-width": "80px" } : { "min-width": "140px", "max-width": "180px" }} onClick={() => handleSort('memory')}>
+              <th
+                class={thClass}
+                style={
+                  isMobile()
+                    ? { 'min-width': '80px' }
+                    : { 'min-width': '140px', 'max-width': '180px' }
+                }
+                onClick={() => handleSort('memory')}
+              >
                 Memory {renderSortIndicator('memory')}
               </th>
-              <th class={thClass} style={isMobile() ? { "min-width": "80px" } : { "min-width": "140px", "max-width": "180px" }} onClick={() => handleSort('disk')}>
+              <th
+                class={thClass}
+                style={
+                  isMobile()
+                    ? { 'min-width': '80px' }
+                    : { 'min-width': '140px', 'max-width': '180px' }
+                }
+                onClick={() => handleSort('disk')}
+              >
                 Disk {renderSortIndicator('disk')}
               </th>
               <Show when={hasAnyTemperatureData()}>
-                <th class={thClass} style={{ width: '60px', "min-width": '60px', "max-width": '60px' }} onClick={() => handleSort('temperature')}>
+                <th
+                  class={thClass}
+                  style={{ width: '60px', 'min-width': '60px', 'max-width': '60px' }}
+                  onClick={() => handleSort('temperature')}
+                >
                   Temp {renderSortIndicator('temperature')}
                 </th>
               </Show>
               <Show when={props.currentTab === 'dashboard'}>
-                <th class={thClass} style={{ width: '50px', "min-width": '50px', "max-width": '50px' }} onClick={() => handleSort('vmCount')}>
+                <th
+                  class={thClass}
+                  style={{ width: '50px', 'min-width': '50px', 'max-width': '50px' }}
+                  onClick={() => handleSort('vmCount')}
+                >
                   VMs {renderSortIndicator('vmCount')}
                 </th>
-                <th class={thClass} style={{ width: '50px', "min-width": '50px', "max-width": '50px' }} onClick={() => handleSort('containerCount')}>
+                <th
+                  class={thClass}
+                  style={{ width: '50px', 'min-width': '50px', 'max-width': '50px' }}
+                  onClick={() => handleSort('containerCount')}
+                >
                   CTs {renderSortIndicator('containerCount')}
                 </th>
               </Show>
               <Show when={props.currentTab === 'storage'}>
-                <th class={thClass} style={{ width: '70px', "min-width": '70px', "max-width": '70px' }} onClick={() => handleSort('storageCount')}>
+                <th
+                  class={thClass}
+                  style={{ width: '70px', 'min-width': '70px', 'max-width': '70px' }}
+                  onClick={() => handleSort('storageCount')}
+                >
                   Storage {renderSortIndicator('storageCount')}
                 </th>
-                <th class={thClass} style={{ width: '60px', "min-width": '60px', "max-width": '60px' }} onClick={() => handleSort('diskCount')}>
+                <th
+                  class={thClass}
+                  style={{ width: '60px', 'min-width': '60px', 'max-width': '60px' }}
+                  onClick={() => handleSort('diskCount')}
+                >
                   Disks {renderSortIndicator('diskCount')}
                 </th>
               </Show>
               <Show when={props.currentTab === 'backups'}>
-                <th class={thClass} style={{ width: '70px', "min-width": '70px', "max-width": '70px' }} onClick={() => handleSort('backupCount')}>
+                <th
+                  class={thClass}
+                  style={{ width: '70px', 'min-width': '70px', 'max-width': '70px' }}
+                  onClick={() => handleSort('backupCount')}
+                >
                   Backups {renderSortIndicator('backupCount')}
                 </th>
               </Show>
               {/* Link icon column moved to end */}
-              <th class={thClass} style={{ width: '28px', "min-width": '28px', "max-width": '28px' }}>
+              <th
+                class={thClass}
+                style={{ width: '28px', 'min-width': '28px', 'max-width': '28px' }}
+              >
                 {/* Link icon column */}
               </th>
             </tr>
@@ -437,14 +494,20 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
 
                 const online = isItemOnline(item);
                 const statusIndicator = createMemo(() =>
-                  isPVEItem ? getNodeStatusIndicator(node as Node) : getPBSStatusIndicator(pbs as PBSInstance),
+                  isPVEItem
+                    ? getNodeStatusIndicator(node as Node)
+                    : getPBSStatusIndicator(pbs as PBSInstance),
                 );
                 const cpuPercentValue = getCpuPercent(item);
                 const memoryPercentValue = getMemoryPercent(item);
                 const diskPercentValue = getDiskPercent(item);
                 const diskSublabel = getDiskSublabel(item);
                 const cpuTemperatureValue = getCpuTemperatureValue(item);
-                const uptimeValue = isPVEItem ? node?.uptime ?? 0 : isPBSItem ? pbs?.uptime ?? 0 : 0;
+                const uptimeValue = isPVEItem
+                  ? (node?.uptime ?? 0)
+                  : isPBSItem
+                    ? (pbs?.uptime ?? 0)
+                    : 0;
                 const displayName = () => {
                   if (isPVEItem) return getNodeDisplayName(node as Node);
                   return (pbs as PBSInstance).name;
@@ -485,16 +548,18 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                 });
 
                 const rowClass = createMemo(() => {
-                  const baseHover = 'cursor-pointer transition-all duration-200 relative hover:shadow-sm group';
+                  const baseHover =
+                    'cursor-pointer transition-all duration-200 relative hover:shadow-sm group';
 
                   if (isSelected()) {
                     return `cursor-pointer transition-all duration-200 relative hover:shadow-sm z-10 group bg-blue-50 dark:bg-blue-900/20`;
                   }
 
                   if (showAlertHighlight()) {
-                    const alertBg = alertStyles().severity === 'critical'
-                      ? 'bg-red-50 dark:bg-red-950/30'
-                      : 'bg-yellow-50 dark:bg-yellow-950/20';
+                    const alertBg =
+                      alertStyles().severity === 'critical'
+                        ? 'bg-red-50 dark:bg-red-950/30'
+                        : 'bg-yellow-50 dark:bg-yellow-950/20';
                     return `cursor-pointer transition-all duration-200 relative hover:shadow-sm group ${alertBg}`;
                   }
 
@@ -519,15 +584,27 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       onClick={() => props.onNodeClick(nodeId, isPVEItem ? 'pve' : 'pbs')}
                     >
                       {/* Name */}
-                      <td class={`pr-2 py-1 align-middle overflow-hidden ${showAlertHighlight() ? 'pl-4' : 'pl-3'}`}>
+                      <td
+                        class={`pr-2 py-1 align-middle overflow-hidden ${showAlertHighlight() ? 'pl-4' : 'pl-3'}`}
+                      >
                         <div class="flex items-center gap-1.5 min-w-0">
                           <Show when={isPVEItem}>
                             <div
                               class={`cursor-pointer transition-transform duration-200 ${isExpanded() ? 'rotate-90' : ''}`}
                               onClick={(e) => toggleNodeExpand(nodeId, e)}
                             >
-                              <svg class="w-3.5 h-3.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                              <svg
+                                class="w-3.5 h-3.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M9 5l7 7-7 7"
+                                />
                               </svg>
                             </div>
                           </Show>
@@ -561,10 +638,11 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                             </Show>
                             <Show when={isPVEItem && node!.isClusterMember !== undefined}>
                               <span
-                                class={`text-[9px] px-1 py-0 rounded font-medium whitespace-nowrap ${node!.isClusterMember
-                                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
-                                  : 'bg-gray-100 text-gray-600 dark:bg-gray-700/50 dark:text-gray-400'
-                                  }`}
+                                class={`text-[9px] px-1 py-0 rounded font-medium whitespace-nowrap ${
+                                  node!.isClusterMember
+                                    ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
+                                    : 'bg-gray-100 text-gray-600 dark:bg-gray-700/50 dark:text-gray-400'
+                                }`}
                               >
                                 {node!.isClusterMember ? node!.clusterName : 'Standalone'}
                               </span>
@@ -577,12 +655,20 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                                 +Agent
                               </span>
                             </Show>
-                            <Show when={isPVEItem && online && node!.pendingUpdates !== undefined && node!.pendingUpdates > 0}>
+                            <Show
+                              when={
+                                isPVEItem &&
+                                online &&
+                                node!.pendingUpdates !== undefined &&
+                                node!.pendingUpdates > 0
+                              }
+                            >
                               <span
-                                class={`text-[9px] px-1 py-0 rounded font-medium whitespace-nowrap ${(node!.pendingUpdates ?? 0) >= 10
-                                  ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
-                                  : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                                  }`}
+                                class={`text-[9px] px-1 py-0 rounded font-medium whitespace-nowrap ${
+                                  (node!.pendingUpdates ?? 0) >= 10
+                                    ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
+                                    : 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
+                                }`}
                                 title={`${node!.pendingUpdates} pending apt update${node!.pendingUpdates !== 1 ? 's' : ''}`}
                               >
                                 {node!.pendingUpdates} updates
@@ -602,16 +688,15 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                         </div>
                       </td>
 
-
-
                       {/* Uptime */}
                       <td class={tdClass}>
                         <div class="flex justify-center">
                           <span
-                            class={`text-xs whitespace-nowrap ${isPVEItem && (node?.uptime ?? 0) < 3600
-                              ? 'text-orange-500'
-                              : 'text-gray-600 dark:text-gray-400'
-                              }`}
+                            class={`text-xs whitespace-nowrap ${
+                              isPVEItem && (node?.uptime ?? 0) < 3600
+                                ? 'text-orange-500'
+                                : 'text-gray-600 dark:text-gray-400'
+                            }`}
                           >
                             <Show when={online && uptimeValue} fallback="-">
                               <Show when={isMobile()} fallback={formatUptime(uptimeValue)}>
@@ -623,12 +708,17 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       </td>
 
                       {/* CPU */}
-                      <td class={tdClass} style={isMobile() ? { "min-width": "80px" } : metricColumnStyle}>
+                      <td
+                        class={tdClass}
+                        style={isMobile() ? { 'min-width': '80px' } : metricColumnStyle}
+                      >
                         <div class="h-5">
                           <EnhancedCPUBar
                             usage={cpuPercentValue}
                             loadAverage={isPVEItem ? node!.loadAverage?.[0] : undefined}
-                            cores={isMobile() ? undefined : (isPVEItem ? node!.cpuInfo?.cores : undefined)}
+                            cores={
+                              isMobile() ? undefined : isPVEItem ? node!.cpuInfo?.cores : undefined
+                            }
                             model={isPVEItem ? node!.cpuInfo?.model : undefined}
                             resourceId={metricsKey}
                           />
@@ -636,18 +726,28 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       </td>
 
                       {/* Memory */}
-                      <td class={tdClass} style={isMobile() ? { "min-width": "80px" } : metricColumnStyle}>
+                      <td
+                        class={tdClass}
+                        style={isMobile() ? { 'min-width': '80px' } : metricColumnStyle}
+                      >
                         <div class="h-5">
-                          <Show when={isPVEItem} fallback={
-                            <ResponsiveMetricCell
-                              value={memoryPercentValue}
-                              type="memory"
-                              resourceId={metricsKey}
-                              sublabel={pbs!.memoryTotal ? `${formatBytes(pbs!.memoryUsed)}/${formatBytes(pbs!.memoryTotal)}` : undefined}
-                              isRunning={online}
-                              showMobile={false}
-                            />
-                          }>
+                          <Show
+                            when={isPVEItem}
+                            fallback={
+                              <ResponsiveMetricCell
+                                value={memoryPercentValue}
+                                type="memory"
+                                resourceId={metricsKey}
+                                sublabel={
+                                  pbs!.memoryTotal
+                                    ? `${formatBytes(pbs!.memoryUsed)}/${formatBytes(pbs!.memoryTotal)}`
+                                    : undefined
+                                }
+                                isRunning={online}
+                                showMobile={false}
+                              />
+                            }
+                          >
                             <Show
                               when={viewMode() === 'sparklines'}
                               fallback={
@@ -674,18 +774,24 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       </td>
 
                       {/* Disk */}
-                      <td class={tdClass} style={isMobile() ? { "min-width": "80px" } : metricColumnStyle}>
+                      <td
+                        class={tdClass}
+                        style={isMobile() ? { 'min-width': '80px' } : metricColumnStyle}
+                      >
                         <div class="h-5">
-                          <Show when={isPVEItem} fallback={
-                            <ResponsiveMetricCell
-                              value={diskPercentValue}
-                              type="disk"
-                              resourceId={metricsKey}
-                              sublabel={diskSublabel}
-                              isRunning={online}
-                              showMobile={false}
-                            />
-                          }>
+                          <Show
+                            when={isPVEItem}
+                            fallback={
+                              <ResponsiveMetricCell
+                                value={diskPercentValue}
+                                type="disk"
+                                resourceId={metricsKey}
+                                sublabel={diskSublabel}
+                                isRunning={online}
+                                showMobile={false}
+                              />
+                            }
+                          >
                             <Show
                               when={viewMode() === 'sparklines'}
                               fallback={
@@ -694,7 +800,9 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                                     total: node!.disk?.total || 0,
                                     used: node!.disk?.used || 0,
                                     free: (node!.disk?.total || 0) - (node!.disk?.used || 0),
-                                    usage: node!.disk?.total ? (node!.disk.used / node!.disk.total) : 0
+                                    usage: node!.disk?.total
+                                      ? node!.disk.used / node!.disk.total
+                                      : 0,
                                   }}
                                 />
                               }
@@ -720,16 +828,22 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                                 online &&
                                 isPVEItem &&
                                 cpuTemperatureValue !== null &&
-                                (node!.temperature?.hasCPU ?? node!.temperature?.hasGPU ?? node!.temperature?.available) &&
+                                (node!.temperature?.hasCPU ??
+                                  node!.temperature?.hasGPU ??
+                                  node!.temperature?.available) &&
                                 isTemperatureMonitoringEnabled(node!)
                               }
-                              fallback={<span class="text-xs text-gray-400 dark:text-gray-500">-</span>}
+                              fallback={
+                                <span class="text-xs text-gray-400 dark:text-gray-500">-</span>
+                              }
                             >
                               {(() => {
                                 const value = cpuTemperatureValue as number;
                                 const temp = node!.temperature;
                                 const cpuMinValue =
-                                  typeof temp?.cpuMin === 'number' && temp.cpuMin > 0 ? temp.cpuMin : null;
+                                  typeof temp?.cpuMin === 'number' && temp.cpuMin > 0
+                                    ? temp.cpuMin
+                                    : null;
                                 const cpuMaxValue =
                                   typeof temp?.cpuMaxRecord === 'number' && temp.cpuMaxRecord > 0
                                     ? temp.cpuMaxRecord
@@ -740,11 +854,19 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                                 const hasGPU = gpus.length > 0;
 
                                 if (hasMinMax || hasGPU) {
-                                  const min = typeof cpuMinValue === 'number' ? Math.round(cpuMinValue) : undefined;
-                                  const max = typeof cpuMaxValue === 'number' ? Math.round(cpuMaxValue) : undefined;
+                                  const min =
+                                    typeof cpuMinValue === 'number'
+                                      ? Math.round(cpuMinValue)
+                                      : undefined;
+                                  const max =
+                                    typeof cpuMaxValue === 'number'
+                                      ? Math.round(cpuMaxValue)
+                                      : undefined;
 
                                   return (
-                                    <div title={`Min: ${min !== undefined ? formatTemperature(min) : '-'}, Max: ${max !== undefined ? formatTemperature(max) : '-'}${hasGPU ? `\nGPU: ${gpus.map(g => formatTemperature(g.edge ?? g.junction ?? g.mem)).join(', ')}` : ''}`}>
+                                    <div
+                                      title={`Min: ${min !== undefined ? formatTemperature(min) : '-'}, Max: ${max !== undefined ? formatTemperature(max) : '-'}${hasGPU ? `\nGPU: ${gpus.map((g) => formatTemperature(g.edge ?? g.junction ?? g.mem)).join(', ')}` : ''}`}
+                                    >
                                       <TemperatureGauge
                                         value={value}
                                         min={min}
@@ -773,15 +895,27 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       <Show when={props.currentTab === 'dashboard'}>
                         <td class={tdClass}>
                           <div class="flex justify-center">
-                            <span class={online ? 'text-xs text-gray-700 dark:text-gray-300' : 'text-xs text-gray-400 dark:text-gray-500'}>
-                              {online ? getCountValue(item, 'vmCount') ?? '-' : '-'}
+                            <span
+                              class={
+                                online
+                                  ? 'text-xs text-gray-700 dark:text-gray-300'
+                                  : 'text-xs text-gray-400 dark:text-gray-500'
+                              }
+                            >
+                              {online ? (getCountValue(item, 'vmCount') ?? '-') : '-'}
                             </span>
                           </div>
                         </td>
                         <td class={tdClass}>
                           <div class="flex justify-center">
-                            <span class={online ? 'text-xs text-gray-700 dark:text-gray-300' : 'text-xs text-gray-400 dark:text-gray-500'}>
-                              {online ? getCountValue(item, 'containerCount') ?? '-' : '-'}
+                            <span
+                              class={
+                                online
+                                  ? 'text-xs text-gray-700 dark:text-gray-300'
+                                  : 'text-xs text-gray-400 dark:text-gray-500'
+                              }
+                            >
+                              {online ? (getCountValue(item, 'containerCount') ?? '-') : '-'}
                             </span>
                           </div>
                         </td>
@@ -791,15 +925,27 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       <Show when={props.currentTab === 'storage'}>
                         <td class={tdClass}>
                           <div class="flex justify-center">
-                            <span class={online ? 'text-xs text-gray-700 dark:text-gray-300' : 'text-xs text-gray-400 dark:text-gray-500'}>
-                              {online ? getCountValue(item, 'storageCount') ?? '-' : '-'}
+                            <span
+                              class={
+                                online
+                                  ? 'text-xs text-gray-700 dark:text-gray-300'
+                                  : 'text-xs text-gray-400 dark:text-gray-500'
+                              }
+                            >
+                              {online ? (getCountValue(item, 'storageCount') ?? '-') : '-'}
                             </span>
                           </div>
                         </td>
                         <td class={tdClass}>
                           <div class="flex justify-center">
-                            <span class={online ? 'text-xs text-gray-700 dark:text-gray-300' : 'text-xs text-gray-400 dark:text-gray-500'}>
-                              {online ? getCountValue(item, 'diskCount') ?? '-' : '-'}
+                            <span
+                              class={
+                                online
+                                  ? 'text-xs text-gray-700 dark:text-gray-300'
+                                  : 'text-xs text-gray-400 dark:text-gray-500'
+                              }
+                            >
+                              {online ? (getCountValue(item, 'diskCount') ?? '-') : '-'}
                             </span>
                           </div>
                         </td>
@@ -809,8 +955,14 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                       <Show when={props.currentTab === 'backups'}>
                         <td class={tdClass}>
                           <div class="flex justify-center">
-                            <span class={online ? 'text-xs text-gray-700 dark:text-gray-300' : 'text-xs text-gray-400 dark:text-gray-500'}>
-                              {online ? getCountValue(item, 'backupCount') ?? '-' : '-'}
+                            <span
+                              class={
+                                online
+                                  ? 'text-xs text-gray-700 dark:text-gray-300'
+                                  : 'text-xs text-gray-400 dark:text-gray-500'
+                              }
+                            >
+                              {online ? (getCountValue(item, 'backupCount') ?? '-') : '-'}
                             </span>
                           </div>
                         </td>
@@ -818,11 +970,11 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
 
                       {/* Link Column (Moved to end) */}
                       <td class="px-0 py-1 align-middle text-center">
-                        <Show when={
-                          isPVEItem
-                            ? (node!.guestURL || node!.host)
-                            : (pbs!.guestURL || pbs!.host)
-                        }>
+                        <Show
+                          when={
+                            isPVEItem ? node!.guestURL || node!.host : pbs!.guestURL || pbs!.host
+                          }
+                        >
                           <a
                             href={
                               isPVEItem
@@ -835,8 +987,18 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                             class="inline-flex justify-center items-center text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                             title={`Open ${displayName()} web interface`}
                           >
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                            <svg
+                              class="w-3.5 h-3.5"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                              />
                             </svg>
                           </a>
                         </Show>
@@ -844,8 +1006,13 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
                     </tr>
                     <Show when={isExpanded() && isPVEItem}>
                       <tr>
-                        <td colspan={totalColumnCount()} class="bg-gray-50/50 dark:bg-gray-900/20 px-4 py-4 border-b border-gray-100 dark:border-gray-700 shadow-inner">
-                          <Suspense fallback={<div class="flex justify-center p-4">Loading stats...</div>}>
+                        <td
+                          colspan={totalColumnCount()}
+                          class="bg-gray-50/50 dark:bg-gray-900/20 px-4 py-4 border-b border-gray-100 dark:border-gray-700 shadow-inner"
+                        >
+                          <Suspense
+                            fallback={<div class="flex justify-center p-4">Loading stats...</div>}
+                          >
                             <NodeDrawer node={node!} />
                           </Suspense>
                         </td>
@@ -858,6 +1025,6 @@ export const NodeSummaryTable: Component<NodeSummaryTableProps> = (props) => {
           </tbody>
         </table>
       </div>
-    </Card >
+    </Card>
   );
 };

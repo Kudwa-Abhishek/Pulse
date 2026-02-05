@@ -57,13 +57,9 @@ const getInitialTimeRange = (): TimeRange => {
 };
 
 // Create signals
-const [metricsViewMode, setMetricsViewMode] = createSignal<MetricsViewMode>(
-  getInitialViewMode()
-);
+const [metricsViewMode, setMetricsViewMode] = createSignal<MetricsViewMode>(getInitialViewMode());
 
-const [metricsTimeRange, setMetricsTimeRange] = createSignal<TimeRange>(
-  getInitialTimeRange()
-);
+const [metricsTimeRange, setMetricsTimeRange] = createSignal<TimeRange>(getInitialTimeRange());
 
 /**
  * Get the current metrics view mode

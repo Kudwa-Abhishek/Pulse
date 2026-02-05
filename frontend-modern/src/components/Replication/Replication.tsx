@@ -16,9 +16,15 @@ function formatDuration(durationSeconds?: number, durationHuman?: string): strin
   if (durationHuman && durationHuman.trim()) return durationHuman;
   if (!durationSeconds || durationSeconds <= 0) return '';
 
-  const hours = Math.floor(durationSeconds / 3600).toString().padStart(2, '0');
-  const minutes = Math.floor((durationSeconds % 3600) / 60).toString().padStart(2, '0');
-  const seconds = Math.floor(durationSeconds % 60).toString().padStart(2, '0');
+  const hours = Math.floor(durationSeconds / 3600)
+    .toString()
+    .padStart(2, '0');
+  const minutes = Math.floor((durationSeconds % 3600) / 60)
+    .toString()
+    .padStart(2, '0');
+  const seconds = Math.floor(durationSeconds % 60)
+    .toString()
+    .padStart(2, '0');
 
   return `${hours}:${minutes}:${seconds}`;
 }
@@ -36,10 +42,12 @@ function normalizeTimestampMs(value: number): number {
   return value > 1e12 ? value : value * 1000;
 }
 
-
-
 // Countdown timer for next sync
-function getTimeUntil(timestamp?: number): { text: string; isOverdue: boolean; isImminent: boolean } {
+function getTimeUntil(timestamp?: number): {
+  text: string;
+  isOverdue: boolean;
+  isImminent: boolean;
+} {
   if (!timestamp) return { text: '—', isOverdue: false, isImminent: false };
 
   const now = Date.now();
@@ -168,19 +176,20 @@ const Replication: Component = () => {
 
     // Apply status filter
     if (statusFilter() !== 'all') {
-      jobs = jobs.filter(job => getJobStatusCategory(job) === statusFilter());
+      jobs = jobs.filter((job) => getJobStatusCategory(job) === statusFilter());
     }
 
     // Apply search
     const term = searchTerm().toLowerCase().trim();
     if (term) {
-      jobs = jobs.filter(job =>
-        (job.guestName || '').toLowerCase().includes(term) ||
-        (job.jobId || '').toLowerCase().includes(term) ||
-        (job.sourceNode || '').toLowerCase().includes(term) ||
-        (job.targetNode || '').toLowerCase().includes(term) ||
-        (job.instance || '').toLowerCase().includes(term) ||
-        String(job.guestId || '').includes(term)
+      jobs = jobs.filter(
+        (job) =>
+          (job.guestName || '').toLowerCase().includes(term) ||
+          (job.jobId || '').toLowerCase().includes(term) ||
+          (job.sourceNode || '').toLowerCase().includes(term) ||
+          (job.targetNode || '').toLowerCase().includes(term) ||
+          (job.instance || '').toLowerCase().includes(term) ||
+          String(job.guestId || '').includes(term),
       );
     }
 
@@ -193,7 +202,10 @@ const Replication: Component = () => {
     let healthy = 0;
     let warning = 0;
     let error = 0;
-    let nextSync: { job: ReplicationJob | null; time: number | undefined } = { job: null, time: undefined };
+    let nextSync: { job: ReplicationJob | null; time: number | undefined } = {
+      job: null,
+      time: undefined,
+    };
 
     for (const job of jobs) {
       const category = getJobStatusCategory(job);
@@ -216,7 +228,8 @@ const Replication: Component = () => {
 
   const isLoading = createMemo(() => connected() && !initialDataReceived());
 
-  const thClass = "px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400";
+  const thClass =
+    'px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wide text-gray-600 dark:text-gray-400';
 
   return (
     <div class="space-y-4">
@@ -227,9 +240,25 @@ const Replication: Component = () => {
         <Card padding="lg">
           <EmptyState
             icon={
-              <svg class="h-12 w-12 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
-                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+              <svg
+                class="h-12 w-12 animate-spin text-blue-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                />
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                />
               </svg>
             }
             title="Loading replication data..."
@@ -243,12 +272,26 @@ const Replication: Component = () => {
         <Card padding="lg" tone="danger">
           <EmptyState
             icon={
-              <svg class="h-12 w-12 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              <svg
+                class="h-12 w-12 text-red-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             }
             title="Connection lost"
-            description={reconnecting() ? 'Attempting to reconnect…' : 'Unable to connect to the backend server'}
+            description={
+              reconnecting()
+                ? 'Attempting to reconnect…'
+                : 'Unable to connect to the backend server'
+            }
             tone="danger"
             actions={
               !reconnecting() ? (
@@ -270,8 +313,18 @@ const Replication: Component = () => {
           <Card padding="lg">
             <EmptyState
               icon={
-                <svg class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                <svg
+                  class="h-12 w-12 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"
+                  />
                 </svg>
               }
               title="No replication jobs detected"
@@ -288,14 +341,26 @@ const Replication: Component = () => {
             <Card padding="sm" tone="glass">
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Total Jobs</div>
+                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    Total Jobs
+                  </div>
                   <div class="text-2xl font-bold text-gray-900 dark:text-gray-100 mt-1">
                     {stats().total}
                   </div>
                 </div>
                 <div class="p-2 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                  <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+                  <svg
+                    class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"
+                    />
                   </svg>
                 </div>
               </div>
@@ -305,46 +370,92 @@ const Replication: Component = () => {
             <Card padding="sm" tone="glass">
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Healthy</div>
+                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    Healthy
+                  </div>
                   <div class="text-2xl font-bold text-green-600 dark:text-green-400 mt-1">
                     {stats().healthy}
                   </div>
                 </div>
                 <div class="p-2 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                  <svg class="w-5 h-5 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    class="w-5 h-5 text-green-600 dark:text-green-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                 </div>
               </div>
             </Card>
 
             {/* Warning/Error Combined */}
-            <Card padding="sm" tone={stats().error > 0 ? 'danger' : stats().warning > 0 ? 'warning' : 'glass'}>
+            <Card
+              padding="sm"
+              tone={stats().error > 0 ? 'danger' : stats().warning > 0 ? 'warning' : 'glass'}
+            >
               <div class="flex items-center justify-between">
                 <div>
-                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Issues</div>
-                  <div class={`text-2xl font-bold mt-1 ${stats().error > 0
-                    ? 'text-red-600 dark:text-red-400'
-                    : stats().warning > 0
-                      ? 'text-yellow-600 dark:text-yellow-400'
-                      : 'text-gray-400'
-                    }`}>
+                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    Issues
+                  </div>
+                  <div
+                    class={`text-2xl font-bold mt-1 ${
+                      stats().error > 0
+                        ? 'text-red-600 dark:text-red-400'
+                        : stats().warning > 0
+                          ? 'text-yellow-600 dark:text-yellow-400'
+                          : 'text-gray-400'
+                    }`}
+                  >
                     {stats().error + stats().warning}
                   </div>
                 </div>
-                <div class={`p-2 rounded-lg ${stats().error > 0
-                  ? 'bg-red-100 dark:bg-red-900/30'
-                  : stats().warning > 0
-                    ? 'bg-yellow-100 dark:bg-yellow-900/30'
-                    : 'bg-gray-100 dark:bg-gray-800'
-                  }`}>
-                  <Show when={stats().error > 0 || stats().warning > 0} fallback={
-                    <svg class="w-5 h-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  }>
-                    <svg class={`w-5 h-5 ${stats().error > 0 ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+                <div
+                  class={`p-2 rounded-lg ${
+                    stats().error > 0
+                      ? 'bg-red-100 dark:bg-red-900/30'
+                      : stats().warning > 0
+                        ? 'bg-yellow-100 dark:bg-yellow-900/30'
+                        : 'bg-gray-100 dark:bg-gray-800'
+                  }`}
+                >
+                  <Show
+                    when={stats().error > 0 || stats().warning > 0}
+                    fallback={
+                      <svg
+                        class="w-5 h-5 text-gray-400"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                        />
+                      </svg>
+                    }
+                  >
+                    <svg
+                      class={`w-5 h-5 ${stats().error > 0 ? 'text-red-600 dark:text-red-400' : 'text-yellow-600 dark:text-yellow-400'}`}
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+                      />
                     </svg>
                   </Show>
                 </div>
@@ -355,24 +466,31 @@ const Replication: Component = () => {
             <Card padding="sm" tone="glass">
               <div class="flex items-center justify-between">
                 <div class="min-w-0 flex-1">
-                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Next Sync</div>
-                  <Show when={stats().nextSync.job} fallback={
-                    <div class="text-sm text-gray-400 mt-1">—</div>
-                  }>
+                  <div class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                    Next Sync
+                  </div>
+                  <Show
+                    when={stats().nextSync.job}
+                    fallback={<div class="text-sm text-gray-400 mt-1">—</div>}
+                  >
                     {(() => {
                       const timeInfo = getTimeUntil(stats().nextSync.time);
                       return (
                         <>
-                          <div class={`text-lg font-bold mt-1 ${timeInfo.isOverdue
-                            ? 'text-red-600 dark:text-red-400'
-                            : timeInfo.isImminent
-                              ? 'text-blue-600 dark:text-blue-400'
-                              : 'text-gray-900 dark:text-gray-100'
-                            }`}>
+                          <div
+                            class={`text-lg font-bold mt-1 ${
+                              timeInfo.isOverdue
+                                ? 'text-red-600 dark:text-red-400'
+                                : timeInfo.isImminent
+                                  ? 'text-blue-600 dark:text-blue-400'
+                                  : 'text-gray-900 dark:text-gray-100'
+                            }`}
+                          >
                             {timeInfo.text}
                           </div>
                           <div class="text-xs text-gray-500 dark:text-gray-400 truncate">
-                            {stats().nextSync.job?.guestName || `VM ${stats().nextSync.job?.guestId}`}
+                            {stats().nextSync.job?.guestName ||
+                              `VM ${stats().nextSync.job?.guestId}`}
                           </div>
                         </>
                       );
@@ -380,8 +498,18 @@ const Replication: Component = () => {
                   </Show>
                 </div>
                 <div class="p-2 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                  <svg class="w-5 h-5 text-purple-600 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <svg
+                    class="w-5 h-5 text-purple-600 dark:text-purple-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"
+                    />
                   </svg>
                 </div>
               </div>
@@ -403,16 +531,36 @@ const Replication: Component = () => {
                          bg-white dark:bg-gray-900 text-gray-800 dark:text-gray-200 placeholder-gray-400 dark:placeholder-gray-500
                          focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:focus:border-blue-400 outline-none transition-all"
                 />
-                <svg class="absolute left-3 top-2 h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <svg
+                  class="absolute left-3 top-2 h-4 w-4 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
                 </svg>
                 <Show when={searchTerm()}>
                   <button
                     onClick={() => setSearchTerm('')}
                     class="absolute right-2.5 top-2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                   >
-                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M6 18L18 6M6 6l12 12"
+                      />
                     </svg>
                   </button>
                 </Show>
@@ -423,37 +571,41 @@ const Replication: Component = () => {
                 <span class="text-xs text-gray-500 dark:text-gray-400 mr-1">Status:</span>
                 <button
                   onClick={() => setStatusFilter('all')}
-                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${statusFilter() === 'all'
-                    ? 'bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-900'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                    }`}
+                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    statusFilter() === 'all'
+                      ? 'bg-gray-800 dark:bg-gray-200 text-white dark:text-gray-900'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  }`}
                 >
                   All
                 </button>
                 <button
                   onClick={() => setStatusFilter('healthy')}
-                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${statusFilter() === 'healthy'
-                    ? 'bg-green-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                    }`}
+                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    statusFilter() === 'healthy'
+                      ? 'bg-green-600 text-white'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  }`}
                 >
                   Healthy
                 </button>
                 <button
                   onClick={() => setStatusFilter('warning')}
-                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${statusFilter() === 'warning'
-                    ? 'bg-yellow-500 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                    }`}
+                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    statusFilter() === 'warning'
+                      ? 'bg-yellow-500 text-white'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  }`}
                 >
                   Warning
                 </button>
                 <button
                   onClick={() => setStatusFilter('error')}
-                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${statusFilter() === 'error'
-                    ? 'bg-red-600 text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
-                    }`}
+                  class={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                    statusFilter() === 'error'
+                      ? 'bg-red-600 text-white'
+                      : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-700'
+                  }`}
                 >
                   Error
                 </button>
@@ -467,14 +619,27 @@ const Replication: Component = () => {
               when={filteredJobs().length > 0}
               fallback={
                 <div class="p-8 text-center">
-                  <svg class="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  <svg
+                    class="w-10 h-10 text-gray-300 dark:text-gray-600 mx-auto mb-3"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                    />
                   </svg>
                   <div class="text-gray-500 dark:text-gray-400 text-sm">
                     No jobs match your search
                   </div>
                   <button
-                    onClick={() => { setSearchTerm(''); setStatusFilter('all'); }}
+                    onClick={() => {
+                      setSearchTerm('');
+                      setStatusFilter('all');
+                    }}
                     class="mt-2 text-xs text-blue-600 dark:text-blue-400 hover:underline"
                   >
                     Clear filters
@@ -502,14 +667,20 @@ const Replication: Component = () => {
                         const statusCategory = getJobStatusCategory(job);
 
                         return (
-                          <tr class={`transition-colors ${statusCategory === 'error'
-                            ? 'bg-red-50/50 dark:bg-red-900/10 hover:bg-red-50 dark:hover:bg-red-900/20'
-                            : statusCategory === 'warning'
-                              ? 'bg-yellow-50/30 dark:bg-yellow-900/10 hover:bg-yellow-50/50 dark:hover:bg-yellow-900/20'
-                              : 'hover:bg-gray-50/80 dark:hover:bg-gray-800/50'
-                            }`}>
+                          <tr
+                            class={`transition-colors ${
+                              statusCategory === 'error'
+                                ? 'bg-red-50/50 dark:bg-red-900/10 hover:bg-red-50 dark:hover:bg-red-900/20'
+                                : statusCategory === 'warning'
+                                  ? 'bg-yellow-50/30 dark:bg-yellow-900/10 hover:bg-yellow-50/50 dark:hover:bg-yellow-900/20'
+                                  : 'hover:bg-gray-50/80 dark:hover:bg-gray-800/50'
+                            }`}
+                          >
                             <td class="px-3 py-3 pl-4">
-                              <div class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate max-w-[140px] sm:max-w-[200px]" title={job.guestName || `VM ${job.guestId ?? ''}`}>
+                              <div
+                                class="font-medium text-sm text-gray-900 dark:text-gray-100 truncate max-w-[140px] sm:max-w-[200px]"
+                                title={job.guestName || `VM ${job.guestId ?? ''}`}
+                              >
                                 {job.guestName || `VM ${job.guestId ?? ''}`}
                               </div>
                               <div class="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
@@ -520,42 +691,71 @@ const Replication: Component = () => {
                               </div>
                             </td>
                             <td class="px-3 py-3 hidden sm:table-cell">
-                              <div class="font-mono text-sm text-gray-700 dark:text-gray-300">{job.jobId || '—'}</div>
+                              <div class="font-mono text-sm text-gray-700 dark:text-gray-300">
+                                {job.jobId || '—'}
+                              </div>
                               <div class="text-xs text-gray-500 dark:text-gray-400">
                                 {job.schedule || '*/15'}
                               </div>
                             </td>
                             <td class="px-3 py-3 hidden md:table-cell">
                               <div class="flex items-center gap-2 text-sm">
-                                <span class="text-gray-700 dark:text-gray-300">{job.sourceNode || '—'}</span>
-                                <svg class="w-4 h-4 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                                <span class="text-gray-700 dark:text-gray-300">
+                                  {job.sourceNode || '—'}
+                                </span>
+                                <svg
+                                  class="w-4 h-4 text-gray-400 flex-shrink-0"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+                                  />
                                 </svg>
-                                <span class="text-gray-700 dark:text-gray-300">{job.targetNode || '—'}</span>
+                                <span class="text-gray-700 dark:text-gray-300">
+                                  {job.targetNode || '—'}
+                                </span>
                               </div>
                             </td>
                             <td class="px-3 py-3 hidden lg:table-cell">
-                              <Show when={job.lastSyncTime} fallback={
-                                <span class="text-gray-400 text-sm">Never</span>
-                              }>
+                              <Show
+                                when={job.lastSyncTime}
+                                fallback={<span class="text-gray-400 text-sm">Never</span>}
+                              >
                                 <div class="text-sm text-gray-900 dark:text-gray-100">
                                   {formatRelativeTime(job.lastSyncTime!)}
                                 </div>
                                 <div class="text-xs text-gray-500 dark:text-gray-400">
                                   {formatAbsoluteTime(job.lastSyncTime!)}
-                                  <Show when={job.lastSyncDurationSeconds || job.lastSyncDurationHuman}>
-                                    <span class="ml-1">({formatDuration(job.lastSyncDurationSeconds, job.lastSyncDurationHuman)})</span>
+                                  <Show
+                                    when={job.lastSyncDurationSeconds || job.lastSyncDurationHuman}
+                                  >
+                                    <span class="ml-1">
+                                      (
+                                      {formatDuration(
+                                        job.lastSyncDurationSeconds,
+                                        job.lastSyncDurationHuman,
+                                      )}
+                                      )
+                                    </span>
                                   </Show>
                                 </div>
                               </Show>
                             </td>
                             <td class="px-3 py-3 hidden sm:table-cell">
-                              <div class={`text-sm font-medium ${nextSyncInfo.isOverdue
-                                ? 'text-red-600 dark:text-red-400'
-                                : nextSyncInfo.isImminent
-                                  ? 'text-blue-600 dark:text-blue-400'
-                                  : 'text-gray-700 dark:text-gray-300'
-                                }`}>
+                              <div
+                                class={`text-sm font-medium ${
+                                  nextSyncInfo.isOverdue
+                                    ? 'text-red-600 dark:text-red-400'
+                                    : nextSyncInfo.isImminent
+                                      ? 'text-blue-600 dark:text-blue-400'
+                                      : 'text-gray-700 dark:text-gray-300'
+                                }`}
+                              >
                                 {nextSyncInfo.text}
                               </div>
                               <Show when={job.nextSyncTime}>
@@ -572,12 +772,15 @@ const Replication: Component = () => {
                                   ariaLabel={indicator.label}
                                   size="sm"
                                 />
-                                <span class={`text-sm font-medium ${statusCategory === 'error'
-                                  ? 'text-red-700 dark:text-red-400'
-                                  : statusCategory === 'warning'
-                                    ? 'text-yellow-700 dark:text-yellow-400'
-                                    : 'text-gray-700 dark:text-gray-300'
-                                  }`}>
+                                <span
+                                  class={`text-sm font-medium ${
+                                    statusCategory === 'error'
+                                      ? 'text-red-700 dark:text-red-400'
+                                      : statusCategory === 'warning'
+                                        ? 'text-yellow-700 dark:text-yellow-400'
+                                        : 'text-gray-700 dark:text-gray-300'
+                                  }`}
+                                >
                                   {indicator.label}
                                 </span>
                               </div>

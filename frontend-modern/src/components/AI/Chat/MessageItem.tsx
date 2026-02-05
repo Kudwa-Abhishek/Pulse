@@ -10,21 +10,23 @@ interface MessageItemProps {
   message: ChatMessage;
   onApprove: (approval: PendingApproval) => void;
   onSkip: (toolId: string) => void;
-  onAnswerQuestion: (question: PendingQuestion, answers: Array<{ id: string; value: string }>) => void;
+  onAnswerQuestion: (
+    question: PendingQuestion,
+    answers: Array<{ id: string; value: string }>,
+  ) => void;
   onSkipQuestion: (questionId: string) => void;
 }
 
 /**
  * MessageItem - Renders a single message in the chat.
- * 
+ *
  * User messages: Compact, right-aligned bubble
  * Assistant messages: Full-width, terminal-like with clear sections
  */
 export const MessageItem: Component<MessageItemProps> = (props) => {
   const isUser = () => props.message.role === 'user';
 
-  const hasStreamEvents = () =>
-    props.message.streamEvents && props.message.streamEvents.length > 0;
+  const hasStreamEvents = () => props.message.streamEvents && props.message.streamEvents.length > 0;
 
   // Group stream events for cleaner rendering
   // Combine consecutive content events, separate thinking, tools, and approvals
@@ -93,8 +95,7 @@ export const MessageItem: Component<MessageItemProps> = (props) => {
     return Array.from(names);
   });
 
-  const formatToolName = (name: string) =>
-    name.replace(/^pulse_/, '').replace(/_/g, ' ');
+  const formatToolName = (name: string) => name.replace(/^pulse_/, '').replace(/_/g, ' ');
 
   // Check if currently streaming content (no tools pending, still streaming)
   const isStreamingText = () =>
@@ -117,12 +118,24 @@ export const MessageItem: Component<MessageItemProps> = (props) => {
             {/* Assistant indicator */}
             <div class="flex items-center gap-2.5 mb-3">
               <div class="w-6 h-6 rounded-lg bg-white dark:bg-slate-700 border border-slate-100 dark:border-slate-600 shadow-sm flex items-center justify-center shrink-0">
-                <svg class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
+                <svg
+                  class="w-3.5 h-3.5 text-blue-600 dark:text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.5"
+                    d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z"
+                  />
                 </svg>
               </div>
               <div class="flex items-baseline gap-2">
-                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">Assistant</span>
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  Assistant
+                </span>
                 <Show when={props.message.model && !props.message.isStreaming}>
                   <span class="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
                     {props.message.model}
@@ -151,12 +164,14 @@ export const MessageItem: Component<MessageItemProps> = (props) => {
                       </Match>
 
                       <Match when={evt.type === 'tool' && evt.tool}>
-                        <ToolExecutionBlock tool={{
-                          name: evt.tool?.name || 'unknown',
-                          input: evt.tool?.input || '{}',
-                          output: evt.tool?.output || '',
-                          success: evt.tool?.success ?? true,
-                        }} />
+                        <ToolExecutionBlock
+                          tool={{
+                            name: evt.tool?.name || 'unknown',
+                            input: evt.tool?.input || '{}',
+                            output: evt.tool?.output || '',
+                            success: evt.tool?.success ?? true,
+                          }}
+                        />
                       </Match>
 
                       {/* Content/text block */}
@@ -226,7 +241,9 @@ export const MessageItem: Component<MessageItemProps> = (props) => {
 
               <Show when={!props.message.isStreaming && contextTools().length > 0}>
                 <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-700/50 flex flex-wrap gap-2">
-                  <span class="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">Context used</span>
+                  <span class="text-[10px] uppercase font-semibold text-slate-400 dark:text-slate-500 tracking-wider">
+                    Context used
+                  </span>
                   <div class="flex flex-wrap gap-1.5">
                     {contextTools().map((name) => (
                       <span class="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-600 font-medium">

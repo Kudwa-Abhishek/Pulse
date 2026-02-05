@@ -82,9 +82,7 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
           <div class="text-sm text-blue-800 dark:text-blue-200">
             <p class="font-medium mb-1">Configuration Priority</p>
             <ul class="space-y-1">
-              <li>
-                • Some env vars override settings (API_TOKENS, legacy API_TOKEN, PORTS, AUTH)
-              </li>
+              <li>• Some env vars override settings (API_TOKENS, legacy API_TOKEN, PORTS, AUTH)</li>
               <li>• Changes made here are saved to system.json immediately</li>
               <li>• Settings persist unless overridden by env vars</li>
             </ul>
@@ -148,10 +146,11 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                 <div class="space-y-2">
                   {/* Auto mode */}
                   <label
-                    class={`flex items-start gap-3 rounded-lg border p-2 transition-colors ${props.discoveryMode() === 'auto'
-                      ? 'border-blue-200 bg-blue-50/80 dark:border-blue-700 dark:bg-blue-900/20'
-                      : 'border-transparent hover:border-gray-200 dark:hover:border-gray-600'
-                      }`}
+                    class={`flex items-start gap-3 rounded-lg border p-2 transition-colors ${
+                      props.discoveryMode() === 'auto'
+                        ? 'border-blue-200 bg-blue-50/80 dark:border-blue-700 dark:bg-blue-900/20'
+                        : 'border-transparent hover:border-gray-200 dark:hover:border-gray-600'
+                    }`}
                   >
                     <input
                       type="radio"
@@ -173,19 +172,20 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                         Auto (slower, full scan)
                       </p>
                       <p class="text-xs text-gray-500 dark:text-gray-400">
-                        Scans all network interfaces on this host, including container bridges, local
-                        subnets, and gateways. On large or shared networks, consider using a custom
-                        subnet instead.
+                        Scans all network interfaces on this host, including container bridges,
+                        local subnets, and gateways. On large or shared networks, consider using a
+                        custom subnet instead.
                       </p>
                     </div>
                   </label>
 
                   {/* Custom mode */}
                   <label
-                    class={`flex items-start gap-3 rounded-lg border p-2 transition-colors ${props.discoveryMode() === 'custom'
-                      ? 'border-blue-200 bg-blue-50/80 dark:border-blue-700 dark:bg-blue-900/20'
-                      : 'border-transparent hover:border-gray-200 dark:hover:border-gray-600'
-                      }`}
+                    class={`flex items-start gap-3 rounded-lg border p-2 transition-colors ${
+                      props.discoveryMode() === 'custom'
+                        ? 'border-blue-200 bg-blue-50/80 dark:border-blue-700 dark:bg-blue-900/20'
+                        : 'border-transparent hover:border-gray-200 dark:hover:border-gray-600'
+                    }`}
                   >
                     <input
                       type="radio"
@@ -227,10 +227,11 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                           return (
                             <button
                               type="button"
-                              class={`rounded border px-2.5 py-1 text-[0.7rem] transition-colors ${isActive
-                                ? 'border-blue-500 bg-blue-600 text-white dark:border-blue-400 dark:bg-blue-500'
-                                : 'border-gray-300 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-gray-600 dark:text-gray-300 dark:hover:border-blue-500 dark:hover:bg-blue-900/30'
-                                }`}
+                              class={`rounded border px-2.5 py-1 text-[0.7rem] transition-colors ${
+                                isActive
+                                  ? 'border-blue-500 bg-blue-600 text-white dark:border-blue-400 dark:bg-blue-500'
+                                  : 'border-gray-300 text-gray-700 hover:border-blue-400 hover:bg-blue-50 dark:border-gray-600 dark:text-gray-300 dark:hover:border-blue-500 dark:hover:bg-blue-900/30'
+                              }`}
                               onClick={async () => {
                                 if (props.envOverrides().discoverySubnet) {
                                   return;
@@ -246,13 +247,13 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                                   props.setDiscoverySubnetDraft('');
                                   props.setLastCustomSubnet('');
                                   props.setDiscoverySubnetError(
-                                    'Enter at least one subnet in CIDR format (e.g., 192.168.1.0/24)'
+                                    'Enter at least one subnet in CIDR format (e.g., 192.168.1.0/24)',
                                   );
                                   return;
                                 }
 
                                 const updatedValue = props.normalizeSubnetList(
-                                  selections.join(', ')
+                                  selections.join(', '),
                                 );
                                 props.setDiscoveryMode('custom');
                                 props.setDiscoverySubnetDraft(updatedValue);
@@ -312,10 +313,11 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                       ? 'auto (scan every network phase)'
                       : '192.168.1.0/24, 10.0.0.0/24'
                   }
-                  class={`w-full rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${props.envOverrides().discoverySubnet
-                    ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-900/20 dark:text-amber-200 cursor-not-allowed opacity-60'
-                    : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900/70'
-                    }`}
+                  class={`w-full rounded-lg border px-3 py-2 text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+                    props.envOverrides().discoverySubnet
+                      ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-900/20 dark:text-amber-200 cursor-not-allowed opacity-60'
+                      : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-gray-900/70'
+                  }`}
                   disabled={props.envOverrides().discoverySubnet}
                   onInput={(e) => {
                     if (props.envOverrides().discoverySubnet) {
@@ -334,7 +336,7 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                     }
                     if (!props.isValidCIDR(trimmed)) {
                       props.setDiscoverySubnetError(
-                        'Use CIDR format such as 192.168.1.0/24 (comma-separated for multiple)'
+                        'Use CIDR format such as 192.168.1.0/24 (comma-separated for multiple)',
                       );
                     } else {
                       props.setDiscoverySubnetError(undefined);
@@ -352,13 +354,13 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                     const trimmed = rawValue.trim();
                     if (!trimmed) {
                       props.setDiscoverySubnetError(
-                        'Enter at least one subnet in CIDR format (e.g., 192.168.1.0/24)'
+                        'Enter at least one subnet in CIDR format (e.g., 192.168.1.0/24)',
                       );
                       return;
                     }
                     if (!props.isValidCIDR(trimmed)) {
                       props.setDiscoverySubnetError(
-                        'Use CIDR format such as 192.168.1.0/24 (comma-separated for multiple)'
+                        'Use CIDR format such as 192.168.1.0/24 (comma-separated for multiple)',
                       );
                       return;
                     }
@@ -394,7 +396,9 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
           </Show>
 
           {/* Env override warning */}
-          <Show when={props.envOverrides().discoveryEnabled || props.envOverrides().discoverySubnet}>
+          <Show
+            when={props.envOverrides().discoveryEnabled || props.envOverrides().discoverySubnet}
+          >
             <div class="rounded-lg border border-amber-200 bg-amber-100/80 p-3 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
               Discovery settings are locked by environment variables. Update the service
               configuration and restart Pulse to change them here.
@@ -423,7 +427,8 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
               Dashboard URL for Notifications
             </label>
             <p class="text-xs text-gray-600 dark:text-gray-400">
-              The URL included in email alerts to link back to Pulse. Required for Docker deployments with custom ports.
+              The URL included in email alerts to link back to Pulse. Required for Docker
+              deployments with custom ports.
             </p>
             <div class="relative">
               <input
@@ -437,10 +442,11 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                 }}
                 disabled={props.envOverrides().publicURL}
                 placeholder="http://192.168.1.100:8080"
-                class={`w-full px-3 py-1.5 text-sm border rounded-lg ${props.envOverrides().publicURL
-                  ? 'border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 cursor-not-allowed opacity-75'
-                  : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
-                  }`}
+                class={`w-full px-3 py-1.5 text-sm border rounded-lg ${
+                  props.envOverrides().publicURL
+                    ? 'border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 cursor-not-allowed opacity-75'
+                    : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
+                }`}
               />
               {props.envOverrides().publicURL && (
                 <div class="mt-2 p-2 bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded text-xs text-amber-800 dark:text-amber-200">
@@ -462,8 +468,8 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
               )}
             </div>
             <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-              Example: If you access Pulse at <code>http://myserver:8080</code>, enter that URL here.
-              Leave empty to auto-detect (may not work correctly with Docker port mappings).
+              Example: If you access Pulse at <code>http://myserver:8080</code>, enter that URL
+              here. Leave empty to auto-detect (may not work correctly with Docker port mappings).
             </p>
           </div>
         </section>
@@ -503,10 +509,11 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                 }}
                 disabled={props.envOverrides().allowedOrigins}
                 placeholder="* or https://example.com"
-                class={`w-full px-3 py-1.5 text-sm border rounded-lg ${props.envOverrides().allowedOrigins
-                  ? 'border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 cursor-not-allowed opacity-75'
-                  : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
-                  }`}
+                class={`w-full px-3 py-1.5 text-sm border rounded-lg ${
+                  props.envOverrides().allowedOrigins
+                    ? 'border-amber-300 dark:border-amber-600 bg-amber-50 dark:bg-amber-900/20 cursor-not-allowed opacity-75'
+                    : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800'
+                }`}
               />
               {props.envOverrides().allowedOrigins && (
                 <div class="mt-2 p-2 bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-700 rounded text-xs text-amber-800 dark:text-amber-200">
@@ -619,9 +626,9 @@ export const NetworkSettingsPanel: Component<NetworkSettingsPanelProps> = (props
                 Allowed Private IP Ranges for Webhooks
               </label>
               <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">
-                By default, webhooks to private IP addresses are blocked for security. Enter
-                trusted CIDR ranges to allow webhooks to internal services (leave empty to block
-                all private IPs).
+                By default, webhooks to private IP addresses are blocked for security. Enter trusted
+                CIDR ranges to allow webhooks to internal services (leave empty to block all private
+                IPs).
               </p>
               <input
                 type="text"

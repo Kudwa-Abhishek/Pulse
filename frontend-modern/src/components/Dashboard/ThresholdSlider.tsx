@@ -78,14 +78,15 @@ export function ThresholdSlider(props: ThresholdSliderProps) {
 
       {/* Colored fill */}
       <div
-        class={`absolute left-0 h-3.5 rounded ${props.type === 'cpu'
+        class={`absolute left-0 h-3.5 rounded ${
+          props.type === 'cpu'
             ? 'bg-blue-500/30'
             : props.type === 'memory'
               ? 'bg-green-500/30'
               : props.type === 'disk'
                 ? 'bg-amber-500/30'
                 : 'bg-rose-500/30'
-          }`}
+        }`}
         style={{ width: `${calculateVisualPosition(props.value)}%` }}
       ></div>
 
@@ -114,18 +115,21 @@ export function ThresholdSlider(props: ThresholdSliderProps) {
         class={`absolute top-1/2 pointer-events-none z-10 ${colorMap[props.type]}`}
         style={{
           left: `${thumbPosition()}%`,
-          transform: `translateY(-50%) translateX(${thumbPosition() <= 1
+          transform: `translateY(-50%) translateX(${
+            thumbPosition() <= 1
               ? '0%' // At 0-1%, keep at left edge
               : thumbPosition() >= 99
                 ? '-100%' // At 99-100%, keep at right edge
                 : '-50%' // Otherwise center
-            })`,
+          })`,
         }}
       >
         <div class="relative">
           <div class="w-9 h-4 bg-white dark:bg-gray-800 rounded-full shadow-md border-2 border-current flex items-center justify-center">
             <span class="text-[9px] font-semibold">
-              {props.type === 'temperature' ? `${props.value}${getTemperatureSymbol().replace('°', '°')}` : `${props.value}%`}
+              {props.type === 'temperature'
+                ? `${props.value}${getTemperatureSymbol().replace('°', '°')}`
+                : `${props.value}%`}
             </span>
           </div>
         </div>

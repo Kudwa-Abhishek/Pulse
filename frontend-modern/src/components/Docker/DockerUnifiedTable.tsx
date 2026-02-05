@@ -1,4 +1,13 @@
-import { Component, For, Show, createMemo, createSignal, createEffect, Accessor, onMount } from 'solid-js';
+import {
+  Component,
+  For,
+  Show,
+  createMemo,
+  createSignal,
+  createEffect,
+  Accessor,
+  onMount,
+} from 'solid-js';
 import type { DockerHost, DockerContainer, DockerService, DockerTask } from '@/types/api';
 import { Card } from '@/components/shared/Card';
 import { EmptyState } from '@/components/shared/EmptyState';
@@ -77,19 +86,18 @@ type SearchToken = { key?: string; value: string };
 
 type DockerRow =
   | {
-    kind: 'container';
-    id: string;
-    host: DockerHost;
-    container: DockerContainer;
-  }
+      kind: 'container';
+      id: string;
+      host: DockerHost;
+      container: DockerContainer;
+    }
   | {
-    kind: 'service';
-    id: string;
-    host: DockerHost;
-    service: DockerService;
-    tasks: DockerTask[];
-  };
-
+      kind: 'service';
+      id: string;
+      host: DockerHost;
+      service: DockerService;
+      tasks: DockerTask[];
+    };
 
 export interface DockerUnifiedTableProps {
   hosts: DockerHost[];
@@ -153,28 +161,86 @@ interface DockerColumnDef extends ColumnConfig {
 // - supplementary: Visible on large screens and up (lg: 1024px+)
 // - detailed: Visible on extra large screens and up (xl: 1280px+)
 export const DOCKER_COLUMNS: DockerColumnDef[] = [
-  { id: 'resource', label: 'Resource', priority: 'essential', minWidth: 'auto', flex: 1, sortKey: 'resource', width: '15%' },
-  { id: 'type', label: 'Type', priority: 'essential', minWidth: 'auto', maxWidth: 'auto', sortKey: 'type', width: '70px' },
-  { id: 'image', label: 'Image / Stack', priority: 'essential', minWidth: '80px', maxWidth: '200px', sortKey: 'image', width: '15%' },
-  { id: 'status', label: 'Status', priority: 'essential', minWidth: 'auto', maxWidth: 'auto', sortKey: 'status', width: '90px' },
+  {
+    id: 'resource',
+    label: 'Resource',
+    priority: 'essential',
+    minWidth: 'auto',
+    flex: 1,
+    sortKey: 'resource',
+    width: '15%',
+  },
+  {
+    id: 'type',
+    label: 'Type',
+    priority: 'essential',
+    minWidth: 'auto',
+    maxWidth: 'auto',
+    sortKey: 'type',
+    width: '70px',
+  },
+  {
+    id: 'image',
+    label: 'Image / Stack',
+    priority: 'essential',
+    minWidth: '80px',
+    maxWidth: '200px',
+    sortKey: 'image',
+    width: '15%',
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    priority: 'essential',
+    minWidth: 'auto',
+    maxWidth: 'auto',
+    sortKey: 'status',
+    width: '90px',
+  },
   // Metric columns - need fixed width to match progress bar max-width (140px + padding)
   // Note: Disk column removed - Docker API rarely provides this data
-  { id: 'cpu', label: 'CPU', priority: 'essential', minWidth: '55px', maxWidth: '156px', sortKey: 'cpu', width: '140px' },
-  { id: 'memory', label: 'Memory', priority: 'essential', minWidth: '75px', maxWidth: '156px', sortKey: 'memory', width: '140px' },
-  { id: 'tasks', label: 'Tasks', priority: 'essential', minWidth: 'auto', maxWidth: 'auto', sortKey: 'tasks', width: '80px' },
-  { id: 'updated', label: 'Uptime', priority: 'essential', minWidth: 'auto', maxWidth: 'auto', sortKey: 'updated', width: '80px' },
+  {
+    id: 'cpu',
+    label: 'CPU',
+    priority: 'essential',
+    minWidth: '55px',
+    maxWidth: '156px',
+    sortKey: 'cpu',
+    width: '140px',
+  },
+  {
+    id: 'memory',
+    label: 'Memory',
+    priority: 'essential',
+    minWidth: '75px',
+    maxWidth: '156px',
+    sortKey: 'memory',
+    width: '140px',
+  },
+  {
+    id: 'tasks',
+    label: 'Tasks',
+    priority: 'essential',
+    minWidth: 'auto',
+    maxWidth: 'auto',
+    sortKey: 'tasks',
+    width: '80px',
+  },
+  {
+    id: 'updated',
+    label: 'Uptime',
+    priority: 'essential',
+    minWidth: 'auto',
+    maxWidth: 'auto',
+    sortKey: 'updated',
+    width: '80px',
+  },
 ];
 
 // Global state for currently expanded drawer (only one drawer open at a time)
 const [currentlyExpandedRowId, setCurrentlyExpandedRowId] = createSignal<string | null>(null);
 
-
-
 const toLower = (value?: string | null) => value?.toLowerCase() ?? '';
-
-
-
-
 
 const ensureMs = (value?: number | string | null): number | null => {
   if (!value) return null;
@@ -242,7 +308,9 @@ const getStatusSortValue = (row: DockerRow) => {
 
 const getContainerCpuSortValue = (container: DockerContainer) => {
   const running = toLower(container.state) === 'running';
-  const value = Number.isFinite(container.cpuPercent) ? container.cpuPercent : Number.NEGATIVE_INFINITY;
+  const value = Number.isFinite(container.cpuPercent)
+    ? container.cpuPercent
+    : Number.NEGATIVE_INFINITY;
   if (!running || value <= 0) return Number.NEGATIVE_INFINITY;
   return value;
 };
@@ -274,9 +342,7 @@ const getDiskSortValue = (row: DockerRow) =>
 
 const getTasksSortValue = (row: DockerRow) => {
   if (row.kind === 'container') {
-    const restarts = Number.isFinite(row.container.restartCount)
-      ? row.container.restartCount
-      : 0;
+    const restarts = Number.isFinite(row.container.restartCount) ? row.container.restartCount : 0;
     return -restarts;
   }
 
@@ -302,7 +368,10 @@ const getUpdatedSortValue = (row: DockerRow) => {
 const compareRowsByKey = (a: DockerRow, b: DockerRow, key: SortKey) => {
   switch (key) {
     case 'host':
-      return compareStrings(toLower(getHostDisplayName(a.host)), toLower(getHostDisplayName(b.host)));
+      return compareStrings(
+        toLower(getHostDisplayName(a.host)),
+        toLower(getHostDisplayName(b.host)),
+      );
     case 'resource':
       return compareStrings(toLower(getResourceName(a)), toLower(getResourceName(b)));
     case 'type':
@@ -341,36 +410,36 @@ const PODMAN_METADATA_GROUPS: Array<{
   prefixes?: string[];
   keys?: string[];
 }> = [
-    {
-      title: 'Pod',
-      prefixes: ['io.podman.annotations.pod.', 'io.podman.pod.', 'net.containers.podman.pod.'],
-    },
-    {
-      title: 'Compose',
-      prefixes: ['io.podman.compose.'],
-    },
-    {
-      title: 'Auto Update',
-      prefixes: ['io.containers.autoupdate.'],
-      keys: ['io.containers.autoupdate'],
-    },
-    {
-      title: 'User Namespace',
-      keys: ['io.podman.annotations.userns', 'io.containers.userns'],
-    },
-    {
-      title: 'Capabilities',
-      keys: ['io.containers.capabilities', 'io.containers.selinux', 'io.containers.seccomp'],
-    },
-    {
-      title: 'Podman Annotations',
-      prefixes: ['io.podman.annotations.'],
-    },
-    {
-      title: 'Container Settings',
-      prefixes: ['io.containers.'],
-    },
-  ];
+  {
+    title: 'Pod',
+    prefixes: ['io.podman.annotations.pod.', 'io.podman.pod.', 'net.containers.podman.pod.'],
+  },
+  {
+    title: 'Compose',
+    prefixes: ['io.podman.compose.'],
+  },
+  {
+    title: 'Auto Update',
+    prefixes: ['io.containers.autoupdate.'],
+    keys: ['io.containers.autoupdate'],
+  },
+  {
+    title: 'User Namespace',
+    keys: ['io.podman.annotations.userns', 'io.containers.userns'],
+  },
+  {
+    title: 'Capabilities',
+    keys: ['io.containers.capabilities', 'io.containers.selinux', 'io.containers.seccomp'],
+  },
+  {
+    title: 'Podman Annotations',
+    prefixes: ['io.podman.annotations.'],
+  },
+  {
+    title: 'Container Settings',
+    prefixes: ['io.containers.'],
+  },
+];
 
 const humanizePodmanKey = (raw: string): string => {
   if (!raw) return 'Value';
@@ -482,8 +551,7 @@ const buildPodmanMetadataSections = (
 
   const entries = Object.entries(labels);
   const remaining = entries.filter(
-    ([key]) =>
-      !consumed.has(key) && (key.includes('podman') || key.startsWith('io.containers.')),
+    ([key]) => !consumed.has(key) && (key.includes('podman') || key.startsWith('io.containers.')),
   );
   if (remaining.length === 0) {
     return sections;
@@ -607,8 +675,7 @@ const containerMatchesToken = (
 
   if (token.key === 'name') {
     return (
-      toLower(container.name).includes(token.value) ||
-      toLower(container.id).includes(token.value)
+      toLower(container.name).includes(token.value) || toLower(container.id).includes(token.value)
     );
   }
 
@@ -819,7 +886,6 @@ const DockerContainerRow: Component<{
   const [historyRange, setHistoryRange] = createSignal<HistoryTimeRange>('1h');
   const expanded = createMemo(() => currentlyExpandedRowId() === rowId);
 
-
   const batchState = createMemo(() => {
     if (!props.batchUpdateState) return undefined;
     const key = `${host.id}:${container.id}`;
@@ -846,8 +912,12 @@ const DockerContainerRow: Component<{
     if (!total || total <= 0) return undefined;
     return `${diskUsageLabel()} / ${formatBytes(total)}`;
   });
-  const createdRelative = createMemo(() => (container.createdAt ? formatRelativeTime(container.createdAt) : null));
-  const createdAbsolute = createMemo(() => (container.createdAt ? formatAbsoluteTime(container.createdAt) : null));
+  const createdRelative = createMemo(() =>
+    container.createdAt ? formatRelativeTime(container.createdAt) : null,
+  );
+  const createdAbsolute = createMemo(() =>
+    container.createdAt ? formatAbsoluteTime(container.createdAt) : null,
+  );
   const startedRelative = createMemo(() =>
     container.startedAt ? formatRelativeTime(container.startedAt) : null,
   );
@@ -898,10 +968,7 @@ const DockerContainerRow: Component<{
     );
   });
 
-
-
   // Auto-focus the input when editing starts
-
 
   const toggle = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
@@ -909,15 +976,10 @@ const DockerContainerRow: Component<{
 
     // Standard drawer toggle
     if (!hasDrawerContent()) return;
-    setCurrentlyExpandedRowId(prev => prev === rowId ? null : rowId);
+    setCurrentlyExpandedRowId((prev) => (prev === rowId ? null : rowId));
   };
 
-
-
   // Add global click handler to close editor
-
-
-
 
   const cpuPercent = () => Math.max(0, Math.min(100, container.cpuPercent ?? 0));
   const metricsKey = buildMetricKey('dockerContainer', container.id);
@@ -952,7 +1014,8 @@ const DockerContainerRow: Component<{
 
   const containerTitle = () => {
     const primary = container.name || container.id || 'Container';
-    const identifier = container.id && container.name && container.id !== container.name ? container.id : '';
+    const identifier =
+      container.id && container.name && container.id !== container.name ? container.id : '';
     return identifier ? `${primary} \u2014 ${identifier}` : primary;
   };
 
@@ -963,9 +1026,21 @@ const DockerContainerRow: Component<{
         return (
           <div class={`${resourceIndent()} pr-2 py-0.5 overflow-hidden`}>
             <div class="flex items-center gap-1.5 min-w-0">
-              <div class={`transition-transform duration-200 ${expanded() ? 'rotate-90' : ''} ${!hasDrawerContent() ? 'invisible' : ''}`}>
-                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              <div
+                class={`transition-transform duration-200 ${expanded() ? 'rotate-90' : ''} ${!hasDrawerContent() ? 'invisible' : ''}`}
+              >
+                <svg
+                  class="w-3.5 h-3.5 text-gray-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </div>
               <StatusDot
@@ -989,7 +1064,12 @@ const DockerContainerRow: Component<{
                         title={`Pod: ${name()}${isPodInfra() ? ' (Infra)' : ''}`}
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"
+                          />
                         </svg>
                       </span>
                     )}
@@ -1000,19 +1080,31 @@ const DockerContainerRow: Component<{
                       class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300 flex-shrink-0 max-w-[120px]"
                       title={`Host: ${hostDisplayName()}`}
                     >
-                      <StatusDot variant={hostStatus().variant} title={hostStatus().label} ariaLabel={hostStatus().label} size="xs" />
+                      <StatusDot
+                        variant={hostStatus().variant}
+                        title={hostStatus().label}
+                        ariaLabel={hostStatus().label}
+                        size="xs"
+                      />
                       <span class="truncate">{hostDisplayName()}</span>
                     </span>
                   </Show>
                 </div>
               </div>
             </div>
-          </div >
+          </div>
         );
       case 'type':
         return (
           <div class="px-2 py-0.5 flex items-center overflow-hidden">
-            <span class={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${runtimeInfo.badgeClass}`} title={runtimeVersion() ? `${runtimeInfo.label} ${runtimeVersion()}` : runtimeInfo.raw || runtimeInfo.label}>
+            <span
+              class={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${runtimeInfo.badgeClass}`}
+              title={
+                runtimeVersion()
+                  ? `${runtimeInfo.label} ${runtimeVersion()}`
+                  : runtimeInfo.raw || runtimeInfo.label
+              }
+            >
               {runtimeInfo.label}
             </span>
           </div>
@@ -1021,13 +1113,10 @@ const DockerContainerRow: Component<{
         return (
           <div
             class="px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300 overflow-hidden"
-            style={{ "max-width": "200px" }}
+            style={{ 'max-width': '200px' }}
           >
             <div class="flex items-center gap-1.5 min-w-0">
-              <span
-                class="truncate"
-                title={container.image || undefined}
-              >
+              <span class="truncate" title={container.image || undefined}>
                 {getShortImageName(container.image)}
               </span>
               <UpdateButton
@@ -1044,7 +1133,9 @@ const DockerContainerRow: Component<{
       case 'status':
         return (
           <div class="px-2 py-0.5 text-xs whitespace-nowrap">
-            <span class={`rounded px-2 py-0.5 text-[10px] font-medium ${statusBadgeClass()}`}>{statusLabel()}</span>
+            <span class={`rounded px-2 py-0.5 text-[10px] font-medium ${statusBadgeClass()}`}>
+              {statusLabel()}
+            </span>
           </div>
         );
       case 'cpu':
@@ -1061,9 +1152,10 @@ const DockerContainerRow: Component<{
           </div>
         );
       case 'memory':
-        const memoryTotal = () => container.memoryLimitBytes && container.memoryLimitBytes > 0
-          ? container.memoryLimitBytes
-          : host.totalMemoryBytes;
+        const memoryTotal = () =>
+          container.memoryLimitBytes && container.memoryLimitBytes > 0
+            ? container.memoryLimitBytes
+            : host.totalMemoryBytes;
 
         return (
           <div class="px-2 py-0.5 flex items-center overflow-hidden">
@@ -1083,7 +1175,12 @@ const DockerContainerRow: Component<{
         return (
           <div class="px-2 py-0.5 flex items-center overflow-hidden">
             <Show when={hasDiskStats()} fallback={<span class="text-xs text-gray-400">—</span>}>
-              <Show when={diskPercent() !== null} fallback={<span class="text-xs text-gray-700 dark:text-gray-300">{diskUsageLabel()}</span>}>
+              <Show
+                when={diskPercent() !== null}
+                fallback={
+                  <span class="text-xs text-gray-700 dark:text-gray-300">{diskUsageLabel()}</span>
+                }
+              >
                 <ResponsiveMetricCell
                   value={diskPercent() ?? 0}
                   type="disk"
@@ -1135,9 +1232,20 @@ const DockerContainerRow: Component<{
             <td
               class={`py-0.5 align-middle whitespace-nowrap ${column.id === 'resource' ? 'max-w-[300px]' : ''}`}
               style={{
-                "min-width": (column.id === 'cpu' || column.id === 'memory') ? (props.isMobile() ? '60px' : '140px') : undefined,
-                "width": (column.id === 'cpu' || column.id === 'memory') && !props.isMobile() ? '140px' : undefined,
-                "max-width": (column.id === 'cpu' || column.id === 'memory') && !props.isMobile() ? '140px' : undefined
+                'min-width':
+                  column.id === 'cpu' || column.id === 'memory'
+                    ? props.isMobile()
+                      ? '60px'
+                      : '140px'
+                    : undefined,
+                width:
+                  (column.id === 'cpu' || column.id === 'memory') && !props.isMobile()
+                    ? '140px'
+                    : undefined,
+                'max-width':
+                  (column.id === 'cpu' || column.id === 'memory') && !props.isMobile()
+                    ? '140px'
+                    : undefined,
               }}
             >
               {renderCell(column)}
@@ -1148,7 +1256,6 @@ const DockerContainerRow: Component<{
 
       {/* URL editing popover - using shared component */}
 
-
       <Show when={expanded() && hasDrawerContent()}>
         <tr>
           <td colspan={DOCKER_COLUMNS.length} class="p-0">
@@ -1157,14 +1264,20 @@ const DockerContainerRow: Component<{
                 <button
                   type="button"
                   class={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${activeTab() === 'overview' ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'}`}
-                  onClick={(e) => { e.stopPropagation(); setActiveTab('overview'); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveTab('overview');
+                  }}
                 >
                   Overview
                 </button>
                 <button
                   type="button"
                   class={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${activeTab() === 'discovery' ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'}`}
-                  onClick={(e) => { e.stopPropagation(); setActiveTab('discovery'); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveTab('discovery');
+                  }}
                 >
                   Discovery
                 </button>
@@ -1186,14 +1299,19 @@ const DockerContainerRow: Component<{
                           {runtimeInfo.label}
                           <Show when={runtimeVersion()}>
                             {(version) => (
-                              <span class="text-[10px] text-gray-500 dark:text-gray-400">{version()}</span>
+                              <span class="text-[10px] text-gray-500 dark:text-gray-400">
+                                {version()}
+                              </span>
                             )}
                           </Show>
                         </span>
                       </div>
                       <div class="flex items-start justify-between gap-2">
                         <span class="font-medium text-gray-700 dark:text-gray-200">Image</span>
-                        <span class="flex-1 truncate text-right text-gray-600 dark:text-gray-300" title={container.image}>
+                        <span
+                          class="flex-1 truncate text-right text-gray-600 dark:text-gray-300"
+                          title={container.image}
+                        >
                           {container.image || '—'}
                         </span>
                       </div>
@@ -1215,28 +1333,40 @@ const DockerContainerRow: Component<{
                       <Show when={podmanMetadata()?.composeProject}>
                         {(project) => (
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">Compose Project</span>
-                            <span class="text-right text-gray-600 dark:text-gray-300">{project()}</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              Compose Project
+                            </span>
+                            <span class="text-right text-gray-600 dark:text-gray-300">
+                              {project()}
+                            </span>
                           </div>
                         )}
                       </Show>
                       <Show when={podmanMetadata()?.composeService}>
                         {(service) => (
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">Compose Service</span>
-                            <span class="text-right text-gray-600 dark:text-gray-300">{service()}</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              Compose Service
+                            </span>
+                            <span class="text-right text-gray-600 dark:text-gray-300">
+                              {service()}
+                            </span>
                           </div>
                         )}
                       </Show>
                       <Show when={podmanMetadata()?.autoUpdatePolicy}>
                         {(policy) => (
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">Auto Update</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              Auto Update
+                            </span>
                             <span class="text-right text-gray-600 dark:text-gray-300">
                               {policy()}
                               <Show when={podmanMetadata()?.autoUpdateRestart}>
                                 {(restart) => (
-                                  <span class="ml-2 text-[10px] text-gray-500 dark:text-gray-400">restart: {restart()}</span>
+                                  <span class="ml-2 text-[10px] text-gray-500 dark:text-gray-400">
+                                    restart: {restart()}
+                                  </span>
                                 )}
                               </Show>
                             </span>
@@ -1246,28 +1376,40 @@ const DockerContainerRow: Component<{
                       <Show when={podmanMetadata()?.userNamespace}>
                         {(userns) => (
                           <div class="flex items-center justify-between gap-2">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">User Namespace</span>
-                            <span class="text-right text-gray-600 dark:text-gray-300">{userns()}</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              User Namespace
+                            </span>
+                            <span class="text-right text-gray-600 dark:text-gray-300">
+                              {userns()}
+                            </span>
                           </div>
                         )}
                       </Show>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-medium text-gray-700 dark:text-gray-200">State</span>
-                        <span class="text-right text-gray-600 dark:text-gray-300">{statusLabel()}</span>
+                        <span class="text-right text-gray-600 dark:text-gray-300">
+                          {statusLabel()}
+                        </span>
                       </div>
                       <div class="flex items-center justify-between gap-2">
                         <span class="font-medium text-gray-700 dark:text-gray-200">Restarts</span>
-                        <span class="text-right text-gray-600 dark:text-gray-300">{restarts()}</span>
+                        <span class="text-right text-gray-600 dark:text-gray-300">
+                          {restarts()}
+                        </span>
                       </div>
                       <Show when={createdRelative()}>
                         {(created) => (
                           <div class="flex flex-col gap-0.5">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">Created</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              Created
+                            </span>
                             <div class="text-right text-gray-600 dark:text-gray-300">
                               {created()}
                               <Show when={createdAbsolute()}>
                                 {(abs) => (
-                                  <div class="text-[10px] text-gray-500 dark:text-gray-400">{abs()}</div>
+                                  <div class="text-[10px] text-gray-500 dark:text-gray-400">
+                                    {abs()}
+                                  </div>
                                 )}
                               </Show>
                             </div>
@@ -1277,12 +1419,16 @@ const DockerContainerRow: Component<{
                       <Show when={startedRelative()}>
                         {(started) => (
                           <div class="flex flex-col gap-0.5">
-                            <span class="font-medium text-gray-700 dark:text-gray-200">Started</span>
+                            <span class="font-medium text-gray-700 dark:text-gray-200">
+                              Started
+                            </span>
                             <div class="text-right text-gray-600 dark:text-gray-300">
                               {started()}
                               <Show when={startedAbsolute()}>
                                 {(abs) => (
-                                  <div class="text-[10px] text-gray-500 dark:text-gray-400">{abs()}</div>
+                                  <div class="text-[10px] text-gray-500 dark:text-gray-400">
+                                    {abs()}
+                                  </div>
                                 )}
                               </Show>
                             </div>
@@ -1296,7 +1442,9 @@ const DockerContainerRow: Component<{
                     </div>
                     <Show when={runtimeInfo.id === 'podman'}>
                       <div class="mt-3 rounded border border-dashed border-purple-200 px-2 py-1 text-[10px] text-purple-700 dark:border-purple-700/60 dark:text-purple-200">
-                        Podman hosts report container metrics, but Swarm services and tasks are unavailable. Runtime annotations and compose metadata appear below when present.
+                        Podman hosts report container metrics, but Swarm services and tasks are
+                        unavailable. Runtime annotations and compose metadata appear below when
+                        present.
                       </div>
                     </Show>
                   </div>
@@ -1328,7 +1476,9 @@ const DockerContainerRow: Component<{
                       <div class="mt-1 space-y-1 text-[11px] text-gray-600 dark:text-gray-300">
                         {container.networks!.map((network) => (
                           <div class="rounded border border-dashed border-gray-200 p-2 last:mb-0 dark:border-gray-700/70">
-                            <div class="font-medium text-gray-700 dark:text-gray-200">{network.name}</div>
+                            <div class="font-medium text-gray-700 dark:text-gray-200">
+                              {network.name}
+                            </div>
                             <div class="mt-0.5 flex flex-wrap gap-1 text-[10px] text-gray-500 dark:text-gray-400">
                               <Show when={network.ipv4}>
                                 <span class="rounded bg-blue-100 px-1.5 py-0.5 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
@@ -1363,7 +1513,9 @@ const DockerContainerRow: Component<{
                                 <For each={section.items}>
                                   {(item) => (
                                     <div class="flex items-start justify-between gap-2">
-                                      <span class="font-medium text-gray-700 dark:text-gray-200">{item.label}</span>
+                                      <span class="font-medium text-gray-700 dark:text-gray-200">
+                                        {item.label}
+                                      </span>
                                       <span
                                         class="max-w-[220px] break-all text-right text-gray-600 dark:text-gray-300"
                                         title={item.value || '—'}
@@ -1425,12 +1577,16 @@ const DockerContainerRow: Component<{
                       <div class="mt-1 space-y-1 text-[11px] text-gray-600 dark:text-gray-300">
                         <For each={mounts()}>
                           {(mount) => {
-                            const destination = mount.destination || mount.source || mount.name || 'mount';
+                            const destination =
+                              mount.destination || mount.source || mount.name || 'mount';
                             const rw = mount.rw === false ? 'read-only' : 'read-write';
                             return (
                               <div class="rounded border border-dashed border-gray-200 p-2 last:mb-0 dark:border-gray-700/70">
                                 <div class="flex items-center justify-between gap-2">
-                                  <span class="truncate font-medium text-gray-700 dark:text-gray-200" title={destination}>
+                                  <span
+                                    class="truncate font-medium text-gray-700 dark:text-gray-200"
+                                    title={destination}
+                                  >
                                     {destination}
                                   </span>
                                   <Show when={mount.type}>
@@ -1440,16 +1596,20 @@ const DockerContainerRow: Component<{
                                   </Show>
                                 </div>
                                 <Show when={mount.source}>
-                                  <div class="mt-1 truncate text-[11px] text-gray-600 dark:text-gray-300" title={mount.source}>
+                                  <div
+                                    class="mt-1 truncate text-[11px] text-gray-600 dark:text-gray-300"
+                                    title={mount.source}
+                                  >
                                     {mount.source}
                                   </div>
                                 </Show>
                                 <div class="mt-1 flex flex-wrap gap-1 text-[10px] text-gray-500 dark:text-gray-400">
                                   <span
-                                    class={`rounded px-1.5 py-0.5 ${mount.rw === false
-                                      ? 'bg-gray-200 text-gray-700 dark:bg-gray-700/60 dark:text-gray-200'
-                                      : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                                      }`}
+                                    class={`rounded px-1.5 py-0.5 ${
+                                      mount.rw === false
+                                        ? 'bg-gray-200 text-gray-700 dark:bg-gray-700/60 dark:text-gray-200'
+                                        : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                                    }`}
                                   >
                                     {rw}
                                   </span>
@@ -1518,11 +1678,14 @@ const DockerContainerRow: Component<{
                           const isMasked = value === '***';
                           return (
                             <span
-                              class={`max-w-full truncate rounded px-1.5 py-0.5 ${isMasked
-                                ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
-                                : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-200'
-                                }`}
-                              title={isMasked ? `${name} (masked for security)` : `${name}=${value}`}
+                              class={`max-w-full truncate rounded px-1.5 py-0.5 ${
+                                isMasked
+                                  ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200'
+                                  : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-200'
+                              }`}
+                              title={
+                                isMasked ? `${name} (masked for security)` : `${name}=${value}`
+                              }
                             >
                               {name}
                               <Show when={!isMasked && value}>
@@ -1541,7 +1704,13 @@ const DockerContainerRow: Component<{
 
                 <div class="mt-3 space-y-3">
                   <div class="flex items-center gap-2">
-                    <svg class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg
+                      class="w-3.5 h-3.5 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
                       <circle cx="12" cy="12" r="10" />
                       <path stroke-linecap="round" d="M12 6v6l4 2" />
                     </svg>
@@ -1549,7 +1718,12 @@ const DockerContainerRow: Component<{
                       value={historyRange()}
                       onChange={(e) => setHistoryRange(e.currentTarget.value as HistoryTimeRange)}
                       class="text-[11px] font-medium pl-2 pr-6 py-1 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 cursor-pointer focus:ring-1 focus:ring-blue-500 focus:border-blue-500 appearance-none"
-                      style={{ "background-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", "background-repeat": "no-repeat", "background-position": "right 6px center" }}
+                      style={{
+                        'background-image':
+                          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                        'background-repeat': 'no-repeat',
+                        'background-position': 'right 6px center',
+                      }}
                     >
                       <option value="1h">Last 1 hour</option>
                       <option value="6h">Last 6 hours</option>
@@ -1638,24 +1812,15 @@ const DockerServiceRow: Component<{
 
   const expanded = createMemo(() => currentlyExpandedRowId() === rowId);
 
-
   const hasTasks = () => tasks.length > 0;
-
-
-
-
-
-
 
   const toggle = (event: MouseEvent) => {
     const target = event.target as HTMLElement;
     if (target.closest('a, button, input, [data-prevent-toggle]')) return;
 
     // Standard drawer toggle
-    setCurrentlyExpandedRowId(prev => prev === rowId ? null : rowId);
+    setCurrentlyExpandedRowId((prev) => (prev === rowId ? null : rowId));
   };
-
-
 
   const badge = serviceHealthBadge(service);
   const updatedAt = ensureMs(service.updatedAt ?? service.createdAt);
@@ -1680,8 +1845,18 @@ const DockerServiceRow: Component<{
           <div class={`${resourceIndent()} pr-2 py-0.5`}>
             <div class="flex items-center gap-1.5 min-w-0">
               <div class={`transition-transform duration-200 ${expanded() ? 'rotate-90' : ''}`}>
-                <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                <svg
+                  class="w-3.5 h-3.5 text-gray-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 5l7 7-7 7"
+                  />
                 </svg>
               </div>
               <StatusDot
@@ -1700,7 +1875,10 @@ const DockerServiceRow: Component<{
                   </span>
 
                   <Show when={service.stack}>
-                    <span class="text-[10px] text-gray-500 dark:text-gray-400 truncate" title={`Stack: ${service.stack}`}>
+                    <span
+                      class="text-[10px] text-gray-500 dark:text-gray-400 truncate"
+                      title={`Stack: ${service.stack}`}
+                    >
                       Stack: {service.stack}
                     </span>
                   </Show>
@@ -1709,20 +1887,26 @@ const DockerServiceRow: Component<{
                       class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-600 dark:bg-gray-800 dark:text-gray-300"
                       title={`Host: ${hostDisplayName()}`}
                     >
-                      <StatusDot variant={hostStatus().variant} title={hostStatus().label} ariaLabel={hostStatus().label} size="xs" />
+                      <StatusDot
+                        variant={hostStatus().variant}
+                        title={hostStatus().label}
+                        ariaLabel={hostStatus().label}
+                        size="xs"
+                      />
                       <span class="max-w-[160px] truncate">{hostDisplayName()}</span>
                     </span>
                   </Show>
-
                 </div>
               </div>
             </div>
-          </div >
+          </div>
         );
       case 'type':
         return (
           <div class="px-2 py-0.5 flex items-center">
-            <span class={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${typeBadgeClass('service')}`}>
+            <span
+              class={`inline-flex items-center rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${typeBadgeClass('service')}`}
+            >
               Service
             </span>
           </div>
@@ -1731,10 +1915,7 @@ const DockerServiceRow: Component<{
         return (
           <div class="px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300 overflow-hidden">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span
-                class="truncate"
-                title={service.image || undefined}
-              >
+              <span class="truncate" title={service.image || undefined}>
                 {getShortImageName(service.image)}
               </span>
             </div>
@@ -1743,7 +1924,11 @@ const DockerServiceRow: Component<{
       case 'status':
         return (
           <div class="px-2 py-0.5 text-xs">
-            <span class={`rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${badge.class}`}>{badge.label}</span>
+            <span
+              class={`rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${badge.class}`}
+            >
+              {badge.label}
+            </span>
           </div>
         );
       case 'cpu':
@@ -1756,7 +1941,7 @@ const DockerServiceRow: Component<{
         return (
           <div class="px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">
             <span class="font-semibold text-gray-900 dark:text-gray-100">
-              {(service.runningTasks ?? 0)}/{service.desiredTasks ?? 0}
+              {service.runningTasks ?? 0}/{service.desiredTasks ?? 0}
             </span>
             <span class="ml-1 text-gray-500 dark:text-gray-400">tasks</span>
           </div>
@@ -1766,7 +1951,12 @@ const DockerServiceRow: Component<{
           <div class="px-2 py-0.5 text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">
             <Show when={updatedAt} fallback="—">
               {(timestamp) => (
-                <span title={new Date(timestamp()).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}>
+                <span
+                  title={new Date(timestamp()).toLocaleString(undefined, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                >
                   {formatRelativeTime(timestamp())}
                 </span>
               )}
@@ -1790,9 +1980,20 @@ const DockerServiceRow: Component<{
             <td
               class={`py-0.5 align-middle whitespace-nowrap ${column.id === 'resource' ? 'max-w-[300px]' : ''}`}
               style={{
-                "min-width": (column.id === 'cpu' || column.id === 'memory') ? (props.isMobile() ? '60px' : '140px') : undefined,
-                "width": (column.id === 'cpu' || column.id === 'memory') && !props.isMobile() ? '140px' : undefined,
-                "max-width": (column.id === 'cpu' || column.id === 'memory') && !props.isMobile() ? '140px' : undefined
+                'min-width':
+                  column.id === 'cpu' || column.id === 'memory'
+                    ? props.isMobile()
+                      ? '60px'
+                      : '140px'
+                    : undefined,
+                width:
+                  (column.id === 'cpu' || column.id === 'memory') && !props.isMobile()
+                    ? '140px'
+                    : undefined,
+                'max-width':
+                  (column.id === 'cpu' || column.id === 'memory') && !props.isMobile()
+                    ? '140px'
+                    : undefined,
               }}
             >
               {renderCell(column)}
@@ -1809,21 +2010,34 @@ const DockerServiceRow: Component<{
                 <button
                   type="button"
                   class={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${activeTab() === 'overview' ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'}`}
-                  onClick={(e) => { e.stopPropagation(); setActiveTab('overview'); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveTab('overview');
+                  }}
                 >
                   Overview
                 </button>
                 <button
                   type="button"
                   class={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${activeTab() === 'discovery' ? 'border-blue-500 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'}`}
-                  onClick={(e) => { e.stopPropagation(); setActiveTab('discovery'); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setActiveTab('discovery');
+                  }}
                 >
                   Discovery
                 </button>
               </div>
 
               <div class={activeTab() === 'overview' ? 'space-y-3' : 'hidden'}>
-                <Show when={hasTasks()} fallback={<div class="p-4 text-center text-sm text-gray-500 dark:text-gray-400">No tasks running.</div>}>
+                <Show
+                  when={hasTasks()}
+                  fallback={
+                    <div class="p-4 text-center text-sm text-gray-500 dark:text-gray-400">
+                      No tasks running.
+                    </div>
+                  }
+                >
                   <div class="rounded border border-gray-200 bg-white/70 p-3 shadow-sm dark:border-gray-600/70 dark:bg-gray-900/30">
                     <div class="flex items-center justify-between text-[11px] font-medium uppercase tracking-wide text-gray-700 dark:text-gray-200">
                       <span>Tasks</span>
@@ -1850,7 +2064,9 @@ const DockerServiceRow: Component<{
                               const container = findContainerForTask(host.containers || [], task);
                               const cpu = container?.cpuPercent ?? 0;
                               const mem = container?.memoryPercent ?? 0;
-                              const updated = ensureMs(task.updatedAt ?? task.createdAt ?? task.startedAt);
+                              const updated = ensureMs(
+                                task.updatedAt ?? task.createdAt ?? task.startedAt,
+                              );
                               const taskLabel = () => {
                                 if (task.containerName) return task.containerName;
                                 if (task.containerId) return task.containerId.slice(0, 12);
@@ -1867,8 +2083,12 @@ const DockerServiceRow: Component<{
                                 }
                                 return label;
                               };
-                              const state = toLower(task.currentState ?? task.desiredState ?? 'unknown');
-                              const taskMetricsKey = container?.id ? buildMetricKey('dockerContainer', container.id) : undefined;
+                              const state = toLower(
+                                task.currentState ?? task.desiredState ?? 'unknown',
+                              );
+                              const taskMetricsKey = container?.id
+                                ? buildMetricKey('dockerContainer', container.id)
+                                : undefined;
                               const stateClass = () => {
                                 if (state === 'running') {
                                   return 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300';
@@ -1900,12 +2120,17 @@ const DockerServiceRow: Component<{
                                     {task.nodeName || task.nodeId || '—'}
                                   </td>
                                   <td class="py-1 px-2">
-                                    <span class={`rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${stateClass()}`}>
+                                    <span
+                                      class={`rounded px-2 py-0.5 text-[10px] font-medium whitespace-nowrap ${stateClass()}`}
+                                    >
                                       {task.currentState || task.desiredState || 'Unknown'}
                                     </span>
                                   </td>
                                   <td class="py-1 px-2 w-[120px]">
-                                    <Show when={cpu > 0} fallback={<span class="text-gray-400">—</span>}>
+                                    <Show
+                                      when={cpu > 0}
+                                      fallback={<span class="text-gray-400">—</span>}
+                                    >
                                       <MetricBar
                                         value={Math.min(100, cpu)}
                                         label={formatPercent(cpu)}
@@ -1915,7 +2140,10 @@ const DockerServiceRow: Component<{
                                     </Show>
                                   </td>
                                   <td class="py-1 px-2 w-[140px]">
-                                    <Show when={mem > 0} fallback={<span class="text-gray-400">—</span>}>
+                                    <Show
+                                      when={mem > 0}
+                                      fallback={<span class="text-gray-400">—</span>}
+                                    >
                                       <MetricBar
                                         value={Math.min(100, mem)}
                                         label={formatPercent(mem)}
@@ -1927,7 +2155,12 @@ const DockerServiceRow: Component<{
                                   <td class="py-1 px-2 text-gray-600 dark:text-gray-400 whitespace-nowrap">
                                     <Show when={updated} fallback="—">
                                       {(timestamp) => (
-                                        <span title={new Date(timestamp()).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}>
+                                        <span
+                                          title={new Date(timestamp()).toLocaleString(undefined, {
+                                            dateStyle: 'medium',
+                                            timeStyle: 'short',
+                                          })}
+                                        >
                                           {formatRelativeTime(timestamp())}
                                         </span>
                                       )}
@@ -1946,7 +2179,13 @@ const DockerServiceRow: Component<{
 
               <div class="mt-3 space-y-3">
                 <div class="flex items-center gap-2">
-                  <svg class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <svg
+                    class="w-3.5 h-3.5 text-gray-400"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
                     <circle cx="12" cy="12" r="10" />
                     <path stroke-linecap="round" d="M12 6v6l4 2" />
                   </svg>
@@ -1954,7 +2193,12 @@ const DockerServiceRow: Component<{
                     value={historyRange()}
                     onChange={(e) => setHistoryRange(e.currentTarget.value as HistoryTimeRange)}
                     class="text-[11px] font-medium pl-2 pr-6 py-1 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 cursor-pointer focus:ring-1 focus:ring-blue-500 focus:border-blue-500 appearance-none"
-                    style={{ "background-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", "background-repeat": "no-repeat", "background-position": "right 6px center" }}
+                    style={{
+                      'background-image':
+                        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                      'background-repeat': 'no-repeat',
+                      'background-position': 'right 6px center',
+                    }}
                   >
                     <option value="1h">Last 1 hour</option>
                     <option value="6h">Last 6 hours</option>
@@ -2036,7 +2280,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
   const { isMobile } = useBreakpoint();
 
   // Guest metadata for tracking custom URLs
-  const [guestMetadata, setGuestMetadata] = createSignal<GuestMetadataRecord>(getDockerGuestMetadataCache());
+  const [guestMetadata, setGuestMetadata] = createSignal<GuestMetadataRecord>(
+    getDockerGuestMetadataCache(),
+  );
 
   // Load guest metadata on mount
   onMount(async () => {
@@ -2086,7 +2332,6 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
   // Caches for stable object references to prevent re-animations
   const rowCache = new Map<string, DockerRow>();
   const tasksCache = new Map<string, DockerTask[]>();
-
 
   const tokens = createMemo(() => parseSearchTerm(props.searchTerm));
   const [sortKey, setSortKey] = usePersistentSignal<SortKey>('dockerUnifiedSortKey', 'host', {
@@ -2184,7 +2429,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
 
       containers.forEach((container) => {
         if (!containerMatchesStateFilter(filter, container)) return;
-        const matchesSearch = searchTokens.every((token) => containerMatchesToken(token, host, container));
+        const matchesSearch = searchTokens.every((token) =>
+          containerMatchesToken(token, host, container),
+        );
         if (!matchesSearch) return;
 
         const rowId = container.id || `${host.id}-container-${container.name}`;
@@ -2207,7 +2454,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
 
       services.forEach((service) => {
         if (!serviceMatchesHealthFilter(filter, service)) return;
-        const matchesSearch = searchTokens.every((token) => serviceMatchesToken(token, host, service));
+        const matchesSearch = searchTokens.every((token) =>
+          serviceMatchesToken(token, host, service),
+        );
         if (!matchesSearch) return;
 
         let associatedTasks = tasks.filter((task) => {
@@ -2241,7 +2490,13 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
 
         let row = rowCache.get(cacheKey);
         // Check if row needs update (host/service changed, or tasks array changed)
-        if (!row || row.kind !== 'service' || row.host !== host || row.service !== service || row.tasks !== associatedTasks) {
+        if (
+          !row ||
+          row.kind !== 'service' ||
+          row.host !== host ||
+          row.service !== service ||
+          row.tasks !== associatedTasks
+        ) {
           row = {
             kind: 'service',
             id: rowId,
@@ -2285,7 +2540,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
             (shortNameKey && serviceOwnedContainers.has(shortNameKey)) ||
             (labelServiceName && serviceNames.has(labelServiceName)) ||
             (labelServiceID && serviceIds.has(labelServiceID)) ||
-            (serviceNames.size > 0 && nameKey && [...serviceNames].some((svc) => nameKey.startsWith(`${svc}.`)));
+            (serviceNames.size > 0 &&
+              nameKey &&
+              [...serviceNames].some((svc) => nameKey.startsWith(`${svc}.`)));
 
           return !belongsToService;
         });
@@ -2368,7 +2625,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
       return (
         acc +
         group.rows
-          .filter((row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container')
+          .filter(
+            (row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container',
+          )
           .filter((row) => toLower(row.container.state) === 'running').length
       );
     }, 0),
@@ -2379,7 +2638,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
       return (
         acc +
         group.rows
-          .filter((row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container')
+          .filter(
+            (row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container',
+          )
           .filter((row) => STOPPED_CONTAINER_STATES.has(toLower(row.container.state))).length
       );
     }, 0),
@@ -2390,7 +2651,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
       return (
         acc +
         group.rows
-          .filter((row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container')
+          .filter(
+            (row): row is Extract<typeof row, { kind: 'container' }> => row.kind === 'container',
+          )
           .filter((row) => {
             const state = toLower(row.container.state);
             const health = toLower(row.container.health);
@@ -2411,8 +2674,6 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
   );
 
   const renderRow = (row: DockerRow, grouped: boolean) => {
-
-
     return row.kind === 'container' ? (
       <DockerContainerRow
         row={row}
@@ -2423,7 +2684,6 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
         guestMetadata={guestMetadata()}
         onCustomUrlChange={handleCustomUrlChange}
       />
-
     ) : (
       <DockerServiceRow
         row={row}
@@ -2457,7 +2717,10 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
       >
         <Card padding="none" tone="glass" class="overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full border-collapse whitespace-nowrap" style={{ "table-layout": "fixed", "min-width": "800px" }}>
+            <table
+              class="w-full border-collapse whitespace-nowrap"
+              style={{ 'table-layout': 'fixed', 'min-width': '800px' }}
+            >
               <thead>
                 <tr class="border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 text-[11px] sm:text-xs font-medium uppercase tracking-wider sticky top-0 z-20">
                   <For each={DOCKER_COLUMNS}>
@@ -2469,12 +2732,17 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
                         <th
                           class={`${isResource ? 'pl-4 sm:pl-5 lg:pl-6 pr-2' : 'px-2'} py-1 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 text-left font-medium whitespace-nowrap`}
                           style={{
-                            width: (col.id === 'cpu' || col.id === 'memory')
-                              ? (isMobile() ? '60px' : col.width)
-                              : col.width
+                            width:
+                              col.id === 'cpu' || col.id === 'memory'
+                                ? isMobile()
+                                  ? '60px'
+                                  : col.width
+                                : col.width,
                           }}
                           onClick={() => colSortKey && handleSort(colSortKey)}
-                          onKeyDown={(e) => e.key === 'Enter' && colSortKey && handleSort(colSortKey)}
+                          onKeyDown={(e) =>
+                            e.key === 'Enter' && colSortKey && handleSort(colSortKey)
+                          }
                           tabIndex={0}
                           role="button"
                           aria-label={`Sort by ${col.label} ${colSortKey && sortKey() === colSortKey ? (sortDirection() === 'asc' ? 'ascending' : 'descending') : ''}`}
@@ -2485,7 +2753,9 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
                               <span>{col.label}</span>
                               {colSortKey && renderSortIndicator(colSortKey)}
                               <Show when={sortKey() === 'host'}>
-                                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400">Grouped by host</span>
+                                <span class="text-[10px] font-medium text-gray-500 dark:text-gray-400">
+                                  Grouped by host
+                                </span>
                               </Show>
                               <Show when={sortKey() !== 'host'}>
                                 <button
@@ -2516,11 +2786,7 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                 <Show
                   when={isGroupedView()}
-                  fallback={
-                    <For each={sortedRows()}>
-                      {(row) => renderRow(row, false)}
-                    </For>
-                  }
+                  fallback={<For each={sortedRows()}>{(row) => renderRow(row, false)}</For>}
                 >
                   <For each={orderedGroups()}>
                     {(group) => (
@@ -2529,9 +2795,7 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
                           host={group.host}
                           columnCount={DOCKER_COLUMNS.length}
                         />
-                        <For each={group.rows}>
-                          {(row) => renderRow(row, true)}
-                        </For>
+                        <For each={group.rows}>{(row) => renderRow(row, true)}</For>
                       </>
                     )}
                   </For>
@@ -2560,7 +2824,7 @@ const DockerUnifiedTable: Component<DockerUnifiedTableProps> = (props) => {
           </span>
         </div>
       </Show>
-    </div >
+    </div>
   );
 };
 

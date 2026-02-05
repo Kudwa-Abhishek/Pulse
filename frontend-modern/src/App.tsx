@@ -56,9 +56,17 @@ import type { UpdateStatus } from './api/updates';
 import { AIChat } from './components/AI/Chat';
 import { aiChatStore } from './stores/aiChat';
 import { useResourcesAsLegacy } from './hooks/useResources';
-import { updateSystemSettingsFromResponse, markSystemSettingsLoadedWithDefaults } from './stores/systemSettings';
-import { initKioskMode, isKioskMode, setKioskMode, subscribeToKioskMode, getKioskModePreference } from './utils/url';
-
+import {
+  updateSystemSettingsFromResponse,
+  markSystemSettingsLoadedWithDefaults,
+} from './stores/systemSettings';
+import {
+  initKioskMode,
+  isKioskMode,
+  setKioskMode,
+  subscribeToKioskMode,
+  getKioskModePreference,
+} from './utils/url';
 
 const Dashboard = lazy(() =>
   import('./components/Dashboard/Dashboard').then((module) => ({ default: module.Dashboard })),
@@ -88,7 +96,6 @@ const HostsOverview = lazy(() =>
 const AIIntelligencePage = lazy(() =>
   import('./pages/AIIntelligence').then((module) => ({ default: module.AIIntelligence })),
 );
-
 
 // Enhanced store type with proper typing
 type EnhancedStore = ReturnType<typeof getGlobalWebSocketStore>;
@@ -372,7 +379,7 @@ function App() {
       hour: 'numeric',
       minute: '2-digit',
       second: '2-digit',
-      hour12: true
+      hour12: true,
     });
   };
 
@@ -518,7 +525,6 @@ function App() {
       eventBus.off('websocket_reconnected', handleWebSocketReconnected);
     });
   });
-
 
   // Check auth on mount
   onMount(async () => {
@@ -830,9 +836,7 @@ function App() {
     );
   };
 
-  const SettingsRoute = () => (
-    <SettingsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
-  );
+  const SettingsRoute = () => <SettingsPage darkMode={darkMode} toggleDarkMode={toggleDarkMode} />;
 
   // Root layout component for Router
   const RootLayout = (props: { children?: JSX.Element }) => {
@@ -885,13 +889,25 @@ function App() {
           </div>
         }
       >
-        <Show when={!needsAuth()} fallback={<Login onLogin={handleLogin} hasAuth={hasAuth()} securityStatus={securityStatus() ?? undefined} />}>
+        <Show
+          when={!needsAuth()}
+          fallback={
+            <Login
+              onLogin={handleLogin}
+              hasAuth={hasAuth()}
+              securityStatus={securityStatus() ?? undefined}
+            />
+          }
+        >
           <ErrorBoundary>
-            <Show when={enhancedStore()} fallback={
-              <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-                <div class="text-gray-600 dark:text-gray-400">Initializing...</div>
-              </div>
-            }>
+            <Show
+              when={enhancedStore()}
+              fallback={
+                <div class="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+                  <div class="text-gray-600 dark:text-gray-400">Initializing...</div>
+                </div>
+              }
+            >
               <WebSocketContext.Provider value={enhancedStore()!}>
                 <DarkModeContext.Provider value={darkMode}>
                   <Show when={!kioskMode()}>
@@ -904,7 +920,9 @@ function App() {
                   {/* Main layout container - flexbox to allow AI panel to push content */}
                   <div class="flex h-screen overflow-hidden">
                     {/* Main content area - shrinks when AI panel is open, scrolls independently */}
-                    <div class={`flex-1 min-w-0 overflow-y-auto bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans py-4 sm:py-6 transition-all duration-300`}>
+                    <div
+                      class={`flex-1 min-w-0 overflow-y-auto bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200 font-sans py-4 sm:py-6 transition-all duration-300`}
+                    >
                       <AppLayout
                         connected={connected}
                         reconnecting={reconnecting}
@@ -969,12 +987,13 @@ function ConnectionStatusBadge(props: {
 }) {
   return (
     <div
-      class={`group status text-xs rounded-full flex items-center justify-center transition-all duration-500 ease-in-out px-1.5 ${props.connected()
-        ? 'connected bg-green-200 dark:bg-green-700 text-green-700 dark:text-green-300 min-w-6 h-6 group-hover:px-3'
-        : props.reconnecting()
-          ? 'reconnecting bg-yellow-200 dark:bg-yellow-700 text-yellow-700 dark:text-yellow-300 py-1'
-          : 'disconnected bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 min-w-6 h-6 group-hover:px-3'
-        } ${props.class ?? ''}`}
+      class={`group status text-xs rounded-full flex items-center justify-center transition-all duration-500 ease-in-out px-1.5 ${
+        props.connected()
+          ? 'connected bg-green-200 dark:bg-green-700 text-green-700 dark:text-green-300 min-w-6 h-6 group-hover:px-3'
+          : props.reconnecting()
+            ? 'reconnecting bg-yellow-200 dark:bg-yellow-700 text-yellow-700 dark:text-yellow-300 py-1'
+            : 'disconnected bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 min-w-6 h-6 group-hover:px-3'
+      } ${props.class ?? ''}`}
     >
       <Show when={props.reconnecting()}>
         <svg class="animate-spin h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24">
@@ -1000,10 +1019,11 @@ function ConnectionStatusBadge(props: {
         <span class="h-2.5 w-2.5 rounded-full bg-gray-600 dark:bg-gray-400 flex-shrink-0"></span>
       </Show>
       <span
-        class={`whitespace-nowrap overflow-hidden transition-all duration-500 ${props.connected() || (!props.connected() && !props.reconnecting())
-          ? 'max-w-0 group-hover:max-w-[100px] group-hover:ml-2 group-hover:mr-1 opacity-0 group-hover:opacity-100'
-          : 'max-w-[100px] ml-1 opacity-100'
-          }`}
+        class={`whitespace-nowrap overflow-hidden transition-all duration-500 ${
+          props.connected() || (!props.connected() && !props.reconnecting())
+            ? 'max-w-0 group-hover:max-w-[100px] group-hover:ml-2 group-hover:mr-1 opacity-0 group-hover:opacity-100'
+            : 'max-w-[100px] ml-1 opacity-100'
+        }`}
       >
         {props.connected()
           ? 'Connected'
@@ -1048,7 +1068,8 @@ function AppLayout(props: {
     return {};
   };
 
-  const [seenPlatforms, setSeenPlatforms] = createSignal<Record<string, boolean>>(readSeenPlatforms());
+  const [seenPlatforms, setSeenPlatforms] =
+    createSignal<Record<string, boolean>>(readSeenPlatforms());
 
   // Reactive kiosk mode state
   const [kioskMode, setKioskModeSignal] = createSignal(isKioskMode());
@@ -1115,7 +1136,9 @@ function AppLayout(props: {
     return 'proxmox';
   };
   const hasDockerHosts = createMemo(() => (props.state().dockerHosts?.length ?? 0) > 0);
-  const hasKubernetesClusters = createMemo(() => (props.state().kubernetesClusters?.length ?? 0) > 0);
+  const hasKubernetesClusters = createMemo(
+    () => (props.state().kubernetesClusters?.length ?? 0) > 0,
+  );
   const hasHosts = createMemo(() => (props.state().hosts?.length ?? 0) > 0);
   const hasProxmoxHosts = createMemo(
     () =>
@@ -1158,9 +1181,7 @@ function AppLayout(props: {
         tooltip: 'Monitor Proxmox clusters and nodes',
         enabled: hasProxmoxHosts() || !!seenPlatforms()['proxmox'],
         live: hasProxmoxHosts(),
-        icon: (
-          <ProxmoxIcon class="w-4 h-4 shrink-0" />
-        ),
+        icon: <ProxmoxIcon class="w-4 h-4 shrink-0" />,
         alwaysShow: true, // Proxmox is the default, always show
       },
       {
@@ -1171,9 +1192,7 @@ function AppLayout(props: {
         tooltip: 'Monitor Docker hosts and containers',
         enabled: hasDockerHosts() || !!seenPlatforms()['docker'],
         live: hasDockerHosts(),
-        icon: (
-          <BoxesIcon class="w-4 h-4 shrink-0" />
-        ),
+        icon: <BoxesIcon class="w-4 h-4 shrink-0" />,
         alwaysShow: true, // Docker is commonly used, keep visible
       },
       {
@@ -1184,9 +1203,7 @@ function AppLayout(props: {
         tooltip: 'Monitor Kubernetes clusters and workloads',
         enabled: hasKubernetesClusters(),
         live: hasKubernetesClusters(),
-        icon: (
-          <NetworkIcon class="w-4 h-4 shrink-0" />
-        ),
+        icon: <NetworkIcon class="w-4 h-4 shrink-0" />,
         alwaysShow: false, // Only show when clusters exist
       },
       {
@@ -1197,15 +1214,13 @@ function AppLayout(props: {
         tooltip: 'Monitor hosts with the host agent',
         enabled: hasHosts() || !!seenPlatforms()['hosts'],
         live: hasHosts(),
-        icon: (
-          <MonitorIcon class="w-4 h-4 shrink-0" />
-        ),
+        icon: <MonitorIcon class="w-4 h-4 shrink-0" />,
         alwaysShow: true, // Hosts is commonly used, keep visible
       },
     ];
 
     // Filter out platforms that should be hidden when not configured
-    return allPlatforms.filter(p => p.alwaysShow || p.enabled);
+    return allPlatforms.filter((p) => p.alwaysShow || p.enabled);
   });
 
   const utilityTabs = createMemo(() => {
@@ -1229,8 +1244,8 @@ function AppLayout(props: {
     // If no scopes (session auth), show settings
     // If scopes include '*' (wildcard) or 'settings:read', show settings
     const scopes = props.tokenScopes();
-    const hasSettingsAccess = !scopes || scopes.length === 0 ||
-      scopes.includes('*') || scopes.includes('settings:read');
+    const hasSettingsAccess =
+      !scopes || scopes.length === 0 || scopes.includes('*') || scopes.includes('settings:read');
 
     const tabs: Array<{
       id: 'alerts' | 'ai' | 'settings';
@@ -1242,27 +1257,27 @@ function AppLayout(props: {
       breakdown: { warning: number; critical: number } | undefined;
       icon: JSX.Element;
     }> = [
-        {
-          id: 'alerts',
-          label: 'Alerts',
-          route: '/alerts',
-          tooltip: 'Review active alerts and automation rules',
-          badge: null,
-          count: activeAlertCount,
-          breakdown,
-          icon: <BellIcon class="w-4 h-4 shrink-0" />,
-        },
-        {
-          id: 'ai',
-          label: 'Patrol',
-          route: '/ai',
-          tooltip: 'Pulse Patrol monitoring and analysis',
-          badge: null, // Patrol is free with BYOK; auto-fix is Pro
-          count: undefined,
-          breakdown: undefined,
-          icon: <PulsePatrolLogo class="w-4 h-4 shrink-0" />,
-        },
-      ];
+      {
+        id: 'alerts',
+        label: 'Alerts',
+        route: '/alerts',
+        tooltip: 'Review active alerts and automation rules',
+        badge: null,
+        count: activeAlertCount,
+        breakdown,
+        icon: <BellIcon class="w-4 h-4 shrink-0" />,
+      },
+      {
+        id: 'ai',
+        label: 'Patrol',
+        route: '/ai',
+        tooltip: 'Pulse Patrol monitoring and analysis',
+        badge: null, // Patrol is free with BYOK; auto-fix is Pro
+        count: undefined,
+        breakdown: undefined,
+        icon: <PulsePatrolLogo class="w-4 h-4 shrink-0" />,
+      },
+    ];
 
     // Only show settings tab if user has access
     if (hasSettingsAccess) {
@@ -1294,9 +1309,13 @@ function AppLayout(props: {
   };
 
   return (
-    <div class={`pulse-shell ${layoutStore.isFullWidth() || kioskMode() ? 'pulse-shell--full-width' : ''}`}>
+    <div
+      class={`pulse-shell ${layoutStore.isFullWidth() || kioskMode() ? 'pulse-shell--full-width' : ''}`}
+    >
       {/* Header - simplified in kiosk mode */}
-      <div class={`header mb-3 flex items-center gap-2 ${kioskMode() ? 'justify-end' : 'justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-0'}`}>
+      <div
+        class={`header mb-3 flex items-center gap-2 ${kioskMode() ? 'justify-end' : 'justify-between sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-0'}`}
+      >
         <Show when={!kioskMode()}>
           <div class="flex items-center gap-2 sm:flex-initial sm:gap-2 sm:col-start-2 sm:col-end-3 sm:justify-self-center">
             <div class="flex items-center gap-2">
@@ -1336,18 +1355,25 @@ function AppLayout(props: {
             </div>
           </div>
         </Show>
-        <div class={`header-controls flex items-center gap-2 ${kioskMode() ? '' : 'justify-end sm:col-start-3 sm:col-end-4 sm:w-auto sm:justify-end sm:justify-self-end'}`}>
+        <div
+          class={`header-controls flex items-center gap-2 ${kioskMode() ? '' : 'justify-end sm:col-start-3 sm:col-end-4 sm:w-auto sm:justify-end sm:justify-self-end'}`}
+        >
           <Show when={props.hasAuth() && !props.needsAuth()}>
             <div class="flex items-center gap-2">
               {/* Kiosk Mode Toggle */}
               <button
                 type="button"
                 onClick={toggleKioskMode}
-                class={`group relative flex h-7 w-7 items-center justify-center rounded-full text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${kioskMode()
-                  ? 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
-                  }`}
-                title={kioskMode() ? 'Exit kiosk mode (show navigation)' : 'Enter kiosk mode (hide navigation)'}
+                class={`group relative flex h-7 w-7 items-center justify-center rounded-full text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 ${
+                  kioskMode()
+                    ? 'bg-blue-100 text-blue-700 hover:bg-blue-200 dark:bg-blue-900 dark:text-blue-300 dark:hover:bg-blue-800'
+                    : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600'
+                }`}
+                title={
+                  kioskMode()
+                    ? 'Exit kiosk mode (show navigation)'
+                    : 'Enter kiosk mode (hide navigation)'
+                }
                 aria-label={kioskMode() ? 'Exit kiosk mode' : 'Enter kiosk mode'}
                 aria-pressed={kioskMode()}
               >
@@ -1465,31 +1491,35 @@ function AppLayout(props: {
                       <span class="flex items-center gap-1">
                         <span class="hidden xs:inline">{tab.label}</span>
                         <span class="xs:hidden">{tab.label.charAt(0)}</span>
-                        {tab.id === 'alerts' && (() => {
-                          const total = tab.count ?? 0;
-                          if (total <= 0) {
-                            return null;
-                          }
-                          return (
-                            <span class="inline-flex items-center gap-1">
-                              {tab.breakdown && tab.breakdown.critical > 0 && (
-                                <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-600 dark:bg-red-500 rounded-full">
-                                  {tab.breakdown.critical}
-                                </span>
-                              )}
-                              {tab.breakdown && tab.breakdown.warning > 0 && (
-                                <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold text-amber-900 dark:text-amber-100 bg-amber-200 dark:bg-amber-500/80 rounded-full">
-                                  {tab.breakdown.warning}
-                                </span>
-                              )}
-                            </span>
-                          );
-                        })()}
+                        {tab.id === 'alerts' &&
+                          (() => {
+                            const total = tab.count ?? 0;
+                            if (total <= 0) {
+                              return null;
+                            }
+                            return (
+                              <span class="inline-flex items-center gap-1">
+                                {tab.breakdown && tab.breakdown.critical > 0 && (
+                                  <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold text-white bg-red-600 dark:bg-red-500 rounded-full">
+                                    {tab.breakdown.critical}
+                                  </span>
+                                )}
+                                {tab.breakdown && tab.breakdown.warning > 0 && (
+                                  <span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-semibold text-amber-900 dark:text-amber-100 bg-amber-200 dark:bg-amber-500/80 rounded-full">
+                                    {tab.breakdown.warning}
+                                  </span>
+                                )}
+                              </span>
+                            );
+                          })()}
                       </span>
                       <Show when={tab.badge === 'update'}>
                         <span class="ml-1 flex items-center">
                           <span class="sr-only">Update available</span>
-                          <span aria-hidden="true" class="block h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+                          <span
+                            aria-hidden="true"
+                            class="block h-2 w-2 rounded-full bg-red-500 animate-pulse"
+                          ></span>
                         </span>
                       </Show>
                       <Show when={tab.badge === 'pro'}>
@@ -1512,7 +1542,11 @@ function AppLayout(props: {
         class="tab-content block bg-white dark:bg-gray-800 rounded-b rounded-tr rounded-tl shadow mb-2"
       >
         <div class="pulse-panel">
-          <Suspense fallback={<div class="p-6 text-sm text-gray-500 dark:text-gray-400">Loading view...</div>}>
+          <Suspense
+            fallback={
+              <div class="p-6 text-sm text-gray-500 dark:text-gray-400">Loading view...</div>
+            }
+          >
             {props.children}
           </Suspense>
         </div>
@@ -1545,7 +1579,11 @@ function AppLayout(props: {
           type="button"
           onClick={() => aiChatStore.toggle()}
           class="fixed right-0 top-1/2 -translate-y-1/2 z-40 flex items-center gap-1.5 pl-2 pr-1.5 py-3 rounded-l-xl bg-blue-600 text-white shadow-lg hover:bg-blue-700 transition-colors duration-200 group sm:top-1/2 sm:translate-y-[-50%] top-auto bottom-20 translate-y-0"
-          title={aiChatStore.context.context?.name ? `Pulse Assistant - ${aiChatStore.context.context.name}` : 'Pulse Assistant (⌘K)'}
+          title={
+            aiChatStore.context.context?.name
+              ? `Pulse Assistant - ${aiChatStore.context.context.name}`
+              : 'Pulse Assistant (⌘K)'
+          }
           aria-label="Expand Pulse Assistant"
         >
           <svg

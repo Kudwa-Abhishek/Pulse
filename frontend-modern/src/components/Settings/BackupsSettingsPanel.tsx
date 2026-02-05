@@ -50,13 +50,7 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
         {/* Backup Polling Section */}
         <section class="space-y-3">
           <h4 class="flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-300">
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-            >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor">
               <circle cx="12" cy="12" r="9" stroke-width="2" />
               <path
                 d="M12 7v5l3 3"
@@ -128,7 +122,7 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
                           props.setBackupPollingInterval(seconds);
                           if (seconds > 0) {
                             props.setBackupPollingCustomMinutes(
-                              Math.max(1, Math.round(seconds / 60))
+                              Math.max(1, Math.round(seconds / 60)),
                             );
                           }
                         }
@@ -166,7 +160,7 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
                           }
                           const clamped = Math.max(
                             1,
-                            Math.min(BACKUP_INTERVAL_MAX_MINUTES, Math.floor(value))
+                            Math.min(BACKUP_INTERVAL_MAX_MINUTES, Math.floor(value)),
                           );
                           props.setBackupPollingCustomMinutes(clamped);
                           props.setBackupPollingInterval(clamped * 60);
@@ -205,8 +199,8 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
                   <p class="font-medium">Environment override detected</p>
                   <p class="mt-1">
                     The <code class="font-mono">ENABLE_BACKUP_POLLING</code> or{' '}
-                    <code class="font-mono">BACKUP_POLLING_INTERVAL</code> environment variables
-                    are set. Remove them and restart Pulse to manage backup polling here.
+                    <code class="font-mono">BACKUP_POLLING_INTERVAL</code> environment variables are
+                    set. Remove them and restart Pulse to manage backup polling here.
                   </p>
                 </div>
               </div>
@@ -254,19 +248,31 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
                 <ul class="space-y-1 mb-4">
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>All node connections & credentials</span>
                   </li>
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>Alert thresholds & overrides</span>
                   </li>
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>AES-256 encryption</span>
                   </li>
@@ -326,19 +332,31 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
                 <ul class="space-y-1 mb-4">
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>Merge or replace existing config</span>
                   </li>
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>Validates backup before applying</span>
                   </li>
                   <li class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                     <svg class="w-3.5 h-3.5 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                      <path
+                        fill-rule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clip-rule="evenodd"
+                      />
                     </svg>
                     <span>Requires original passphrase</span>
                   </li>
@@ -384,22 +402,46 @@ export const BackupsSettingsPanel: Component<BackupsSettingsPanelProps> = (props
               </svg>
             </div>
             <div class="flex-1">
-              <p class="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">Security Tips</p>
+              <p class="text-sm font-medium text-amber-800 dark:text-amber-200 mb-2">
+                Security Tips
+              </p>
               <ul class="space-y-2">
                 <li class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
-                  <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+                  <svg
+                    class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                   <span>Backups contain encrypted credentials and sensitive data</span>
                 </li>
                 <li class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
-                  <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                    <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z" clip-rule="evenodd" />
+                  <svg
+                    class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M18 8a6 6 0 01-7.743 5.743L10 14l-1 1-1 1H6v2H2v-4l4.257-4.257A6 6 0 1118 8zm-6-4a1 1 0 100 2 2 2 0 012 2 1 1 0 102 0 4 4 0 00-4-4z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
-                  <span>Use a strong passphrase (12+ characters, mix of letters, numbers, symbols)</span>
+                  <span>
+                    Use a strong passphrase (12+ characters, mix of letters, numbers, symbols)
+                  </span>
                 </li>
                 <li class="flex items-start gap-2 text-xs text-amber-700 dark:text-amber-300">
-                  <svg class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                  <svg
+                    class="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
                     <path d="M10 2a5 5 0 00-5 5v2a2 2 0 00-2 2v5a2 2 0 002 2h10a2 2 0 002-2v-5a2 2 0 00-2-2V7a5 5 0 00-5-5zm3 7V7a3 3 0 10-6 0v2h6z" />
                   </svg>
                   <span>Store backup files securely and never share the passphrase</span>

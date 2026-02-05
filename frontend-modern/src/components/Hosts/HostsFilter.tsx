@@ -1,4 +1,13 @@
-import { Component, Show, For, createSignal, createMemo, onMount, createEffect, onCleanup } from 'solid-js';
+import {
+  Component,
+  Show,
+  For,
+  createSignal,
+  createMemo,
+  onMount,
+  createEffect,
+  onCleanup,
+} from 'solid-js';
 import { Card } from '@/components/shared/Card';
 import { SearchTipsPopover } from '@/components/shared/SearchTipsPopover';
 import { ColumnPicker } from '@/components/shared/ColumnPicker';
@@ -198,11 +207,7 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
               onMouseDown={markSuppressCommit}
               aria-haspopup="listbox"
               aria-expanded={isHistoryOpen()}
-              title={
-                searchHistory().length > 0
-                  ? 'Show recent searches'
-                  : 'No recent searches yet'
-              }
+              title={searchHistory().length > 0 ? 'Show recent searches' : 'No recent searches yet'}
             >
               <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path
@@ -266,7 +271,12 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
                           onClick={() => deleteHistoryEntry(entry)}
                           onMouseDown={markSuppressCommit}
                         >
-                          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg
+                            class="h-3.5 w-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
                             <path
                               stroke-linecap="round"
                               stroke-linejoin="round"
@@ -308,10 +318,11 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
               type="button"
               aria-pressed={props.statusFilter() === 'all'}
               onClick={() => props.setStatusFilter('all')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter() === 'all'
-                ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.statusFilter() === 'all'
+                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
               title="Show all hosts"
             >
               All
@@ -322,10 +333,11 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
               onClick={() =>
                 props.setStatusFilter(props.statusFilter() === 'online' ? 'all' : 'online')
               }
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter() === 'online'
-                ? 'bg-white dark:bg-gray-800 text-green-600 dark:text-green-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.statusFilter() === 'online'
+                  ? 'bg-white dark:bg-gray-800 text-green-600 dark:text-green-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
               title="Show online hosts only"
             >
               Online
@@ -336,10 +348,11 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
               onClick={() =>
                 props.setStatusFilter(props.statusFilter() === 'degraded' ? 'all' : 'degraded')
               }
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter() === 'degraded'
-                ? 'bg-white dark:bg-gray-800 text-amber-600 dark:text-amber-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.statusFilter() === 'degraded'
+                  ? 'bg-white dark:bg-gray-800 text-amber-600 dark:text-amber-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
               title="Show degraded hosts only"
             >
               Degraded
@@ -350,10 +363,11 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
               onClick={() =>
                 props.setStatusFilter(props.statusFilter() === 'offline' ? 'all' : 'offline')
               }
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.statusFilter() === 'offline'
-                ? 'bg-white dark:bg-gray-800 text-red-600 dark:text-red-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.statusFilter() === 'offline'
+                  ? 'bg-white dark:bg-gray-800 text-red-600 dark:text-red-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
               title="Show offline hosts only"
             >
               Offline
@@ -376,7 +390,10 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
 
           {/* Column Picker */}
           <Show when={props.availableColumns && props.isColumnHidden && props.onColumnToggle}>
-            <div class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block" aria-hidden="true"></div>
+            <div
+              class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block"
+              aria-hidden="true"
+            ></div>
             <ColumnPicker
               columns={props.availableColumns!}
               isHidden={props.isColumnHidden!}
@@ -386,7 +403,10 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
           </Show>
 
           <Show when={hasActiveFilters()}>
-            <div class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block" aria-hidden="true"></div>
+            <div
+              class="h-5 w-px bg-gray-200 dark:bg-gray-600 hidden sm:block"
+              aria-hidden="true"
+            ></div>
             <button
               type="button"
               onClick={handleReset}
@@ -411,6 +431,6 @@ export const HostsFilter: Component<HostsFilterProps> = (props) => {
           </Show>
         </div>
       </div>
-    </Card >
+    </Card>
   );
 };

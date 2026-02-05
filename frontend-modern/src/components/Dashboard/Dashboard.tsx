@@ -31,7 +31,10 @@ type GuestMetadataRecord = Record<string, GuestMetadata>;
 type IdleCallbackHandle = number;
 type IdleCallback = (deadline?: { didTimeout: boolean; timeRemaining: () => number }) => void;
 type IdleCapableWindow = Window & {
-  requestIdleCallback?: (callback: IdleCallback, options?: { timeout?: number }) => IdleCallbackHandle;
+  requestIdleCallback?: (
+    callback: IdleCallback,
+    options?: { timeout?: number },
+  ) => IdleCallbackHandle;
   cancelIdleCallback?: (handle: IdleCallbackHandle) => void;
 };
 
@@ -240,7 +243,10 @@ export function Dashboard(props: DashboardProps) {
     let scroller: HTMLElement | null = tableRef ?? null;
     while (scroller) {
       const { overflowY } = getComputedStyle(scroller);
-      if ((overflowY === 'auto' || overflowY === 'scroll') && scroller.scrollHeight > scroller.clientHeight) {
+      if (
+        (overflowY === 'auto' || overflowY === 'scroll') &&
+        scroller.scrollHeight > scroller.clientHeight
+      ) {
         break;
       }
       scroller = scroller.parentElement;
@@ -253,9 +259,8 @@ export function Dashboard(props: DashboardProps) {
       if (scroller) scroller.scrollTop = scrollTop;
     });
   };
-  const [guestMetadata, setGuestMetadata] = createSignal<GuestMetadataRecord>(
-    readGuestMetadataCache(),
-  );
+  const [guestMetadata, setGuestMetadata] =
+    createSignal<GuestMetadataRecord>(readGuestMetadataCache());
 
   const updateGuestMetadataState = (updater: (prev: GuestMetadataRecord) => GuestMetadataRecord) =>
     setGuestMetadata((prev) => {
@@ -275,12 +280,16 @@ export function Dashboard(props: DashboardProps) {
     deserialize: (raw) => (raw === 'all' || raw === 'vm' || raw === 'lxc' ? raw : 'all'),
   });
 
-  const [statusMode, setStatusMode] = usePersistentSignal<StatusMode>('dashboardStatusMode', 'all', {
-    deserialize: (raw) =>
-      raw === 'all' || raw === 'running' || raw === 'degraded' || raw === 'stopped'
-        ? (raw as StatusMode)
-        : 'all',
-  });
+  const [statusMode, setStatusMode] = usePersistentSignal<StatusMode>(
+    'dashboardStatusMode',
+    'all',
+    {
+      deserialize: (raw) =>
+        raw === 'all' || raw === 'running' || raw === 'degraded' || raw === 'stopped'
+          ? (raw as StatusMode)
+          : 'all',
+    },
+  );
 
   // Grouping mode - grouped by node or flat list
   const [groupingMode, setGroupingMode] = usePersistentSignal<GroupingMode>(
@@ -309,10 +318,10 @@ export function Dashboard(props: DashboardProps) {
   const columnVisibility = useColumnVisibility(
     STORAGE_KEYS.DASHBOARD_HIDDEN_COLUMNS,
     GUEST_COLUMNS as GuestColumnDef[],
-    ['os', 'ip']  // Default hidden columns for cleaner first-run experience
+    ['os', 'ip'], // Default hidden columns for cleaner first-run experience
   );
   const visibleColumns = columnVisibility.visibleColumns;
-  const visibleColumnIds = createMemo(() => visibleColumns().map(c => c.id));
+  const visibleColumnIds = createMemo(() => visibleColumns().map((c) => c.id));
 
   // Total columns for colspan calculations
   const totalColumns = createMemo(() => visibleColumns().length);
@@ -349,7 +358,10 @@ export function Dashboard(props: DashboardProps) {
               const [instance, _node, vmid] = parts;
               // Construct frontend ID format
               guestId = `${instance}-${vmid}`;
-              logger.debug('[Dashboard] Normalized optimistic guestId', { original: customEvent.detail.payload.guestId, normalized: guestId });
+              logger.debug('[Dashboard] Normalized optimistic guestId', {
+                original: customEvent.detail.payload.guestId,
+                normalized: guestId,
+              });
             }
           }
 
@@ -654,9 +666,7 @@ export function Dashboard(props: DashboardProps) {
       // Find the node to get both instance and name for precise matching
       const node = props.nodes.find((n) => n.id === selectedNodeId);
       if (node) {
-        guests = guests.filter(
-          (g) => g.instance === node.instance && g.node === node.name,
-        );
+        guests = guests.filter((g) => g.instance === node.instance && g.node === node.name);
       }
     }
 
@@ -857,8 +867,6 @@ export function Dashboard(props: DashboardProps) {
     }
   };
 
-
-
   return (
     <div class="space-y-3">
       {/* Section nav - hidden in kiosk mode */}
@@ -1021,7 +1029,10 @@ export function Dashboard(props: DashboardProps) {
         <ComponentErrorBoundary name="Guest Table">
           <Card padding="none" tone="glass" class="mb-4 overflow-hidden">
             <div ref={tableRef} class="overflow-x-auto">
-              <table class="w-full border-collapse whitespace-nowrap" style={{ "table-layout": "fixed", "min-width": isMobile() ? "800px" : "900px" }}>
+              <table
+                class="w-full border-collapse whitespace-nowrap"
+                style={{ 'table-layout': 'fixed', 'min-width': isMobile() ? '800px' : '900px' }}
+              >
                 <thead>
                   <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                     <For each={visibleColumns()}>
@@ -1037,15 +1048,20 @@ export function Dashboard(props: DashboardProps) {
                                   ${isFirst() ? 'pl-4 pr-2 text-left' : 'px-2 text-center'}
                                   ${isSortable ? 'cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600' : ''}`}
                             style={{
-                              ...((['cpu', 'memory', 'disk'].includes(col.id))
-                                ? { "width": isMobile() ? "60px" : "140px" }
-                                : (col.width ? { "width": col.width } : {})),
-                              "vertical-align": 'middle'
+                              ...(['cpu', 'memory', 'disk'].includes(col.id)
+                                ? { width: isMobile() ? '60px' : '140px' }
+                                : col.width
+                                  ? { width: col.width }
+                                  : {}),
+                              'vertical-align': 'middle',
                             }}
                             onClick={() => isSortable && handleSort(sortKeyForCol!)}
                             title={col.icon ? col.label : undefined}
                           >
-                            <div class={`flex items-center gap-0.5 ${isFirst() ? 'justify-start' : 'justify-center'}`} style={{ "min-height": "14px" }}>
+                            <div
+                              class={`flex items-center gap-0.5 ${isFirst() ? 'justify-start' : 'justify-center'}`}
+                              style={{ 'min-height': '14px' }}
+                            >
                               {col.icon ? (
                                 <span class="flex items-center">{col.icon}</span>
                               ) : (
@@ -1080,7 +1096,8 @@ export function Dashboard(props: DashboardProps) {
                           <For each={guests} fallback={<></>}>
                             {(guest) => {
                               // Use canonical format: instance:node:vmid
-                              const guestId = guest.id || `${guest.instance}:${guest.node}:${guest.vmid}`;
+                              const guestId =
+                                guest.id || `${guest.instance}:${guest.node}:${guest.vmid}`;
                               // Create a getter function for metadata to ensure reactivity
                               // Accessing guestMetadata() in a plain variable breaks SolidJS reactivity
                               const getMetadata = () =>
@@ -1094,7 +1111,11 @@ export function Dashboard(props: DashboardProps) {
                                 <ComponentErrorBoundary name="GuestRow">
                                   <GuestRow
                                     guest={guest}
-                                    alertStyles={getAlertStyles(guestId, activeAlerts, alertsEnabled())}
+                                    alertStyles={getAlertStyles(
+                                      guestId,
+                                      activeAlerts,
+                                      alertsEnabled(),
+                                    )}
                                     customUrl={getMetadata()?.customUrl}
                                     onTagClick={handleTagClick}
                                     activeSearch={search()}
@@ -1102,16 +1123,26 @@ export function Dashboard(props: DashboardProps) {
                                     onCustomUrlUpdate={handleCustomUrlUpdate}
                                     isGroupedView={groupingMode() === 'grouped'}
                                     visibleColumnIds={visibleColumnIds()}
-                                    onClick={() => setSelectedGuestId(selectedGuestId() === guestId ? null : guestId)}
+                                    onClick={() =>
+                                      setSelectedGuestId(
+                                        selectedGuestId() === guestId ? null : guestId,
+                                      )
+                                    }
                                     isExpanded={selectedGuestId() === guestId}
                                   />
                                   <Show when={selectedGuestId() === guestId}>
                                     <tr>
-                                      <td colspan={totalColumns()} class="p-0 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+                                      <td
+                                        colspan={totalColumns()}
+                                        class="p-0 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50"
+                                      >
                                         <div class="p-4" onClick={(e) => e.stopPropagation()}>
                                           <GuestDrawer
                                             guest={guest}
-                                            metricsKey={buildMetricKey(guest.type === 'qemu' ? 'vm' : 'container', guestId)}
+                                            metricsKey={buildMetricKey(
+                                              guest.type === 'qemu' ? 'vm' : 'container',
+                                              guestId,
+                                            )}
                                             onClose={() => setSelectedGuestId(null)}
                                             customUrl={getMetadata()?.customUrl}
                                             onCustomUrlChange={handleCustomUrlUpdate}
@@ -1193,7 +1224,6 @@ export function Dashboard(props: DashboardProps) {
           </div>
         </div>
       </Show>
-
     </div>
   );
 }

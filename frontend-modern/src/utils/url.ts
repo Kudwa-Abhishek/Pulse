@@ -6,7 +6,7 @@ type KioskListener = (enabled: boolean) => void;
 const kioskListeners = new Set<KioskListener>();
 
 function notifyKioskListeners(enabled: boolean): void {
-  kioskListeners.forEach(listener => listener(enabled));
+  kioskListeners.forEach((listener) => listener(enabled));
 }
 
 /**

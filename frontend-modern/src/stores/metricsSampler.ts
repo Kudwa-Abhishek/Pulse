@@ -35,9 +35,7 @@ function sampleMetrics(): void {
 
       const cpu = (node.cpu || 0) * 100;
       const memory = node.memory?.usage || 0;
-      const disk = node.disk && node.disk.total > 0
-        ? (node.disk.used / node.disk.total) * 100
-        : 0;
+      const disk = node.disk && node.disk.total > 0 ? (node.disk.used / node.disk.total) * 100 : 0;
 
       const key = buildMetricKey('node', node.id);
       recordMetric(key, cpu, memory, disk);
@@ -52,9 +50,7 @@ function sampleMetrics(): void {
 
       const cpu = (vm.cpu || 0) * 100;
       const memory = vm.memory?.usage || 0;
-      const disk = vm.disk && vm.disk.total > 0
-        ? (vm.disk.used / vm.disk.total) * 100
-        : 0;
+      const disk = vm.disk && vm.disk.total > 0 ? (vm.disk.used / vm.disk.total) * 100 : 0;
 
       const key = buildMetricKey('vm', vm.id);
       recordMetric(key, cpu, memory, disk);
@@ -69,9 +65,10 @@ function sampleMetrics(): void {
 
       const cpu = (container.cpu || 0) * 100;
       const memory = container.memory?.usage || 0;
-      const disk = container.disk && container.disk.total > 0
-        ? (container.disk.used / container.disk.total) * 100
-        : 0;
+      const disk =
+        container.disk && container.disk.total > 0
+          ? (container.disk.used / container.disk.total) * 100
+          : 0;
 
       const key = buildMetricKey('container', container.id);
       recordMetric(key, cpu, memory, disk);
@@ -86,15 +83,19 @@ function sampleMetrics(): void {
 
       const cpu = host.cpuUsagePercent || 0;
       const memory = host.memory?.usage || 0;
-      const disk = host.disks && host.disks.length > 0
-        ? host.disks.reduce((acc, d) => {
-            if (d.total > 0) {
-              acc.used += d.used || 0;
-              acc.total += d.total || 0;
-            }
-            return acc;
-          }, { used: 0, total: 0 })
-        : { used: 0, total: 0 };
+      const disk =
+        host.disks && host.disks.length > 0
+          ? host.disks.reduce(
+              (acc, d) => {
+                if (d.total > 0) {
+                  acc.used += d.used || 0;
+                  acc.total += d.total || 0;
+                }
+                return acc;
+              },
+              { used: 0, total: 0 },
+            )
+          : { used: 0, total: 0 };
       const diskPercent = disk.total > 0 ? (disk.used / disk.total) * 100 : 0;
 
       const hostKey = buildMetricKey('dockerHost', host.id);
@@ -154,4 +155,3 @@ export function startMetricsSampler(): void {
     sampleMetrics();
   }
 }
-

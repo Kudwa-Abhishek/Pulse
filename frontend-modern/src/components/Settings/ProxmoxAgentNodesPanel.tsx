@@ -2,11 +2,7 @@ import { Component, Show, For, Accessor, Setter, JSX } from 'solid-js';
 import { Card } from '@/components/shared/Card';
 import { Toggle } from '@/components/shared/Toggle';
 import type { ToggleChangeEvent } from '@/components/shared/Toggle';
-import {
-  PveNodesTable,
-  PbsNodesTable,
-  PmgNodesTable,
-} from './ConfiguredNodeTables';
+import { PveNodesTable, PbsNodesTable, PmgNodesTable } from './ConfiguredNodeTables';
 import { notificationStore } from '@/stores/notifications';
 import Server from 'lucide-solid/icons/server';
 import HardDrive from 'lucide-solid/icons/hard-drive';
@@ -30,8 +26,6 @@ interface DiscoveryScanStatus {
   lastResultAt?: string;
   errors?: string[];
 }
-
-
 
 interface ProxmoxAgentNodesPanelProps {
   agentType: AgentType;
@@ -80,15 +74,18 @@ interface ProxmoxAgentNodesPanelProps {
   formatRelativeTime: (date: string | undefined) => string;
 }
 
-const AGENT_CONFIG: Record<AgentType, {
-  title: string;
-  addButtonText: string;
-  emptyTitle: string;
-  emptyDescription: string;
-  scanningText: string;
-  icon: () => JSX.Element;
-  discoveryTooltip: string;
-}> = {
+const AGENT_CONFIG: Record<
+  AgentType,
+  {
+    title: string;
+    addButtonText: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    scanningText: string;
+    icon: () => JSX.Element;
+    discoveryTooltip: string;
+  }
+> = {
   pve: {
     title: 'Proxmox VE nodes',
     addButtonText: 'Add PVE Node',
@@ -120,7 +117,8 @@ const AGENT_CONFIG: Record<AgentType, {
 
 export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (props) => {
   const config = () => AGENT_CONFIG[props.agentType];
-  const filteredDiscoveredNodes = () => props.discoveredNodes().filter((n) => n.type === props.agentType);
+  const filteredDiscoveredNodes = () =>
+    props.discoveredNodes().filter((n) => n.type === props.agentType);
 
   const handleAddNode = () => {
     props.setEditingNode(null);
@@ -233,7 +231,9 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
           globalTemperatureMonitoringEnabled={props.temperatureMonitoringEnabled()}
           onTestConnection={props.testNodeConnection}
           onEdit={(node) => {
-            props.setEditingNode(props.allNodes?.().find((n) => n.id === node.id) as NodeConfigWithStatus ?? null);
+            props.setEditingNode(
+              (props.allNodes?.().find((n) => n.id === node.id) as NodeConfigWithStatus) ?? null,
+            );
             props.setCurrentNodeType('pmg');
             props.setModalResetKey((prev) => prev + 1);
             props.setShowNodeModal(true);
@@ -265,10 +265,7 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
                 </h4>
                 <div class="flex flex-wrap items-center justify-start gap-2 sm:justify-end">
                   {/* Discovery toggle */}
-                  <div
-                    class="flex items-center gap-2 sm:gap-3"
-                    title={config().discoveryTooltip}
-                  >
+                  <div class="flex items-center gap-2 sm:gap-3" title={config().discoveryTooltip}>
                     <span class="text-xs sm:text-sm text-gray-600 dark:text-gray-400">
                       Discovery
                     </span>
@@ -349,17 +346,10 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
               </div>
 
               {/* Nodes table */}
-              <Show when={props.nodes().length > 0}>
-                {renderNodesTable()}
-              </Show>
+              <Show when={props.nodes().length > 0}>{renderNodesTable()}</Show>
 
               {/* Empty state */}
-              <Show
-                when={
-                  props.nodes().length === 0 &&
-                  filteredDiscoveredNodes().length === 0
-                }
-              >
+              <Show when={props.nodes().length === 0 && filteredDiscoveredNodes().length === 0}>
                 <div class="flex flex-col items-center justify-center py-12 px-4 text-center">
                   <div class="rounded-full bg-gray-100 dark:bg-gray-800 p-4 mb-4">
                     {config().icon()}
@@ -398,7 +388,7 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
                   Last scan{' '}
                   {props.formatRelativeTime(
                     props.discoveryScanStatus().lastResultAt ??
-                    props.discoveryScanStatus().lastScanStartedAt,
+                      props.discoveryScanStatus().lastScanStartedAt,
                   )}
                 </span>
               </Show>
@@ -426,8 +416,8 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
                   }
                 >
                   <p class="mt-2 text-[0.7rem] font-medium text-amber-700 dark:text-amber-300">
-                    Large networks can time out in auto mode. Switch to a custom subnet
-                    for faster, targeted scans.
+                    Large networks can time out in auto mode. Switch to a custom subnet for faster,
+                    targeted scans.
                   </p>
                 </Show>
               </div>
@@ -435,10 +425,7 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
 
             {/* Scanning placeholder */}
             <Show
-              when={
-                props.discoveryScanStatus().scanning &&
-                filteredDiscoveredNodes().length === 0
-              }
+              when={props.discoveryScanStatus().scanning && filteredDiscoveredNodes().length === 0}
             >
               <Show when={props.agentType === 'pmg'}>
                 <div class="text-center py-6 text-gray-500 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
@@ -459,8 +446,8 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
                 <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                   <Loader class="h-4 w-4 animate-spin" />
                   <span>
-                    Waiting for responses… this can take up to a minute depending on your
-                    network size.
+                    Waiting for responses… this can take up to a minute depending on your network
+                    size.
                   </span>
                 </div>
               </Show>
@@ -539,7 +526,8 @@ export const ProxmoxAgentNodesPanel: Component<ProxmoxAgentNodesPanelProps> = (p
                           <div class="flex-shrink-0 w-3 h-3 mt-1.5 rounded-full bg-gray-400 animate-pulse"></div>
                           <div class="flex-1 min-w-0">
                             <h4 class="font-medium text-gray-700 dark:text-gray-300">
-                              {server.hostname || `${props.agentType === 'pve' ? 'Proxmox VE' : 'Backup Server'} at ${server.ip}`}
+                              {server.hostname ||
+                                `${props.agentType === 'pve' ? 'Proxmox VE' : 'Backup Server'} at ${server.ip}`}
                             </h4>
                             <p class="text-sm text-gray-500 dark:text-gray-500 mt-1">
                               {server.ip}:{server.port}

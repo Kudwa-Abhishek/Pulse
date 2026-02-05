@@ -33,15 +33,24 @@ export const PatrolStatusBar: Component<PatrolStatusBarProps> = (props) => {
 
   const formatTrigger = (reason?: string) => {
     switch (reason) {
-      case 'scheduled': return 'Scheduled';
-      case 'manual': return 'Manual';
-      case 'startup': return 'Startup';
-      case 'alert_fired': return 'Alert fired';
-      case 'alert_cleared': return 'Alert cleared';
-      case 'anomaly': return 'Anomaly';
-      case 'user_action': return 'User action';
-      case 'config_changed': return 'Config change';
-      default: return reason ? reason.replace(/_/g, ' ') : '';
+      case 'scheduled':
+        return 'Scheduled';
+      case 'manual':
+        return 'Manual';
+      case 'startup':
+        return 'Startup';
+      case 'alert_fired':
+        return 'Alert fired';
+      case 'alert_cleared':
+        return 'Alert cleared';
+      case 'anomaly':
+        return 'Anomaly';
+      case 'user_action':
+        return 'User action';
+      case 'config_changed':
+        return 'Config change';
+      default:
+        return reason ? reason.replace(/_/g, ' ') : '';
     }
   };
 
@@ -53,7 +62,7 @@ export const PatrolStatusBar: Component<PatrolStatusBarProps> = (props) => {
       } catch {
         return [];
       }
-    }
+    },
   );
 
   const stats = createMemo(() => {
@@ -62,7 +71,7 @@ export const PatrolStatusBar: Component<PatrolStatusBarProps> = (props) => {
 
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const todayRuns = allRuns.filter(r => new Date(r.started_at) >= todayStart);
+    const todayRuns = allRuns.filter((r) => new Date(r.started_at) >= todayStart);
 
     const lastRun = allRuns[0];
     const lastRunTime = lastRun ? new Date(lastRun.started_at) : null;
@@ -88,7 +97,8 @@ export const PatrolStatusBar: Component<PatrolStatusBarProps> = (props) => {
             <div class="flex items-center gap-1.5 mb-1.5 pb-1.5 border-b border-red-200 dark:border-red-800">
               <AlertTriangleIcon class="w-3.5 h-3.5 text-red-500" />
               <span class="text-red-600 dark:text-red-400 font-medium text-xs">
-                AI circuit breaker tripped — Patrol paused after {circuitBreaker()!.consecutive_failures} consecutive failures
+                AI circuit breaker tripped — Patrol paused after{' '}
+                {circuitBreaker()!.consecutive_failures} consecutive failures
               </span>
             </div>
           </Show>
@@ -108,12 +118,16 @@ export const PatrolStatusBar: Component<PatrolStatusBarProps> = (props) => {
                 fallback={
                   <>
                     <AlertCircleIcon class="w-3.5 h-3.5 text-amber-500" />
-                    <span class="text-amber-600 dark:text-amber-400 font-medium text-xs">Issues detected</span>
+                    <span class="text-amber-600 dark:text-amber-400 font-medium text-xs">
+                      Issues detected
+                    </span>
                   </>
                 }
               >
                 <CheckCircleIcon class="w-3.5 h-3.5 text-green-500" />
-                <span class="text-green-600 dark:text-green-400 font-medium text-xs">Running normally</span>
+                <span class="text-green-600 dark:text-green-400 font-medium text-xs">
+                  Running normally
+                </span>
               </Show>
             </div>
 

@@ -23,7 +23,7 @@ export class MonitoringAPI {
 
   static async deleteDockerHost(
     hostId: string,
-    options: { hide?: boolean; force?: boolean } = {}
+    options: { hide?: boolean; force?: boolean } = {},
   ): Promise<DeleteDockerHostResponse> {
     const params = new URLSearchParams();
     if (options.hide) params.set('hide', 'true');
@@ -216,7 +216,9 @@ export class MonitoringAPI {
     }
   }
 
-  static async deleteKubernetesCluster(clusterId: string): Promise<DeleteKubernetesClusterResponse> {
+  static async deleteKubernetesCluster(
+    clusterId: string,
+  ): Promise<DeleteKubernetesClusterResponse> {
     const url = `${this.baseUrl}/agents/kubernetes/clusters/${encodeURIComponent(clusterId)}`;
 
     const response = await apiFetch(url, {
@@ -261,7 +263,9 @@ export class MonitoringAPI {
     try {
       return JSON.parse(text) as DeleteKubernetesClusterResponse;
     } catch (err) {
-      throw new Error((err as Error).message || 'Failed to parse delete kubernetes cluster response');
+      throw new Error(
+        (err as Error).message || 'Failed to parse delete kubernetes cluster response',
+      );
     }
   }
 
@@ -333,7 +337,10 @@ export class MonitoringAPI {
     }
   }
 
-  static async setKubernetesClusterDisplayName(clusterId: string, displayName: string): Promise<void> {
+  static async setKubernetesClusterDisplayName(
+    clusterId: string,
+    displayName: string,
+  ): Promise<void> {
     const url = `${this.baseUrl}/agents/kubernetes/clusters/${encodeURIComponent(clusterId)}/display-name`;
 
     const response = await apiFetch(url, {
@@ -441,7 +448,10 @@ export class MonitoringAPI {
     }
   }
 
-  static async updateHostAgentConfig(hostId: string, config: { commandsEnabled?: boolean }): Promise<void> {
+  static async updateHostAgentConfig(
+    hostId: string,
+    config: { commandsEnabled?: boolean },
+  ): Promise<void> {
     if (!hostId) {
       throw new Error('Host ID is required to update agent config.');
     }
@@ -519,7 +529,10 @@ export class MonitoringAPI {
     }
   }
 
-  static async lookupHost(params: { id?: string; hostname?: string }): Promise<HostLookupResponse | null> {
+  static async lookupHost(params: {
+    id?: string;
+    hostname?: string;
+  }): Promise<HostLookupResponse | null> {
     const search = new URLSearchParams();
     if (params.id) search.set('id', params.id);
     if (params.hostname) search.set('hostname', params.hostname);
@@ -576,7 +589,7 @@ export class MonitoringAPI {
   static async updateDockerContainer(
     hostId: string,
     containerId: string,
-    containerName: string
+    containerName: string,
   ): Promise<UpdateDockerContainerResponse> {
     const url = `${this.baseUrl}/agents/docker/containers/update`;
 
@@ -627,7 +640,9 @@ export class MonitoringAPI {
   /**
    * Triggers an immediate update check for all containers on a specific Docker host.
    */
-  static async checkDockerUpdates(hostId: string): Promise<{ success: boolean; commandId?: string }> {
+  static async checkDockerUpdates(
+    hostId: string,
+  ): Promise<{ success: boolean; commandId?: string }> {
     const url = `${this.baseUrl}/agents/docker/hosts/${encodeURIComponent(hostId)}/check-updates`;
 
     const response = await apiFetch(url, {
@@ -666,7 +681,6 @@ export class MonitoringAPI {
     }
   }
 }
-
 
 export interface DeleteDockerHostResponse {
   success?: boolean;

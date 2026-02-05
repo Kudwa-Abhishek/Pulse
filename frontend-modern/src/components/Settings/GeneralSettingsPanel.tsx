@@ -45,15 +45,30 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
         <div class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             {/* Animated theme icon */}
-            <div class={`relative p-2.5 rounded-xl transition-all duration-300 ${props.darkMode()
-              ? 'bg-indigo-500 shadow-lg shadow-indigo-500/25'
-              : 'bg-amber-400 shadow-lg shadow-amber-500/25'
-              }`}>
+            <div
+              class={`relative p-2.5 rounded-xl transition-all duration-300 ${
+                props.darkMode()
+                  ? 'bg-indigo-500 shadow-lg shadow-indigo-500/25'
+                  : 'bg-amber-400 shadow-lg shadow-amber-500/25'
+              }`}
+            >
               <div class="relative w-5 h-5">
-                <Sun class={`absolute inset-0 w-5 h-5 text-white transition-all duration-300 ${props.darkMode() ? 'opacity-0 rotate-90 scale-50' : 'opacity-100 rotate-0 scale-100'
-                  }`} strokeWidth={2} />
-                <Moon class={`absolute inset-0 w-5 h-5 text-white transition-all duration-300 ${props.darkMode() ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-50'
-                  }`} strokeWidth={2} />
+                <Sun
+                  class={`absolute inset-0 w-5 h-5 text-white transition-all duration-300 ${
+                    props.darkMode()
+                      ? 'opacity-0 rotate-90 scale-50'
+                      : 'opacity-100 rotate-0 scale-100'
+                  }`}
+                  strokeWidth={2}
+                />
+                <Moon
+                  class={`absolute inset-0 w-5 h-5 text-white transition-all duration-300 ${
+                    props.darkMode()
+                      ? 'opacity-100 rotate-0 scale-100'
+                      : 'opacity-0 -rotate-90 scale-50'
+                  }`}
+                  strokeWidth={2}
+                />
               </div>
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">
@@ -83,9 +98,7 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
               <Thermometer class="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">
-              <p class="font-medium text-gray-900 dark:text-gray-100">
-                Temperature unit
-              </p>
+              <p class="font-medium text-gray-900 dark:text-gray-100">Temperature unit</p>
               <p class="text-xs text-gray-500 dark:text-gray-400">
                 Display temperatures in Celsius or Fahrenheit
               </p>
@@ -94,20 +107,22 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
           <div class="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <button
               type="button"
-              class={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${temperatureStore.unit() === 'celsius'
-                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                }`}
+              class={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                temperatureStore.unit() === 'celsius'
+                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+              }`}
               onClick={() => temperatureStore.setUnit('celsius')}
             >
               °C
             </button>
             <button
               type="button"
-              class={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${temperatureStore.unit() === 'fahrenheit'
-                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
-                }`}
+              class={`px-3 py-1.5 text-xs font-medium rounded-md transition-all ${
+                temperatureStore.unit() === 'fahrenheit'
+                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200'
+              }`}
               onClick={() => temperatureStore.setUnit('fahrenheit')}
             >
               °F
@@ -118,25 +133,23 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
         {/* Full-width Mode Toggle */}
         <div class="flex items-center justify-between gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
           <div class="flex items-center gap-3">
-            <div class={`p-2.5 rounded-xl transition-all duration-300 ${layoutStore.isFullWidth()
-              ? 'bg-blue-500 shadow-lg shadow-blue-500/25'
-              : 'bg-gray-400 shadow-lg shadow-gray-500/25'
-              }`}>
+            <div
+              class={`p-2.5 rounded-xl transition-all duration-300 ${
+                layoutStore.isFullWidth()
+                  ? 'bg-blue-500 shadow-lg shadow-blue-500/25'
+                  : 'bg-gray-400 shadow-lg shadow-gray-500/25'
+              }`}
+            >
               <Maximize2 class="w-5 h-5 text-white" strokeWidth={2} />
             </div>
             <div class="text-sm text-gray-600 dark:text-gray-400">
-              <p class="font-medium text-gray-900 dark:text-gray-100">
-                Full-width mode
-              </p>
+              <p class="font-medium text-gray-900 dark:text-gray-100">Full-width mode</p>
               <p class="text-xs text-gray-500 dark:text-gray-400">
                 Expand content to use all available screen width on large monitors
               </p>
             </div>
           </div>
-          <Toggle
-            checked={layoutStore.isFullWidth()}
-            onChange={() => layoutStore.toggle()}
-          />
+          <Toggle checked={layoutStore.isFullWidth()} onChange={() => layoutStore.toggle()} />
         </div>
       </SettingsPanel>
 
@@ -149,15 +162,15 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
       >
         <div class="space-y-2">
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            Shorter intervals provide near-real-time updates at the cost of higher API and CPU
-            usage on each node. Set a longer interval to reduce load on busy clusters.
+            Shorter intervals provide near-real-time updates at the cost of higher API and CPU usage
+            on each node. Set a longer interval to reduce load on busy clusters.
           </p>
           <p class="text-xs text-gray-500 dark:text-gray-400">
             Current cadence: {props.pvePollingInterval()} seconds (
             {props.pvePollingInterval() >= 60
               ? `${(props.pvePollingInterval() / 60).toFixed(
-                props.pvePollingInterval() % 60 === 0 ? 0 : 1
-              )} minute${props.pvePollingInterval() / 60 === 1 ? '' : 's'}`
+                  props.pvePollingInterval() % 60 === 0 ? 0 : 1,
+                )} minute${props.pvePollingInterval() / 60 === 1 ? '' : 's'}`
               : 'under a minute'}
             ).
           </p>
@@ -170,10 +183,11 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
               {(option) => (
                 <button
                   type="button"
-                  class={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${props.pvePollingSelection() === option.value
-                    ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-100'
-                    : 'border-gray-200 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-900/50 dark:text-gray-200'
-                    } ${props.pvePollingEnvLocked() ? 'opacity-60 cursor-not-allowed' : ''}`}
+                  class={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                    props.pvePollingSelection() === option.value
+                      ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-100'
+                      : 'border-gray-200 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-900/50 dark:text-gray-200'
+                  } ${props.pvePollingEnvLocked() ? 'opacity-60 cursor-not-allowed' : ''}`}
                   disabled={props.pvePollingEnvLocked()}
                   onClick={() => {
                     if (props.pvePollingEnvLocked()) return;
@@ -188,10 +202,11 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
             </For>
             <button
               type="button"
-              class={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${props.pvePollingSelection() === 'custom'
-                ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-100'
-                : 'border-gray-200 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-900/50 dark:text-gray-200'
-                } ${props.pvePollingEnvLocked() ? 'opacity-60 cursor-not-allowed' : ''}`}
+              class={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                props.pvePollingSelection() === 'custom'
+                  ? 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-900/30 dark:text-blue-100'
+                  : 'border-gray-200 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-900/50 dark:text-gray-200'
+              } ${props.pvePollingEnvLocked() ? 'opacity-60 cursor-not-allowed' : ''}`}
               disabled={props.pvePollingEnvLocked()}
               onClick={() => {
                 if (props.pvePollingEnvLocked()) return;
@@ -225,7 +240,7 @@ export const GeneralSettingsPanel: Component<GeneralSettingsPanelProps> = (props
                   }
                   const clamped = Math.min(
                     PVE_POLLING_MAX_SECONDS,
-                    Math.max(PVE_POLLING_MIN_SECONDS, parsed)
+                    Math.max(PVE_POLLING_MIN_SECONDS, parsed),
                   );
                   props.setPVEPollingCustomSeconds(clamped);
                   props.setPVEPollingInterval(clamped);

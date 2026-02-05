@@ -176,12 +176,14 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
               aria-label="Clear search"
               title="Clear search"
             >
-              <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M6 18L18 6M6 6l12 12"
-                />
+              <svg
+                class="h-3 w-3"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="3"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </Show>
@@ -190,10 +192,11 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
               ref={(el) => (historyToggleRef = el)}
               type="button"
               class={`flex h-7 w-7 items-center justify-center rounded-md transition-colors 
-                     ${isHistoryOpen()
-                  ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
-                  : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300'
-                }`}
+                     ${
+                       isHistoryOpen()
+                         ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400'
+                         : 'text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300'
+                     }`}
               onClick={() =>
                 setIsHistoryOpen((prev) => {
                   const next = !prev;
@@ -206,13 +209,15 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
               onMouseDown={markSuppressCommit}
               aria-haspopup="listbox"
               aria-expanded={isHistoryOpen()}
-              title={
-                searchHistory().length > 0
-                  ? 'Show recent searches'
-                  : 'No recent searches yet'
-              }
+              title={searchHistory().length > 0 ? 'Show recent searches' : 'No recent searches yet'}
             >
-              <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                class="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
               <span class="sr-only">Show search history</span>
@@ -270,7 +275,12 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
                           onClick={() => deleteHistoryEntry(entry)}
                           onMouseDown={markSuppressCommit}
                         >
-                          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg
+                            class="h-3.5 w-3.5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
                             <path
                               stroke-linecap="round"
                               stroke-linejoin="round"
@@ -303,40 +313,46 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
             <button
               type="button"
               onClick={() => props.setViewMode('all')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.viewMode() === 'all'
-                ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.viewMode() === 'all'
+                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               All
             </button>
             <button
               type="button"
-              onClick={() => props.setViewMode(props.viewMode() === 'snapshot' ? 'all' : 'snapshot')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.viewMode() === 'snapshot'
-                ? 'bg-white dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              onClick={() =>
+                props.setViewMode(props.viewMode() === 'snapshot' ? 'all' : 'snapshot')
+              }
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.viewMode() === 'snapshot'
+                  ? 'bg-white dark:bg-gray-800 text-yellow-600 dark:text-yellow-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               Snapshots
             </button>
             <button
               type="button"
               onClick={() => props.setViewMode(props.viewMode() === 'pve' ? 'all' : 'pve')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.viewMode() === 'pve'
-                ? 'bg-white dark:bg-gray-800 text-orange-600 dark:text-orange-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.viewMode() === 'pve'
+                  ? 'bg-white dark:bg-gray-800 text-orange-600 dark:text-orange-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               PVE
             </button>
             <button
               type="button"
               onClick={() => props.setViewMode(props.viewMode() === 'pbs' ? 'all' : 'pbs')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.viewMode() === 'pbs'
-                ? 'bg-white dark:bg-gray-800 text-purple-600 dark:text-purple-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.viewMode() === 'pbs'
+                  ? 'bg-white dark:bg-gray-800 text-purple-600 dark:text-purple-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               PBS
             </button>
@@ -349,20 +365,22 @@ export const BackupsFilter: Component<BackupsFilterProps> = (props) => {
             <button
               type="button"
               onClick={() => props.setGroupBy('date')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.groupBy() === 'date'
-                ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.groupBy() === 'date'
+                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               By Date
             </button>
             <button
               type="button"
               onClick={() => props.setGroupBy(props.groupBy() === 'guest' ? 'date' : 'guest')}
-              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${props.groupBy() === 'guest'
-                ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                }`}
+              class={`px-2.5 py-1 text-xs font-medium rounded-md transition-all ${
+                props.groupBy() === 'guest'
+                  ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+              }`}
             >
               By Guest
             </button>

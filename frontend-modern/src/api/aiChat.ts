@@ -28,7 +28,16 @@ export interface ToolCall {
 }
 
 export interface StreamEvent {
-  type: 'content' | 'thinking' | 'tool_start' | 'tool_end' | 'tool' | 'approval_needed' | 'question' | 'done' | 'error';
+  type:
+    | 'content'
+    | 'thinking'
+    | 'tool_start'
+    | 'tool_end'
+    | 'tool'
+    | 'approval_needed'
+    | 'question'
+    | 'done'
+    | 'error';
   data?: any;
 }
 
@@ -112,7 +121,10 @@ export class AIChatAPI {
   }
 
   // Deny a pending command
-  static async denyCommand(approvalId: string, reason?: string): Promise<{ denied: boolean; message: string }> {
+  static async denyCommand(
+    approvalId: string,
+    reason?: string,
+  ): Promise<{ denied: boolean; message: string }> {
     return apiFetchJSON(`${this.baseUrl}/approvals/${approvalId}/deny`, {
       method: 'POST',
       body: JSON.stringify({ reason: reason || 'User skipped' }),
@@ -120,7 +132,10 @@ export class AIChatAPI {
   }
 
   // Answer a pending question from the AI chat
-  static async answerQuestion(questionId: string, answers: Array<{ id: string; value: string }>): Promise<void> {
+  static async answerQuestion(
+    questionId: string,
+    answers: Array<{ id: string; value: string }>,
+  ): Promise<void> {
     await apiFetch(`${this.baseUrl}/question/${questionId}/answer`, {
       method: 'POST',
       body: JSON.stringify({ answers }),
@@ -137,7 +152,9 @@ export class AIChatAPI {
   }
 
   // Summarize a session (compress context when nearing limits)
-  static async summarizeSession(sessionId: string): Promise<{ success: boolean; message?: string }> {
+  static async summarizeSession(
+    sessionId: string,
+  ): Promise<{ success: boolean; message?: string }> {
     return apiFetchJSON(`${this.baseUrl}/sessions/${sessionId}/summarize`, {
       method: 'POST',
     }) as Promise<{ success: boolean; message?: string }>;
@@ -177,7 +194,7 @@ export class AIChatAPI {
     onEvent: (event: StreamEvent) => void,
     signal?: AbortSignal,
     mentions?: Array<{ id: string; name: string; type: string; node?: string }>,
-    findingId?: string
+    findingId?: string,
   ): Promise<void> {
     logger.debug('[AI Chat] Starting chat stream', { prompt: prompt.substring(0, 50) });
 
@@ -198,7 +215,7 @@ export class AIChatAPI {
       body: JSON.stringify(body),
       headers: {
         'Content-Type': 'application/json',
-        'Accept': 'text/event-stream',
+        Accept: 'text/event-stream',
       },
       signal,
     });
@@ -219,7 +236,7 @@ export class AIChatAPI {
     const STREAM_TIMEOUT_MS = 300000; // 5 minutes
 
     try {
-      for (; ;) {
+      for (;;) {
         if (Date.now() - lastEventTime > STREAM_TIMEOUT_MS) {
           logger.warn('[AI Chat] Stream timeout');
           break;
@@ -253,7 +270,7 @@ export class AIChatAPI {
         for (const message of messages) {
           if (!message.trim() || message.trim().startsWith(':')) continue;
 
-          const dataLines = message.split('\n').filter(line => line.startsWith('data: '));
+          const dataLines = message.split('\n').filter((line) => line.startsWith('data: '));
           for (const line of dataLines) {
             try {
               const jsonStr = line.slice(6);

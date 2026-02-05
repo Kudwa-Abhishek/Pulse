@@ -22,8 +22,6 @@ import { MonitoringAPI } from '@/api/monitoring';
 import { showSuccess, showError, showToast } from '@/utils/toast';
 import { isKioskMode, subscribeToKioskMode } from '@/utils/url';
 
-
-
 interface DockerHostsProps {
   hosts: DockerHost[];
   activeAlerts?: Record<string, unknown> | any;
@@ -34,7 +32,6 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
   const { initialDataReceived, reconnecting, connected, reconnect } = useWebSocket();
 
   // Load docker metadata from localStorage or API
-
 
   const sortedHosts = createMemo(() => {
     const hosts = props.hosts || [];
@@ -56,10 +53,17 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
   const [search, setSearch] = createSignal('');
   const debouncedSearch = useDebouncedValue(search, 250);
   const [selectedHostId, setSelectedHostId] = createSignal<string | null>(null);
-  const [statusFilter, setStatusFilter] = createSignal<'all' | 'online' | 'degraded' | 'offline'>('all');
-  const [groupingMode, setGroupingMode] = usePersistentSignal<DockerViewMode>('dockerGroupingMode', 'grouped', {
-    deserialize: (v) => (['grouped', 'flat', 'cluster'].includes(v) ? v as DockerViewMode : 'grouped'),
-  });
+  const [statusFilter, setStatusFilter] = createSignal<'all' | 'online' | 'degraded' | 'offline'>(
+    'all',
+  );
+  const [groupingMode, setGroupingMode] = usePersistentSignal<DockerViewMode>(
+    'dockerGroupingMode',
+    'grouped',
+    {
+      deserialize: (v) =>
+        ['grouped', 'flat', 'cluster'].includes(v) ? (v as DockerViewMode) : 'grouped',
+    },
+  );
 
   // Detect if any Swarm clusters exist (2+ hosts sharing a clusterId)
   const hasSwarmClustersDetected = createMemo(() => hasSwarmClusters(sortedHosts()));
@@ -92,15 +96,17 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     const result = sortedHosts().map((host) => {
       const totalContainers = host.containers?.length ?? 0;
       const runningContainers =
-        host.containers?.filter((container) => container.state?.toLowerCase() === 'running').length ?? 0;
+        host.containers?.filter((container) => container.state?.toLowerCase() === 'running')
+          .length ?? 0;
       const stoppedContainers =
         host.containers?.filter((container) =>
-          ['exited', 'stopped', 'created'].includes(container.state?.toLowerCase() || '')
+          ['exited', 'stopped', 'created'].includes(container.state?.toLowerCase() || ''),
         ).length ?? 0;
       // Count anything that isn't running or stopped/created as an error/warning state (restarting, dead, paused, etc)
       const errorContainers = totalContainers - runningContainers - stoppedContainers;
 
-      const runningPercent = totalContainers > 0 ? clampPercent((runningContainers / totalContainers) * 100) : 0;
+      const runningPercent =
+        totalContainers > 0 ? clampPercent((runningContainers / totalContainers) * 100) : 0;
 
       const cpuPercent = clampPercent(host.cpuUsagePercent ?? 0);
 
@@ -202,14 +208,8 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
 
   onMount(() => {
     document.addEventListener('keydown', handleKeyDown);
-
-
   });
   onCleanup(() => document.removeEventListener('keydown', handleKeyDown));
-
-
-
-
 
   createEffect(() => {
     const hostId = selectedHostId();
@@ -273,7 +273,9 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
   });
 
   // Track batch update status: key is hostId:containerId
-  const [batchUpdateState, setBatchUpdateState] = createStore<Record<string, 'updating' | 'queued' | 'error'>>({});
+  const [batchUpdateState, setBatchUpdateState] = createStore<
+    Record<string, 'updating' | 'queued' | 'error'>
+  >({});
 
   const handleUpdateAll = async () => {
     const targets = updateableContainers();
@@ -288,7 +290,7 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     );
 
     // Mark all as updating
-    targets.forEach(t => {
+    targets.forEach((t) => {
       setBatchUpdateState(`${t.hostId}:${t.containerId}`, 'updating');
     });
 
@@ -300,29 +302,31 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     for (let i = 0; i < targets.length; i += chunkSize) {
       const chunk = targets.slice(i, i + chunkSize);
 
-      await Promise.all(chunk.map(async (target) => {
-        const key = `${target.hostId}:${target.containerId}`;
-        try {
-          await MonitoringAPI.updateDockerContainer(
-            target.hostId,
-            target.containerId,
-            target.containerName,
-          );
-          setBatchUpdateState(key, 'queued');
-          successCount++;
-        } catch (err) {
-          failCount++;
-          setBatchUpdateState(key, 'error');
-          logger.error(`Failed to trigger update for ${target.containerName}`, err);
-        }
-      }));
+      await Promise.all(
+        chunk.map(async (target) => {
+          const key = `${target.hostId}:${target.containerId}`;
+          try {
+            await MonitoringAPI.updateDockerContainer(
+              target.hostId,
+              target.containerId,
+              target.containerName,
+            );
+            setBatchUpdateState(key, 'queued');
+            successCount++;
+          } catch (err) {
+            failCount++;
+            setBatchUpdateState(key, 'error');
+            logger.error(`Failed to trigger update for ${target.containerName}`, err);
+          }
+        }),
+      );
     }
 
     if (failCount === 0) {
       showSuccess(`Successfully queued updates for all ${targets.length} containers.`);
       // Clear success states after delay
       setTimeout(() => {
-        targets.forEach(t => {
+        targets.forEach((t) => {
           const key = `${t.hostId}:${t.containerId}`;
           if (batchUpdateState[key] === 'queued') {
             setBatchUpdateState(key, undefined as any);
@@ -332,7 +336,11 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     } else if (successCount === 0) {
       showError(`Failed to queue any updates. Check console for details.`);
     } else {
-      showToast('warning', 'Batch Update Completed', `Queued ${successCount} updates. ${failCount} failed.`);
+      showToast(
+        'warning',
+        'Batch Update Completed',
+        `Queued ${successCount} updates. ${failCount} failed.`,
+      );
     }
   };
 
@@ -341,7 +349,9 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
       await MonitoringAPI.checkDockerUpdates(hostId);
       showSuccess('Update check triggered. The host will refresh container information shortly.');
     } catch (err) {
-      showError(`Failed to trigger update check: ${err instanceof Error ? err.message : String(err)}`);
+      showError(
+        `Failed to trigger update check: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   };
 
@@ -350,7 +360,7 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     const hostId = selectedHostId();
     if (!hostId) return undefined;
 
-    const host = props.hosts.find(h => h.id === hostId);
+    const host = props.hosts.find((h) => h.id === hostId);
     if (!host?.command) return undefined;
 
     // Only show status for check_updates commands
@@ -385,15 +395,26 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
     />
   );
 
-
   return (
     <div class="space-y-0">
       <Show when={isLoading()}>
         <Card padding="lg">
           <EmptyState
             icon={
-              <svg class="h-12 w-12 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
+              <svg
+                class="h-12 w-12 animate-spin text-blue-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                />
                 <path
                   class="opacity-75"
                   fill="currentColor"
@@ -401,7 +422,9 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
                 />
               </svg>
             }
-            title={reconnecting() ? 'Reconnecting to container agents...' : 'Loading container data...'}
+            title={
+              reconnecting() ? 'Reconnecting to container agents...' : 'Loading container data...'
+            }
             description={
               reconnecting()
                 ? 'Re-establishing metrics from the monitoring service.'
@@ -462,7 +485,12 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
               <Card padding="lg">
                 <EmptyState
                   icon={
-                    <svg class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <svg
+                      class="h-12 w-12 text-gray-400"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
                       <path
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -481,7 +509,12 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
                     >
                       <span>Set up container agent</span>
                       <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 5l7 7-7 7"
+                        />
                       </svg>
                     </button>
                   }
@@ -495,7 +528,6 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
               summaries={filteredHostSummaries}
               selectedHostId={selectedHostId}
               onSelect={handleHostSelect}
-
             />
           </Show>
 
@@ -514,10 +546,7 @@ export const DockerHosts: Component<DockerHostsProps> = (props) => {
               />
             }
           >
-            <DockerClusterServicesTable
-              hosts={sortedHosts()}
-              searchTerm={debouncedSearch()}
-            />
+            <DockerClusterServicesTable hosts={sortedHosts()} searchTerm={debouncedSearch()} />
           </Show>
         </Show>
       </Show>

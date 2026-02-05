@@ -65,7 +65,7 @@ export function groupHostsByCluster(hosts: DockerHost[]): SwarmCluster[] {
 
   // Convert to array and sort by cluster name
   const clusters = Array.from(clusterMap.values()).sort((a, b) =>
-    a.clusterName.localeCompare(b.clusterName)
+    a.clusterName.localeCompare(b.clusterName),
   );
 
   return clusters;
@@ -100,11 +100,9 @@ export function aggregateClusterServices(cluster: SwarmCluster): ClusterService[
 
       // Count tasks for this service on this host
       const serviceTasks = tasks.filter(
-        (t) => t.serviceId === serviceId || t.serviceName === service.name
+        (t) => t.serviceId === serviceId || t.serviceName === service.name,
       );
-      const runningTasks = serviceTasks.filter(
-        (t) => t.currentState?.toLowerCase() === 'running'
-      );
+      const runningTasks = serviceTasks.filter((t) => t.currentState?.toLowerCase() === 'running');
 
       if (serviceTasks.length > 0) {
         aggregated.nodes.push({
@@ -117,10 +115,7 @@ export function aggregateClusterServices(cluster: SwarmCluster): ClusterService[
       }
 
       // Update desired count (take max in case of inconsistencies)
-      aggregated.totalDesired = Math.max(
-        aggregated.totalDesired,
-        service.desiredTasks || 0
-      );
+      aggregated.totalDesired = Math.max(aggregated.totalDesired, service.desiredTasks || 0);
     }
   }
 
@@ -162,7 +157,7 @@ export function hasSwarmClusters(hosts: DockerHost[]): boolean {
  */
 export function formatNodeDistribution(
   nodes: ClusterService['nodes'],
-  maxNodes: number = 3
+  maxNodes: number = 3,
 ): string {
   if (nodes.length === 0) return 'No nodes';
 
@@ -186,7 +181,7 @@ export function formatNodeDistribution(
  * Gets the overall health status for a cluster service.
  */
 export function getServiceHealthStatus(
-  service: ClusterService
+  service: ClusterService,
 ): 'healthy' | 'degraded' | 'critical' {
   const { totalDesired, totalRunning } = service;
 

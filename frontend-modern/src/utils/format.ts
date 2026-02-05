@@ -157,7 +157,7 @@ export interface BackupThresholds {
  */
 export function getBackupInfo(
   lastBackup: string | number | null | undefined,
-  thresholds?: BackupThresholds
+  thresholds?: BackupThresholds,
 ): BackupInfo {
   if (!lastBackup) {
     return { status: 'never', ageMs: null, ageFormatted: 'Never' };

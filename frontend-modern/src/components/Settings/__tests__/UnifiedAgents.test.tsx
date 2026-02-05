@@ -3,7 +3,13 @@ import { render, fireEvent, screen, waitFor, cleanup, within } from '@solidjs/te
 import { createStore } from 'solid-js/store';
 import { Router, Route } from '@solidjs/router';
 import { UnifiedAgents } from '../UnifiedAgents';
-import type { Host, DockerHost, KubernetesCluster, RemovedDockerHost, RemovedKubernetesCluster } from '@/types/api';
+import type {
+  Host,
+  DockerHost,
+  KubernetesCluster,
+  RemovedDockerHost,
+  RemovedKubernetesCluster,
+} from '@/types/api';
 
 let mockWsStore: {
   state: {
@@ -225,10 +231,9 @@ describe('UnifiedAgents token generation', () => {
     fireEvent.click(generateButton);
 
     await waitFor(() => expect(createTokenMock).toHaveBeenCalled(), { interval: 0 });
-    await waitFor(
-      () => expect(screen.getByText(/Token.*created/i)).toBeInTheDocument(),
-      { interval: 0 },
-    );
+    await waitFor(() => expect(screen.getByText(/Token.*created/i)).toBeInTheDocument(), {
+      interval: 0,
+    });
     expect(notificationSuccessMock).toHaveBeenCalledWith(
       'Token generated with Host config + reporting, Docker, and Kubernetes permissions.',
       4000,
@@ -287,10 +292,7 @@ describe('UnifiedAgents host lookup', () => {
     fireEvent.click(checkButton);
 
     await waitFor(() => expect(lookupMock).toHaveBeenCalled(), { interval: 0 });
-    await waitFor(
-      () => expect(screen.getByText('Connected')).toBeInTheDocument(),
-      { interval: 0 },
-    );
+    await waitFor(() => expect(screen.getByText('Connected')).toBeInTheDocument(), { interval: 0 });
   });
 
   it('shows error message when host is not found', async () => {

@@ -338,7 +338,6 @@ body,
 }
 
 @keyframes pulse-ring {
-
   0%,
   100% {
     opacity: 0.92;
@@ -416,7 +415,6 @@ body,
 }
 
 @keyframes pulse-slow {
-
   0%,
   100% {
     opacity: 0.25;
@@ -441,7 +439,6 @@ body,
 
 /* New Premium Animations */
 @keyframes float {
-
   0%,
   100% {
     transform: translateY(0);
@@ -455,7 +452,6 @@ body,
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
-
 
 .delay-100 {
   animation-delay: 100ms;

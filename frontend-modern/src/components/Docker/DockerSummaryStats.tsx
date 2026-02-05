@@ -33,7 +33,8 @@ const StatCard: Component<StatCardProps> = (props) => {
     }
   };
 
-  const hoverClass = () => props.onClick ? 'cursor-pointer hover:shadow-md hover:scale-[1.02]' : '';
+  const hoverClass = () =>
+    props.onClick ? 'cursor-pointer hover:shadow-md hover:scale-[1.02]' : '';
 
   return (
     <button
@@ -42,16 +43,12 @@ const StatCard: Component<StatCardProps> = (props) => {
       onClick={props.onClick}
       disabled={!props.onClick}
     >
-      <div class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-        {props.value}
-      </div>
+      <div class="text-2xl font-bold text-gray-900 dark:text-gray-100">{props.value}</div>
       <div class="text-xs font-medium text-gray-600 dark:text-gray-400 uppercase tracking-wide">
         {props.label}
       </div>
       <Show when={props.sublabel}>
-        <div class="text-xs text-gray-500 dark:text-gray-500">
-          {props.sublabel}
-        </div>
+        <div class="text-xs text-gray-500 dark:text-gray-500">{props.sublabel}</div>
       </Show>
     </button>
   );
@@ -82,7 +79,10 @@ export interface DockerSummaryStats {
   };
 }
 
-type SummaryFilter = { type: 'host-status' | 'container-state' | 'service-health'; value: string } | null;
+type SummaryFilter = {
+  type: 'host-status' | 'container-state' | 'service-health';
+  value: string;
+} | null;
 
 interface DockerSummaryStatsProps {
   hosts: DockerHost[];
@@ -139,12 +139,12 @@ export const DockerSummaryStatsBar: Component<DockerSummaryStatsProps> = (props)
     let cpuSamples = 0;
     let memorySamples = 0;
 
-    hosts.forEach(host => {
+    hosts.forEach((host) => {
       // Count containers
       const containers = host.containers || [];
       totalContainers += containers.length;
 
-      containers.forEach(container => {
+      containers.forEach((container) => {
         const state = container.state?.toLowerCase();
         const health = container.health?.toLowerCase();
 
@@ -160,13 +160,27 @@ export const DockerSummaryStatsBar: Component<DockerSummaryStatsProps> = (props)
             totalCpu += container.cpuPercent;
             cpuSamples++;
           }
-          if (typeof container.memoryPercent === 'number' && !Number.isNaN(container.memoryPercent)) {
+          if (
+            typeof container.memoryPercent === 'number' &&
+            !Number.isNaN(container.memoryPercent)
+          ) {
             totalMemory += container.memoryPercent;
             memorySamples++;
           }
-        } else if (state === 'exited' || state === 'stopped' || state === 'created' || state === 'paused') {
+        } else if (
+          state === 'exited' ||
+          state === 'stopped' ||
+          state === 'created' ||
+          state === 'paused'
+        ) {
           stoppedContainers++;
-        } else if (state === 'restarting' || state === 'dead' || state === 'removing' || state === 'error' || state === 'failed') {
+        } else if (
+          state === 'restarting' ||
+          state === 'dead' ||
+          state === 'removing' ||
+          state === 'error' ||
+          state === 'failed'
+        ) {
           errorContainers++;
         }
       });
@@ -175,7 +189,7 @@ export const DockerSummaryStatsBar: Component<DockerSummaryStatsProps> = (props)
       const services = host.services || [];
       totalServices += services.length;
 
-      services.forEach(service => {
+      services.forEach((service) => {
         const desired = service.desiredTasks ?? 0;
         const running = service.runningTasks ?? 0;
         if (desired > 0 && running >= desired) {
@@ -200,15 +214,21 @@ export const DockerSummaryStatsBar: Component<DockerSummaryStatsProps> = (props)
         stopped: stoppedContainers,
         error: errorContainers,
       },
-      services: totalServices > 0 ? {
-        total: totalServices,
-        healthy: healthyServices,
-        degraded: degradedServices,
-      } : undefined,
-      resources: (cpuSamples > 0 || memorySamples > 0) ? {
-        avgCpu: cpuSamples > 0 ? totalCpu / cpuSamples : null,
-        avgMemory: memorySamples > 0 ? totalMemory / memorySamples : null,
-      } : undefined,
+      services:
+        totalServices > 0
+          ? {
+              total: totalServices,
+              healthy: healthyServices,
+              degraded: degradedServices,
+            }
+          : undefined,
+      resources:
+        cpuSamples > 0 || memorySamples > 0
+          ? {
+              avgCpu: cpuSamples > 0 ? totalCpu / cpuSamples : null,
+              avgMemory: memorySamples > 0 ? totalMemory / memorySamples : null,
+            }
+          : undefined,
     };
   };
 

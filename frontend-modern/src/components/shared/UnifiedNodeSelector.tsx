@@ -66,7 +66,9 @@ export const UnifiedNodeSelector: Component<UnifiedNodeSelectorProps> = (props) 
 
         // Count snapshots
         if (pveBackups?.guestSnapshots) {
-          count += pveBackups.guestSnapshots.filter((s) => s.instance === node.instance && s.node === node.name).length;
+          count += pveBackups.guestSnapshots.filter(
+            (s) => s.instance === node.instance && s.node === node.name,
+          ).length;
         }
 
         counts[node.id] = count;

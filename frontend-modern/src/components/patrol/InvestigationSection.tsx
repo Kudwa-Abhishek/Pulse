@@ -6,7 +6,15 @@
  * a collapsible investigation thread.
  */
 
-import { Component, createSignal, createResource, createEffect, onCleanup, Show, For } from 'solid-js';
+import {
+  Component,
+  createSignal,
+  createResource,
+  createEffect,
+  onCleanup,
+  Show,
+  For,
+} from 'solid-js';
 import {
   getInvestigation,
   reinvestigateFinding,
@@ -35,7 +43,6 @@ const statusColors: Record<string, string> = {
   needs_attention: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
 };
 
-
 export const InvestigationSection: Component<InvestigationSectionProps> = (props) => {
   const [showThread, setShowThread] = createSignal(false);
   const [reinvestigating, setReinvestigating] = createSignal(false);
@@ -49,14 +56,16 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
       } catch {
         return null;
       }
-    }
+    },
   );
 
   // Auto-poll while investigation is active
   createEffect(() => {
     const inv = investigation();
-    const isActive = inv?.status === 'running' || inv?.status === 'pending'
-      || props.investigationStatus === 'running';
+    const isActive =
+      inv?.status === 'running' ||
+      inv?.status === 'pending' ||
+      props.investigationStatus === 'running';
     if (!isActive) return;
 
     const interval = setInterval(() => refetch(), 5000);
@@ -68,7 +77,14 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
     const inv = investigation();
     if (!inv) return true; // No investigation yet
     if (inv.status === 'running') return false;
-    return inv.status === 'failed' || inv.status === 'needs_attention' || inv.outcome === 'cannot_fix' || inv.outcome === 'timed_out' || inv.outcome === 'fix_verification_failed' || inv.outcome === 'fix_failed';
+    return (
+      inv.status === 'failed' ||
+      inv.status === 'needs_attention' ||
+      inv.outcome === 'cannot_fix' ||
+      inv.outcome === 'timed_out' ||
+      inv.outcome === 'fix_verification_failed' ||
+      inv.outcome === 'fix_failed'
+    );
   };
 
   const handleReinvestigate = async (e: Event) => {
@@ -94,16 +110,21 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
         <div class="flex items-center gap-2">
           <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Investigation</span>
           {/* Show outcome badge when available, otherwise show status badge */}
-          <Show when={investigation()?.outcome}
+          <Show
+            when={investigation()?.outcome}
             fallback={
               <Show when={investigation()?.status}>
-                <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${statusColors[investigation()!.status] || statusColors.pending}`}>
+                <span
+                  class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${statusColors[investigation()!.status] || statusColors.pending}`}
+                >
                   {investigationStatusLabels[investigation()!.status] || investigation()!.status}
                 </span>
               </Show>
             }
           >
-            <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${investigationOutcomeColors[investigation()!.outcome!] || investigationOutcomeColors.needs_attention}`}>
+            <span
+              class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${investigationOutcomeColors[investigation()!.outcome!] || investigationOutcomeColors.needs_attention}`}
+            >
               {investigationOutcomeLabels[investigation()!.outcome!] || investigation()!.outcome}
             </span>
           </Show>
@@ -149,7 +170,17 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
         {(inv) => (
           <div class="space-y-2">
             {/* Error message for failed investigations */}
-            <Show when={inv().error && (inv().status === 'failed' || inv().outcome === 'timed_out' || inv().outcome === 'fix_failed' || inv().outcome === 'fix_verification_failed' || inv().outcome === 'needs_attention' || inv().outcome === 'cannot_fix')}>
+            <Show
+              when={
+                inv().error &&
+                (inv().status === 'failed' ||
+                  inv().outcome === 'timed_out' ||
+                  inv().outcome === 'fix_failed' ||
+                  inv().outcome === 'fix_verification_failed' ||
+                  inv().outcome === 'needs_attention' ||
+                  inv().outcome === 'cannot_fix')
+              }
+            >
               <div class="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 rounded p-2">
                 {inv().error}
               </div>
@@ -188,7 +219,10 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
             {/* Show thread toggle */}
             <button
               type="button"
-              onClick={(e) => { e.stopPropagation(); setShowThread(!showThread()); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowThread(!showThread());
+              }}
               class="text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
             >
               {showThread() ? 'Hide investigation thread' : 'Show investigation thread'}
@@ -198,7 +232,12 @@ export const InvestigationSection: Component<InvestigationSectionProps> = (props
                 stroke="currentColor"
                 viewBox="0 0 24 24"
               >
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </button>
 

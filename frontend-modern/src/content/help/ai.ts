@@ -14,7 +14,7 @@ export const aiHelpContent: HelpContent[] = [
       '- vLLM / llama.cpp: Self-hosted local inference servers\n' +
       '- Azure OpenAI: Enterprise Azure deployments\n' +
       '- Together, Anyscale, Fireworks: Alternative cloud providers\n\n' +
-      'Enter the provider\'s base URL and use their API key in the API Key field.',
+      "Enter the provider's base URL and use their API key in the API Key field.",
     examples: [
       'https://openrouter.ai/api/v1 (OpenRouter)',
       'http://localhost:8000/v1 (vLLM local)',

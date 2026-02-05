@@ -1,4 +1,13 @@
-import { Component, For, Show, createEffect, createMemo, createSignal, onCleanup, onMount } from 'solid-js';
+import {
+  Component,
+  For,
+  Show,
+  createEffect,
+  createMemo,
+  createSignal,
+  onCleanup,
+  onMount,
+} from 'solid-js';
 import { SecurityAPI, type APITokenRecord } from '@/api/security';
 import { notificationStore } from '@/stores/notifications';
 import { formatRelativeTime } from '@/utils/format';
@@ -77,16 +86,15 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
   const [tokens, setTokens] = createSignal<APITokenRecord[]>([]);
   const [tokensLoaded, setTokensLoaded] = createSignal(false);
   const sortedTokens = createMemo(() =>
-    [...tokens()].sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    ),
+    [...tokens()].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()),
   );
   const totalTokens = createMemo(() => sortedTokens().length);
-  const wildcardCount = createMemo(() =>
-    sortedTokens().filter((token) => {
-      const scopes = token.scopes;
-      return !scopes || scopes.length === 0 || scopes.includes('*');
-    }).length,
+  const wildcardCount = createMemo(
+    () =>
+      sortedTokens().filter((token) => {
+        const scopes = token.scopes;
+        return !scopes || scopes.length === 0 || scopes.includes('*');
+      }).length,
   );
   const scopedTokenCount = createMemo(() => totalTokens() - wildcardCount());
   const hasWildcardTokens = createMemo(() => wildcardCount() > 0);
@@ -123,7 +131,8 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
     {
       label: 'Kiosk / Dashboard',
       scopes: [MONITORING_READ_SCOPE],
-      description: 'Read-only access for wall displays. Use ?token=xxx&kiosk=1 in the URL to hide navigation and filters.',
+      description:
+        'Read-only access for wall displays. Use ?token=xxx&kiosk=1 in the URL to hide navigation and filters.',
     },
     {
       label: 'Host agent',
@@ -133,7 +142,8 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
     {
       label: 'Container report',
       scopes: [DOCKER_REPORT_SCOPE],
-      description: 'Permits container agents (Docker or Podman) to stream host and container telemetry only.',
+      description:
+        'Permits container agents (Docker or Podman) to stream host and container telemetry only.',
     },
     {
       label: 'Container manage',
@@ -153,9 +163,7 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
   ];
 
   const presetMatchesSelection = (presetScopes: string[]) => {
-    const selection = [...selectedScopes()]
-      .filter((scope) => scope !== WILDCARD_SCOPE)
-      .sort();
+    const selection = [...selectedScopes()].filter((scope) => scope !== WILDCARD_SCOPE).sort();
     const target = [...presetScopes].sort();
     if (target.length === 0) {
       return isFullAccessSelected();
@@ -165,7 +173,6 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
     }
     return target.every((scope) => selection.includes(scope));
   };
-
 
   const applyScopePreset = (scopes: string[]) => {
     const unique = Array.from(new Set(scopes)).filter(Boolean);
@@ -266,7 +273,9 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
         source: 'security',
         note: 'Copy this token now. You can reopen this dialog from Security → API tokens while this page stays open.',
       });
-      notificationStore.success('New API token generated. Copy it below while it is still visible.');
+      notificationStore.success(
+        'New API token generated. Copy it below while it is still visible.',
+      );
       props.onTokensChanged?.();
     } catch (err) {
       logger.error('Failed to generate API token', err);
@@ -334,7 +343,9 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
     try {
       await SecurityAPI.deleteToken(record.id);
       setTokens((prev) => prev.filter((token) => token.id !== record.id));
-      notificationStore.success(revokeMessage ? `Token revoked: ${revokeMessage}` : 'Token revoked');
+      notificationStore.success(
+        revokeMessage ? `Token revoked: ${revokeMessage}` : 'Token revoked',
+      );
       props.onTokensChanged?.();
       if (affectedDockerHostIds.length > 0) {
         markDockerHostsTokenRevoked(record.id, affectedDockerHostIds);
@@ -397,7 +408,13 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
               onClick={focusCreateSection}
               class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900"
             >
-              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <svg
+                class="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
               New token
@@ -428,32 +445,36 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
               </p>
             </div>
             <div
-              class={`rounded-lg border p-4 text-sm shadow-sm ${hasWildcardTokens()
-                ? 'border-amber-300/80 bg-amber-50/80 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-100'
-                : 'border-gray-200/70 bg-white/70 text-gray-700 dark:border-gray-700/70 dark:bg-gray-900/40 dark:text-gray-300'
-                }`}
+              class={`rounded-lg border p-4 text-sm shadow-sm ${
+                hasWildcardTokens()
+                  ? 'border-amber-300/80 bg-amber-50/80 text-amber-900 dark:border-amber-700/70 dark:bg-amber-900/20 dark:text-amber-100'
+                  : 'border-gray-200/70 bg-white/70 text-gray-700 dark:border-gray-700/70 dark:bg-gray-900/40 dark:text-gray-300'
+              }`}
             >
               <div
-                class={`text-[0.7rem] font-semibold uppercase tracking-wide ${hasWildcardTokens()
-                  ? 'text-amber-700 dark:text-amber-300'
-                  : 'text-gray-500 dark:text-gray-400'
-                  }`}
+                class={`text-[0.7rem] font-semibold uppercase tracking-wide ${
+                  hasWildcardTokens()
+                    ? 'text-amber-700 dark:text-amber-300'
+                    : 'text-gray-500 dark:text-gray-400'
+                }`}
               >
                 Full access tokens
               </div>
               <div
-                class={`mt-1 text-2xl font-semibold ${hasWildcardTokens()
-                  ? 'text-amber-800 dark:text-amber-100'
-                  : 'text-gray-900 dark:text-gray-100'
-                  }`}
+                class={`mt-1 text-2xl font-semibold ${
+                  hasWildcardTokens()
+                    ? 'text-amber-800 dark:text-amber-100'
+                    : 'text-gray-900 dark:text-gray-100'
+                }`}
               >
                 {wildcardCount()}
               </div>
               <p
-                class={`mt-1 text-xs ${hasWildcardTokens()
-                  ? 'text-amber-700 dark:text-amber-200'
-                  : 'text-gray-500 dark:text-gray-400'
-                  }`}
+                class={`mt-1 text-xs ${
+                  hasWildcardTokens()
+                    ? 'text-amber-700 dark:text-amber-200'
+                    : 'text-gray-500 dark:text-gray-400'
+                }`}
               >
                 {hasWildcardTokens()
                   ? 'Legacy wildcard tokens – rotate into scoped presets when possible.'
@@ -471,8 +492,21 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
           class="flex items-center gap-2 border border-blue-200/70 text-xs text-blue-800 dark:border-blue-800/70 dark:text-blue-200"
         >
           <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke-width="4" stroke="currentColor" />
-            <path class="opacity-75" d="M4 12a8 8 0 018-8" stroke-width="4" stroke-linecap="round" stroke="currentColor" />
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke-width="4"
+              stroke="currentColor"
+            />
+            <path
+              class="opacity-75"
+              d="M4 12a8 8 0 018-8"
+              stroke-width="4"
+              stroke-linecap="round"
+              stroke="currentColor"
+            />
           </svg>
           <span>Refreshing security status…</span>
         </Card>
@@ -486,10 +520,14 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
             class="flex flex-wrap items-center justify-between gap-3 border border-green-300/70 text-sm text-green-800 dark:border-green-700/70 dark:text-green-200"
           >
             <span>
-              ✓ Token generated: <strong>{newTokenRecord()?.name || 'Untitled'}</strong> ({tokenHint(newTokenRecord())})
+              ✓ Token generated: <strong>{newTokenRecord()?.name || 'Untitled'}</strong> (
+              {tokenHint(newTokenRecord())})
             </span>
             <div class="flex items-center gap-3 text-xs">
-              <button onClick={reopenTokenDialog} class="font-medium underline decoration-green-500/50 underline-offset-2 hover:text-green-900 dark:hover:text-green-100">
+              <button
+                onClick={reopenTokenDialog}
+                class="font-medium underline decoration-green-500/50 underline-offset-2 hover:text-green-900 dark:hover:text-green-100"
+              >
                 Show
               </button>
               <button
@@ -504,11 +542,17 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
             </div>
           </Card>
 
-          <Show when={newTokenRecord()?.scopes?.length === 1 && newTokenRecord()?.scopes?.[0] === MONITORING_READ_SCOPE}>
+          <Show
+            when={
+              newTokenRecord()?.scopes?.length === 1 &&
+              newTokenRecord()?.scopes?.[0] === MONITORING_READ_SCOPE
+            }
+          >
             <div class="rounded-lg border border-blue-200 bg-blue-50/50 p-4 text-sm text-blue-900 shadow-sm dark:border-blue-800/30 dark:bg-blue-900/10 dark:text-blue-100">
               <div class="mb-2 font-semibold">Magic Kiosk Link</div>
               <p class="mb-3 text-xs text-blue-700 dark:text-blue-300">
-                Use this link to open Pulse directly in Kiosk mode without logging in. Perfect for wall displays and digital signage.
+                Use this link to open Pulse directly in Kiosk mode without logging in. Perfect for
+                wall displays and digital signage.
               </p>
               <div class="flex items-center gap-2">
                 <code class="flex-1 rounded border border-blue-200 bg-white px-3 py-2 font-mono text-xs text-blue-800 dark:border-blue-800 dark:bg-black/20 dark:text-blue-200 break-all">
@@ -540,7 +584,10 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
             class="border border-dashed border-gray-300/80 text-sm text-gray-600 dark:border-gray-600/70 dark:text-gray-400"
           >
             No tokens yet.{' '}
-            <button onClick={focusCreateSection} class="font-medium text-blue-600 underline-offset-2 hover:underline dark:text-blue-400">
+            <button
+              onClick={focusCreateSection}
+              class="font-medium text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
+            >
               Create one
             </button>{' '}
             to authenticate agents and integrations.
@@ -550,7 +597,9 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
         <Card padding="none" tone="glass" class="overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-gray-50/60 px-5 py-4 dark:border-gray-700 dark:bg-gray-900/40">
             <div>
-              <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Token inventory</h4>
+              <h4 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                Token inventory
+              </h4>
               <p class="text-xs text-gray-600 dark:text-gray-400">
                 Active credentials sorted by most recent creation date.
               </p>
@@ -587,7 +636,7 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                     if (dockerUsageEntry) {
                       usageSegments.push(
                         dockerUsageEntry.count === 1
-                          ? dockerUsageEntry.hosts[0]?.label ?? 'Container host'
+                          ? (dockerUsageEntry.hosts[0]?.label ?? 'Container host')
                           : `${dockerUsageEntry.count} container hosts`,
                       );
                       usageTitleSegments.push(
@@ -605,21 +654,23 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                       );
                     }
                     const hostSummary = usageSegments.length > 0 ? usageSegments.join(' • ') : '—';
-                    const rawScopes = token.scopes && token.scopes.length > 0 ? token.scopes : ['*'];
+                    const rawScopes =
+                      token.scopes && token.scopes.length > 0 ? token.scopes : ['*'];
                     const scopeBadges = rawScopes.includes('*')
                       ? [{ value: '*', label: 'Full' }]
                       : rawScopes.map((scope) => ({
-                        value: scope,
-                        label: API_SCOPE_LABELS[scope] ?? scope,
-                      }));
+                          value: scope,
+                          label: API_SCOPE_LABELS[scope] ?? scope,
+                        }));
                     const rowIsWildcard = scopeBadges.some((scope) => scope.value === '*');
 
                     return (
                       <tr
-                        class={`transition-colors ${rowIsWildcard
-                          ? 'bg-amber-50/50 dark:bg-amber-900/10'
-                          : 'bg-white dark:bg-gray-900/10'
-                          } hover:bg-blue-50/40 dark:hover:bg-gray-800/50`}
+                        class={`transition-colors ${
+                          rowIsWildcard
+                            ? 'bg-amber-50/50 dark:bg-amber-900/10'
+                            : 'bg-white dark:bg-gray-900/10'
+                        } hover:bg-blue-50/40 dark:hover:bg-gray-800/50`}
                       >
                         <td class="whitespace-nowrap px-5 py-3 font-medium text-gray-900 dark:text-gray-100">
                           {token.name || 'Untitled'}
@@ -634,10 +685,11 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                                 const isWildcard = scope.value === '*';
                                 return (
                                   <span
-                                    class={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${isWildcard
-                                      ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
-                                      : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
-                                      }`}
+                                    class={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                                      isWildcard
+                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200'
+                                        : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                                    }`}
                                     title={scope.value}
                                   >
                                     {scope.label}
@@ -649,7 +701,11 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                         </td>
                         <td
                           class="px-5 py-3 text-gray-600 dark:text-gray-400"
-                          title={usageTitleSegments.length > 0 ? usageTitleSegments.join('\n') : undefined}
+                          title={
+                            usageTitleSegments.length > 0
+                              ? usageTitleSegments.join('\n')
+                              : undefined
+                          }
                         >
                           <div class="flex flex-wrap items-center gap-2">
                             <span>{hostSummary}</span>
@@ -695,8 +751,9 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
 
       <Card
         padding="lg"
-        class={`border border-gray-200 dark:border-gray-700 transition-shadow ${createHighlight() ? 'ring-2 ring-blue-500/60 shadow-lg' : ''
-          }`}
+        class={`border border-gray-200 dark:border-gray-700 transition-shadow ${
+          createHighlight() ? 'ring-2 ring-blue-500/60 shadow-lg' : ''
+        }`}
         ref={(el: HTMLDivElement) => {
           createSectionRef = el;
         }}
@@ -750,10 +807,11 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
               <div class="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${isFullAccessSelected()
-                    ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
-                    : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
-                    }`}
+                  class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                    isFullAccessSelected()
+                      ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
+                      : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
+                  }`}
                   onClick={clearScopes}
                   title="Legacy wildcard – all permissions"
                 >
@@ -764,10 +822,11 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                   {(preset) => (
                     <button
                       type="button"
-                      class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${presetMatchesSelection(preset.scopes)
-                        ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
-                        : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
-                        }`}
+                      class={`inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                        presetMatchesSelection(preset.scopes)
+                          ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
+                          : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
+                      }`}
                       onClick={() => applyScopePreset(preset.scopes)}
                       title={preset.description}
                     >
@@ -796,10 +855,11 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
                             return (
                               <button
                                 type="button"
-                                class={`rounded-full border px-3 py-1 text-xs font-semibold transition ${isActive()
-                                  ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
-                                  : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
-                                  }`}
+                                class={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                                  isActive()
+                                    ? 'border-blue-500 bg-blue-600 text-white shadow-sm'
+                                    : 'border-gray-300 bg-white text-gray-700 hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-blue-400 dark:hover:text-blue-200'
+                                }`}
                                 onClick={() => {
                                   setSelectedScopes((prev) => {
                                     if (prev.includes(option.value)) {
@@ -831,7 +891,8 @@ export const APITokenManager: Component<APITokenManagerProps> = (props) => {
           padding="sm"
           class="flex flex-wrap items-center gap-3 border border-amber-300/70 text-sm text-amber-800 dark:border-amber-700/70 dark:text-amber-100"
         >
-          ⚠ {wildcardCount()} full access {wildcardCount() === 1 ? 'token' : 'tokens'} – consider switching to scoped presets for least privilege.
+          ⚠ {wildcardCount()} full access {wildcardCount() === 1 ? 'token' : 'tokens'} – consider
+          switching to scoped presets for least privilege.
         </Card>
       </Show>
 

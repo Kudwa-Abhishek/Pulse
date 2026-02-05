@@ -30,10 +30,7 @@ export interface UseResizeObserverResult {
  * }
  * ```
  */
-export function useResizeObserver(
-  initialWidth = 100,
-  initialHeight = 0
-): UseResizeObserverResult {
+export function useResizeObserver(initialWidth = 100, initialHeight = 0): UseResizeObserverResult {
   const [width, setWidth] = createSignal(initialWidth);
   const [height, setHeight] = createSignal(initialHeight);
   let elementRef: HTMLElement | undefined;

@@ -6,8 +6,8 @@
 export type ThresholdColor = 'red' | 'yellow' | 'green';
 
 export interface ThresholdConfig {
-  critical: number;  // >= this value = red
-  warning: number;   // >= this value = yellow
+  critical: number; // >= this value = red
+  warning: number; // >= this value = yellow
 }
 
 /**
@@ -25,7 +25,7 @@ export const METRIC_THRESHOLDS: Record<string, ThresholdConfig> = {
  */
 export function getThresholdColor(
   percentage: number,
-  metricType: 'cpu' | 'memory' | 'disk' | 'generic' = 'generic'
+  metricType: 'cpu' | 'memory' | 'disk' | 'generic' = 'generic',
 ): ThresholdColor {
   const thresholds = METRIC_THRESHOLDS[metricType] || METRIC_THRESHOLDS.generic;
 
@@ -48,7 +48,7 @@ export const THRESHOLD_BAR_CLASSES: Record<ThresholdColor, string> = {
  */
 export function getThresholdBarClass(
   percentage: number,
-  metricType: 'cpu' | 'memory' | 'disk' | 'generic' = 'generic'
+  metricType: 'cpu' | 'memory' | 'disk' | 'generic' = 'generic',
 ): string {
   const color = getThresholdColor(percentage, metricType);
   return THRESHOLD_BAR_CLASSES[color] || THRESHOLD_BAR_CLASSES.green;
@@ -58,9 +58,9 @@ export function getThresholdBarClass(
  * RGBA colors for threshold-based fills (for inline styles).
  */
 export const THRESHOLD_RGBA_COLORS: Record<ThresholdColor, string> = {
-  red: 'rgba(239, 68, 68, 0.6)',    // red-500
+  red: 'rgba(239, 68, 68, 0.6)', // red-500
   yellow: 'rgba(234, 179, 8, 0.6)', // yellow-500
-  green: 'rgba(34, 197, 94, 0.6)',  // green-500
+  green: 'rgba(34, 197, 94, 0.6)', // green-500
 };
 
 /**

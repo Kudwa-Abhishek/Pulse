@@ -211,7 +211,7 @@ class ApiClient {
       // The response should have set the pulse_csrf cookie
       if (response.ok) {
         // Small delay to ensure cookie is set
-        await new Promise(resolve => setTimeout(resolve, 10));
+        await new Promise((resolve) => setTimeout(resolve, 10));
         return this.loadCSRFToken();
       }
     } catch (err) {
@@ -267,8 +267,14 @@ class ApiClient {
 
     // If we get a 401 on an API call (not during initial auth check), redirect to login
     // Skip redirect for specific auth-check endpoints and background data fetching to avoid loops
-    const skipRedirectUrls = ['/api/security/status', '/api/state', '/api/settings/ai', '/api/charts', '/api/resources'];
-    const shouldSkipRedirect = skipRedirectUrls.some(path => url.includes(path));
+    const skipRedirectUrls = [
+      '/api/security/status',
+      '/api/state',
+      '/api/settings/ai',
+      '/api/charts',
+      '/api/resources',
+    ];
+    const shouldSkipRedirect = skipRedirectUrls.some((path) => url.includes(path));
     if (response.status === 401 && !shouldSkipRedirect) {
       logger.warn('Authentication expired - redirecting to login');
       // Clear auth and redirect to login
@@ -382,7 +388,6 @@ class ApiClient {
       throw new Error('Invalid JSON response from server');
     }
   }
-
 }
 
 // Create singleton instance

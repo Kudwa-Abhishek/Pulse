@@ -48,10 +48,59 @@ export const HOST_COLUMNS: HostColumnDef[] = [
   { id: 'disk', label: 'Disk', priority: 'essential', width: '220px', sortKey: 'disk' },
 
   // Additional columns - essential but toggleable by user
-  { id: 'temp', label: 'Temp', icon: <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>, priority: 'essential', width: '50px', toggleable: true },
-  { id: 'uptime', label: 'Uptime', icon: <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>, priority: 'essential', width: '55px', toggleable: true, sortKey: 'uptime' },
+  {
+    id: 'temp',
+    label: 'Temp',
+    icon: (
+      <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+        />
+      </svg>
+    ),
+    priority: 'essential',
+    width: '50px',
+    toggleable: true,
+  },
+  {
+    id: 'uptime',
+    label: 'Uptime',
+    icon: (
+      <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+        />
+      </svg>
+    ),
+    priority: 'essential',
+    width: '55px',
+    toggleable: true,
+    sortKey: 'uptime',
+  },
   { id: 'agent', label: 'Agent', priority: 'essential', width: '55px', toggleable: true },
-  { id: 'ip', label: 'IP', icon: <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>, priority: 'essential', width: '45px', toggleable: true },
+  {
+    id: 'ip',
+    label: 'IP',
+    icon: (
+      <svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"
+        />
+      </svg>
+    ),
+    priority: 'essential',
+    width: '45px',
+    toggleable: true,
+  },
   { id: 'arch', label: 'Arch', priority: 'essential', width: '50px', toggleable: true },
   { id: 'kernel', label: 'Kernel', priority: 'essential', width: '80px', toggleable: true },
   { id: 'raid', label: 'RAID', priority: 'essential', width: '55px', toggleable: true },
@@ -95,8 +144,18 @@ function HostNetworkInfoCell(props: { networkInterfaces: NetworkInterface[] }) {
       >
         <Show when={hasInterfaces()} fallback={<span class="text-gray-400">—</span>}>
           {/* Network globe icon */}
-          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+          <svg
+            class="w-3.5 h-3.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418"
+            />
           </svg>
           <span class="text-[10px] font-medium">{totalIps()}</span>
         </Show>
@@ -129,9 +188,7 @@ function HostNetworkInfoCell(props: { networkInterfaces: NetworkInterface[] }) {
                     <Show when={iface.addresses && iface.addresses.length > 0}>
                       <div class="mt-0.5 flex flex-wrap gap-1">
                         <For each={iface.addresses}>
-                          {(ip) => (
-                            <span class="text-gray-300 font-mono">{ip}</span>
-                          )}
+                          {(ip) => <span class="text-gray-300 font-mono">{ip}</span>}
                         </For>
                       </div>
                     </Show>
@@ -140,7 +197,8 @@ function HostNetworkInfoCell(props: { networkInterfaces: NetworkInterface[] }) {
                     </Show>
                     <Show when={(iface.rxBytes || 0) > 0 || (iface.txBytes || 0) > 0}>
                       <div class="mt-0.5 text-[9px] text-gray-500">
-                        RX: {formatBytes(iface.rxBytes || 0)} / TX: {formatBytes(iface.txBytes || 0)}
+                        RX: {formatBytes(iface.rxBytes || 0)} / TX:{' '}
+                        {formatBytes(iface.txBytes || 0)}
                       </div>
                     </Show>
                   </div>
@@ -186,10 +244,11 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
       if (temps.length > 0) {
         // Find package/composite temp first, otherwise show max
         const keys = Object.keys(props.sensors.temperatureCelsius);
-        const packageKey = keys.find(k =>
-          k.toLowerCase().includes('package') ||
-          k.toLowerCase().includes('composite') ||
-          k.toLowerCase().includes('tctl')
+        const packageKey = keys.find(
+          (k) =>
+            k.toLowerCase().includes('package') ||
+            k.toLowerCase().includes('composite') ||
+            k.toLowerCase().includes('tctl'),
         );
         if (packageKey) return props.sensors.temperatureCelsius[packageKey];
         return Math.max(...temps);
@@ -198,8 +257,8 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
     // Fall back to max SMART disk temperature if no sensor temps
     if (props.sensors?.smart && props.sensors.smart.length > 0) {
       const diskTemps = props.sensors.smart
-        .filter(d => !d.standby && d.temperature > 0)
-        .map(d => d.temperature);
+        .filter((d) => !d.standby && d.temperature > 0)
+        .map((d) => d.temperature);
       if (diskTemps.length > 0) {
         return Math.max(...diskTemps);
       }
@@ -212,10 +271,12 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
     const fans = props.sensors?.fanRpm;
     const additional = props.sensors?.additional;
     const smart = props.sensors?.smart;
-    return (temps && Object.keys(temps).length > 0) ||
+    return (
+      (temps && Object.keys(temps).length > 0) ||
       (fans && Object.keys(fans).length > 0) ||
       (additional && Object.keys(additional).length > 0) ||
-      (smart && smart.length > 0);
+      (smart && smart.length > 0)
+    );
   };
 
   // Color based on temperature
@@ -236,7 +297,7 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
     if (temp >= critical) return 'text-red-400';
     if (temp >= warning) return 'text-yellow-400';
     return 'text-gray-200';
-  }
+  };
 
   const handleMouseEnter = (e: MouseEvent) => {
     if (closeTimeout) window.clearTimeout(closeTimeout);
@@ -281,8 +342,10 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
       const aLower = a.toLowerCase();
       const bLower = b.toLowerCase();
       // Package/composite/tctl first
-      const aIsPrimary = aLower.includes('package') || aLower.includes('composite') || aLower.includes('tctl');
-      const bIsPrimary = bLower.includes('package') || bLower.includes('composite') || bLower.includes('tctl');
+      const aIsPrimary =
+        aLower.includes('package') || aLower.includes('composite') || aLower.includes('tctl');
+      const bIsPrimary =
+        bLower.includes('package') || bLower.includes('composite') || bLower.includes('tctl');
       if (aIsPrimary && !bIsPrimary) return -1;
       if (bIsPrimary && !aIsPrimary) return 1;
       // Then cores by number
@@ -318,7 +381,7 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
     // Replace underscores with spaces
     clean = clean.replace(/_/g, ' ');
     // Capitalize words
-    return clean.replace(/\b\w/g, c => c.toUpperCase());
+    return clean.replace(/\b\w/g, (c) => c.toUpperCase());
   };
 
   return (
@@ -339,12 +402,12 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
             class="fixed z-[9999]"
             style={{
               left: `${tooltipPos().x}px`,
-              top: tooltipDirection() === 'above'
-                ? `${tooltipPos().y - 8}px`
-                : `${tooltipPos().y + 8}px`,
-              transform: tooltipDirection() === 'above'
-                ? 'translate(-50%, -100%)'
-                : 'translate(-50%, 0)',
+              top:
+                tooltipDirection() === 'above'
+                  ? `${tooltipPos().y - 8}px`
+                  : `${tooltipPos().y + 8}px`,
+              transform:
+                tooltipDirection() === 'above' ? 'translate(-50%, -100%)' : 'translate(-50%, 0)',
             }}
             onMouseEnter={handleTooltipEnter}
             onMouseLeave={handleTooltipLeave}
@@ -360,8 +423,12 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
                     {([name, temp]) => {
                       return (
                         <div class="flex justify-between gap-3 py-0.5">
-                          <span class="text-gray-400 truncate max-w-[140px]">{formatSensorName(name)}</span>
-                          <span class={`font-medium font-mono ${tooltipColorClass(temp)}`}>{formatTemperature(temp)}</span>
+                          <span class="text-gray-400 truncate max-w-[140px]">
+                            {formatSensorName(name)}
+                          </span>
+                          <span class={`font-medium font-mono ${tooltipColorClass(temp)}`}>
+                            {formatTemperature(temp)}
+                          </span>
                         </div>
                       );
                     }}
@@ -389,13 +456,20 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
                       }
                       const temp = disk.temperature;
                       // For HDDs, 45°C is warm, 50°C+ is hot; for SSDs use higher thresholds
-                      const colorClass = temp >= 55 ? 'text-red-400' : temp >= 45 ? 'text-yellow-400' : 'text-gray-200';
+                      const colorClass =
+                        temp >= 55
+                          ? 'text-red-400'
+                          : temp >= 45
+                            ? 'text-yellow-400'
+                            : 'text-gray-200';
                       return (
                         <div class="flex justify-between gap-3 py-0.5">
                           <span class="text-gray-400 truncate max-w-[140px]" title={disk.model}>
                             {disk.device}
                           </span>
-                          <span class={`font-medium font-mono ${colorClass}`}>{formatTemperature(temp)}</span>
+                          <span class={`font-medium font-mono ${colorClass}`}>
+                            {formatTemperature(temp)}
+                          </span>
                         </div>
                       );
                     }}
@@ -412,8 +486,12 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
                   <For each={sortedFans()}>
                     {([name, rpm]) => (
                       <div class="flex justify-between gap-3 py-0.5">
-                        <span class="text-gray-400 truncate max-w-[140px]">{formatSensorName(name)}</span>
-                        <span class="font-medium font-mono text-blue-300">{Math.round(rpm)} RPM</span>
+                        <span class="text-gray-400 truncate max-w-[140px]">
+                          {formatSensorName(name)}
+                        </span>
+                        <span class="font-medium font-mono text-blue-300">
+                          {Math.round(rpm)} RPM
+                        </span>
                       </div>
                     )}
                   </For>
@@ -430,8 +508,12 @@ function HostTemperatureCell(props: { sensors: HostSensorSummaryForCell | null |
                     {([name, temp]) => {
                       return (
                         <div class="flex justify-between gap-3 py-0.5">
-                          <span class="text-gray-400 truncate max-w-[140px]">{formatSensorName(name)}</span>
-                          <span class={`font-medium font-mono ${tooltipColorClass(temp)}`}>{formatTemperature(temp)}</span>
+                          <span class="text-gray-400 truncate max-w-[140px]">
+                            {formatSensorName(name)}
+                          </span>
+                          <span class={`font-medium font-mono ${tooltipColorClass(temp)}`}>
+                            {formatTemperature(temp)}
+                          </span>
                         </div>
                       );
                     }}
@@ -479,13 +561,17 @@ function HostRAIDStatusCell(props: HostRAIDStatusCellProps) {
     }
 
     if (hasDegraded) {
-      return { type: 'degraded' as const, label: 'Degraded', color: 'text-red-600 dark:text-red-400' };
+      return {
+        type: 'degraded' as const,
+        label: 'Degraded',
+        color: 'text-red-600 dark:text-red-400',
+      };
     }
     if (hasRebuilding) {
       return {
         type: 'rebuilding' as const,
         label: `${Math.round(maxRebuildPercent)}%`,
-        color: 'text-amber-600 dark:text-amber-400'
+        color: 'text-amber-600 dark:text-amber-400',
       };
     }
     return { type: 'ok' as const, label: 'OK', color: 'text-green-600 dark:text-green-400' };
@@ -515,7 +601,8 @@ function HostRAIDStatusCell(props: HostRAIDStatusCellProps) {
   const getArrayStateColor = (array: HostRAIDArray) => {
     const state = array.state.toLowerCase();
     if (state.includes('degraded') || array.failedDevices > 0) return 'text-red-400';
-    if (state.includes('recover') || state.includes('resync') || array.rebuildPercent > 0) return 'text-amber-400';
+    if (state.includes('recover') || state.includes('resync') || array.rebuildPercent > 0)
+      return 'text-amber-400';
     if (state.includes('clean') || state.includes('active')) return 'text-green-400';
     return 'text-gray-400';
   };
@@ -530,22 +617,53 @@ function HostRAIDStatusCell(props: HostRAIDStatusCellProps) {
         <Show when={hasArrays()} fallback={<span class="text-gray-400">—</span>}>
           {/* Status icon */}
           <Show when={status().type === 'ok'}>
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
             </svg>
           </Show>
           <Show when={status().type === 'degraded'}>
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+            <svg
+              class="w-3 h-3"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
+              />
             </svg>
           </Show>
           <Show when={status().type === 'rebuilding'}>
-            <svg class="w-3 h-3 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            <svg
+              class="w-3 h-3 animate-spin"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"
+              />
             </svg>
           </Show>
           <span class="text-[10px] font-medium">
-            {props.raid!.length > 1 ? `${props.raid!.length} ` : ''}{status().label}
+            {props.raid!.length > 1 ? `${props.raid!.length} ` : ''}
+            {status().label}
           </span>
         </Show>
       </span>
@@ -562,8 +680,18 @@ function HostRAIDStatusCell(props: HostRAIDStatusCellProps) {
           >
             <div class="bg-gray-900 dark:bg-gray-800 text-white text-[10px] rounded-md shadow-lg px-2.5 py-2 min-w-[200px] max-w-[320px] border border-gray-700">
               <div class="font-medium mb-1.5 text-gray-300 border-b border-gray-700 pb-1 flex items-center gap-1.5">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z" />
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z"
+                  />
                 </svg>
                 RAID Arrays ({props.raid!.length})
               </div>
@@ -590,13 +718,21 @@ function HostRAIDStatusCell(props: HostRAIDStatusCellProps) {
 
                       {/* Device counts */}
                       <div class="flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-gray-400 mb-1">
-                        <span>Active: <span class="text-green-400">{array.activeDevices}</span></span>
-                        <span>Working: <span class="text-gray-200">{array.workingDevices}</span></span>
+                        <span>
+                          Active: <span class="text-green-400">{array.activeDevices}</span>
+                        </span>
+                        <span>
+                          Working: <span class="text-gray-200">{array.workingDevices}</span>
+                        </span>
                         <Show when={array.spareDevices > 0}>
-                          <span>Spare: <span class="text-blue-400">{array.spareDevices}</span></span>
+                          <span>
+                            Spare: <span class="text-blue-400">{array.spareDevices}</span>
+                          </span>
                         </Show>
                         <Show when={array.failedDevices > 0}>
-                          <span>Failed: <span class="text-red-400">{array.failedDevices}</span></span>
+                          <span>
+                            Failed: <span class="text-red-400">{array.failedDevices}</span>
+                          </span>
                         </Show>
                       </div>
 
@@ -653,7 +789,9 @@ export const HostsOverview: Component = () => {
   const navigate = useNavigate();
   const wsContext = useWebSocket();
   const [search, setSearch] = createSignal('');
-  const [statusFilter, setStatusFilter] = createSignal<'all' | 'online' | 'degraded' | 'offline'>('all');
+  const [statusFilter, setStatusFilter] = createSignal<'all' | 'online' | 'degraded' | 'offline'>(
+    'all',
+  );
   const [sortKey, setSortKey] = createSignal<SortKey>('name');
   const [sortDirection, setSortDirection] = createSignal<'asc' | 'desc'>('asc');
   const { isMobile } = useBreakpoint();
@@ -665,16 +803,16 @@ export const HostsOverview: Component = () => {
   const [expandedHostId, setExpandedHostId] = createSignal<string | null>(null);
 
   const toggleHostExpand = (hostId: string) => {
-    setExpandedHostId(prev => prev === hostId ? null : hostId);
+    setExpandedHostId((prev) => (prev === hostId ? null : hostId));
   };
 
   // Column visibility management
   const columnVisibility = useColumnVisibility(
     STORAGE_KEYS.HOSTS_HIDDEN_COLUMNS,
-    HOST_COLUMNS as HostColumnDef[]
+    HOST_COLUMNS as HostColumnDef[],
   );
   const visibleColumns = columnVisibility.visibleColumns;
-  const visibleColumnIds = createMemo(() => visibleColumns().map(c => c.id));
+  const visibleColumnIds = createMemo(() => visibleColumns().map((c) => c.id));
   const isColVisible = (colId: string) => visibleColumnIds().includes(colId);
 
   // Kiosk mode - hide filter panel for clean dashboard display
@@ -695,11 +833,11 @@ export const HostsOverview: Component = () => {
   // Load host metadata on mount
   createEffect(() => {
     HostMetadataAPI.getAllMetadata()
-      .then(data => {
+      .then((data) => {
         setHostMetadata(data || {});
         logger.debug('Loaded host metadata', { count: Object.keys(data || {}).length });
       })
-      .catch(err => {
+      .catch((err) => {
         logger.warn('Failed to load host metadata', { error: err });
       });
   });
@@ -715,11 +853,11 @@ export const HostsOverview: Component = () => {
   const updateHostCustomUrl = async (hostId: string, url: string): Promise<boolean> => {
     try {
       await HostMetadataAPI.updateMetadata(hostId, { customUrl: url });
-      setHostMetadata(prev => ({
+      setHostMetadata((prev) => ({
         ...prev,
-        [hostId]: { ...prev[hostId], id: hostId, customUrl: url }
+        [hostId]: { ...prev[hostId], id: hostId, customUrl: url },
       }));
-      setHostMetadataVersion(v => v + 1);
+      setHostMetadataVersion((v) => v + 1);
       logger.info('Updated host custom URL', { hostId, url });
       return true;
     } catch (err) {
@@ -732,12 +870,12 @@ export const HostsOverview: Component = () => {
   const deleteHostCustomUrl = async (hostId: string): Promise<boolean> => {
     try {
       await HostMetadataAPI.deleteMetadata(hostId);
-      setHostMetadata(prev => {
+      setHostMetadata((prev) => {
         const next = { ...prev };
         delete next[hostId];
         return next;
       });
-      setHostMetadataVersion(v => v + 1);
+      setHostMetadataVersion((v) => v + 1);
       logger.info('Deleted host custom URL', { hostId });
       return true;
     } catch (err) {
@@ -806,7 +944,9 @@ export const HostsOverview: Component = () => {
       let comparison = 0;
       switch (key) {
         case 'name':
-          comparison = (a.displayName || a.hostname || a.id).localeCompare(b.displayName || b.hostname || b.id);
+          comparison = (a.displayName || a.hostname || a.id).localeCompare(
+            b.displayName || b.hostname || b.id,
+          );
           break;
         case 'platform':
           comparison = (a.platform || '').localeCompare(b.platform || '');
@@ -818,8 +958,10 @@ export const HostsOverview: Component = () => {
           comparison = (a.memory?.usage ?? 0) - (b.memory?.usage ?? 0);
           break;
         case 'disk': {
-          const aDisk = a.disks?.reduce((sum: number, d: { usage?: number }) => sum + (d.usage ?? 0), 0) ?? 0;
-          const bDisk = b.disks?.reduce((sum: number, d: { usage?: number }) => sum + (d.usage ?? 0), 0) ?? 0;
+          const aDisk =
+            a.disks?.reduce((sum: number, d: { usage?: number }) => sum + (d.usage ?? 0), 0) ?? 0;
+          const bDisk =
+            b.disks?.reduce((sum: number, d: { usage?: number }) => sum + (d.usage ?? 0), 0) ?? 0;
           comparison = aDisk - bDisk;
           break;
         }
@@ -866,13 +1008,12 @@ export const HostsOverview: Component = () => {
     return {
       percent: totalSize > 0 ? (totalUsed / totalSize) * 100 : 0,
       used: totalUsed,
-      total: totalSize
+      total: totalSize,
     };
   };
 
-
-
-  const thClass = "px-1.5 py-1 text-center text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 whitespace-nowrap";
+  const thClass =
+    'px-1.5 py-1 text-center text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600 whitespace-nowrap';
 
   return (
     <div class="space-y-4">
@@ -976,41 +1117,65 @@ export const HostsOverview: Component = () => {
                     <EmptyState
                       title="No hosts found"
                       description={
-                        search().trim()
-                          ? 'No hosts match your search.'
-                          : 'No hosts available'
+                        search().trim() ? 'No hosts match your search.' : 'No hosts available'
                       }
                     />
                   </Card>
                 }
               >
                 <Card padding="none" tone="glass" class="overflow-hidden">
-                  <div class="overflow-x-auto" style="scrollbar-width: none; -ms-overflow-style: none;">
+                  <div
+                    class="overflow-x-auto"
+                    style="scrollbar-width: none; -ms-overflow-style: none;"
+                  >
                     <style>{`.overflow-x-auto::-webkit-scrollbar { display: none; }`}</style>
-                    <table class="w-full border-collapse whitespace-nowrap" style={{ "table-layout": "fixed", "min-width": "800px" }}>
+                    <table
+                      class="w-full border-collapse whitespace-nowrap"
+                      style={{ 'table-layout': 'fixed', 'min-width': '800px' }}
+                    >
                       <thead>
                         <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-700">
                           {/* Essential columns */}
-                          <th class={`${thClass} text-left pl-4`} style={{ "width": isMobile() ? "140px" : "210px" }} onClick={() => handleSort('name')}>
+                          <th
+                            class={`${thClass} text-left pl-4`}
+                            style={{ width: isMobile() ? '140px' : '210px' }}
+                            onClick={() => handleSort('name')}
+                          >
                             Host {renderSortIndicator('name')}
                           </th>
                           <Show when={isColVisible('platform')}>
-                            <th class={thClass} style={{ "width": isMobile() ? "100px" : "120px" }} onClick={() => handleSort('platform')}>
+                            <th
+                              class={thClass}
+                              style={{ width: isMobile() ? '100px' : '120px' }}
+                              onClick={() => handleSort('platform')}
+                            >
                               Platform {renderSortIndicator('platform')}
                             </th>
                           </Show>
                           <Show when={isColVisible('cpu')}>
-                            <th class={thClass} style={{ "width": isMobile() ? "60px" : "140px" }} onClick={() => handleSort('cpu')}>
+                            <th
+                              class={thClass}
+                              style={{ width: isMobile() ? '60px' : '140px' }}
+                              onClick={() => handleSort('cpu')}
+                            >
                               CPU {renderSortIndicator('cpu')}
                             </th>
                           </Show>
                           <Show when={isColVisible('memory')}>
-                            <th class={thClass} style={{ "width": isMobile() ? "60px" : "140px" }} onClick={() => handleSort('memory')}>
+                            <th
+                              class={thClass}
+                              style={{ width: isMobile() ? '60px' : '140px' }}
+                              onClick={() => handleSort('memory')}
+                            >
                               Memory {renderSortIndicator('memory')}
                             </th>
                           </Show>
                           <Show when={isColVisible('disk')}>
-                            <th class={thClass} style={{ "width": isMobile() ? "90px" : "220px" }} onClick={() => handleSort('disk')}>
+                            <th
+                              class={thClass}
+                              style={{ width: isMobile() ? '90px' : '220px' }}
+                              onClick={() => handleSort('disk')}
+                            >
                               Disk {renderSortIndicator('disk')}
                             </th>
                           </Show>
@@ -1018,13 +1183,15 @@ export const HostsOverview: Component = () => {
                           {/* Secondary columns */}
                           <Show when={isColVisible('temp')}>
                             <th class={thClass} title="Temperature">
-                              <span class="inline-flex items-center justify-center">{HOST_COLUMNS.find(c => c.id === 'temp')?.icon}</span>
+                              <span class="inline-flex items-center justify-center">
+                                {HOST_COLUMNS.find((c) => c.id === 'temp')?.icon}
+                              </span>
                             </th>
                           </Show>
                           <Show when={isColVisible('uptime')}>
                             <th class={thClass} onClick={() => handleSort('uptime')} title="Uptime">
                               <span class="inline-flex items-center justify-center gap-1">
-                                <span>{HOST_COLUMNS.find(c => c.id === 'uptime')?.icon}</span>
+                                <span>{HOST_COLUMNS.find((c) => c.id === 'uptime')?.icon}</span>
                                 {renderSortIndicator('uptime')}
                               </span>
                             </th>
@@ -1036,7 +1203,9 @@ export const HostsOverview: Component = () => {
                           {/* Supplementary columns */}
                           <Show when={isColVisible('ip')}>
                             <th class={thClass} title="IP Address">
-                              <span class="inline-flex items-center justify-center">{HOST_COLUMNS.find(c => c.id === 'ip')?.icon}</span>
+                              <span class="inline-flex items-center justify-center">
+                                {HOST_COLUMNS.find((c) => c.id === 'ip')?.icon}
+                              </span>
                             </th>
                           </Show>
 
@@ -1048,7 +1217,9 @@ export const HostsOverview: Component = () => {
                             <th class={thClass}>Kernel</th>
                           </Show>
                           <Show when={isColVisible('raid')}>
-                            <th class={thClass} title="Linux Software RAID (mdadm) Status">RAID</th>
+                            <th class={thClass} title="Linux Software RAID (mdadm) Status">
+                              RAID
+                            </th>
                           </Show>
                         </tr>
                       </thead>
@@ -1080,7 +1251,12 @@ export const HostsOverview: Component = () => {
           <Card padding="lg">
             <EmptyState
               icon={
-                <svg class="h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg
+                  class="h-12 w-12 text-gray-400"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -1099,7 +1275,12 @@ export const HostsOverview: Component = () => {
                 >
                   <span>Set up host agent</span>
                   <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M9 5l7 7-7 7"
+                    />
                   </svg>
                 </button>
               }
@@ -1107,7 +1288,7 @@ export const HostsOverview: Component = () => {
           </Card>
         </Show>
       </Show>
-    </div >
+    </div>
   );
 };
 
@@ -1128,11 +1309,6 @@ interface HostRowProps {
 const HostRow: Component<HostRowProps> = (props) => {
   // NOTE: Do NOT destructure props.host - it breaks SolidJS reactivity!
   // Always access props.host directly to ensure updates flow through.
-
-
-
-
-
 
   // Reactive getters to ensure values update when WebSocket data changes
   const hostStatus = createMemo(() => getHostStatusIndicator(props.host));
@@ -1155,8 +1331,18 @@ const HostRow: Component<HostRowProps> = (props) => {
         <td class="pl-4 pr-2 py-1 align-middle overflow-hidden">
           <div class="flex items-center gap-2 min-w-0">
             <div class={`transition-transform duration-200 ${props.isExpanded ? 'rotate-90' : ''}`}>
-              <svg class="w-3.5 h-3.5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              <svg
+                class="w-3.5 h-3.5 text-gray-500"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                />
               </svg>
             </div>
             <StatusDot
@@ -1173,8 +1359,13 @@ const HostRow: Component<HostRowProps> = (props) => {
                 >
                   {props.host.displayName || props.host.hostname || props.host.id}
                 </p>
-                <Show when={props.host.displayName && props.host.displayName !== props.host.hostname}>
-                  <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={props.host.hostname}>
+                <Show
+                  when={props.host.displayName && props.host.displayName !== props.host.hostname}
+                >
+                  <p
+                    class="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate"
+                    title={props.host.hostname}
+                  >
                     {props.host.hostname}
                   </p>
                 </Show>
@@ -1194,12 +1385,7 @@ const HostRow: Component<HostRowProps> = (props) => {
                   title={`Open ${props.customUrl}`}
                   onClick={(event) => event.stopPropagation()}
                 >
-                  <svg
-                    class="w-3.5 h-3.5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
@@ -1210,8 +1396,6 @@ const HostRow: Component<HostRowProps> = (props) => {
                 </a>
               </Show>
               {/* Edit URL button - shows on hover */}
-
-
             </div>
           </div>
         </td>
@@ -1220,9 +1404,14 @@ const HostRow: Component<HostRowProps> = (props) => {
         <Show when={props.isColVisible('platform')}>
           <td class="px-2 py-1 align-middle overflow-hidden">
             <div class="text-xs text-gray-700 dark:text-gray-300 min-w-0">
-              <p class="font-medium capitalize truncate" title={props.host.platform || '—'}>{props.host.platform || '—'}</p>
+              <p class="font-medium capitalize truncate" title={props.host.platform || '—'}>
+                {props.host.platform || '—'}
+              </p>
               <Show when={props.host.osName}>
-                <p class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 truncate" title={`${props.host.osName} ${props.host.osVersion}`.trim()}>
+                <p
+                  class="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 truncate"
+                  title={`${props.host.osName} ${props.host.osVersion}`.trim()}
+                >
                   {props.host.osName} {props.host.osVersion}
                 </p>
               </Show>
@@ -1233,7 +1422,14 @@ const HostRow: Component<HostRowProps> = (props) => {
         {/* CPU */}
         <Show when={props.isColVisible('cpu')}>
           <td class="px-2 py-1 align-middle">
-            <Show when={isOnline()} fallback={<div class="flex justify-center"><span class="text-xs text-gray-400">—</span></div>}>
+            <Show
+              when={isOnline()}
+              fallback={
+                <div class="flex justify-center">
+                  <span class="text-xs text-gray-400">—</span>
+                </div>
+              }
+            >
               <EnhancedCPUBar
                 usage={cpuPercent()}
                 loadAverage={props.host.loadAverage?.[0]}
@@ -1247,7 +1443,14 @@ const HostRow: Component<HostRowProps> = (props) => {
         {/* Memory */}
         <Show when={props.isColVisible('memory')}>
           <td class="px-2 py-1 align-middle">
-            <Show when={isOnline()} fallback={<div class="flex justify-center"><span class="text-xs text-gray-400">—</span></div>}>
+            <Show
+              when={isOnline()}
+              fallback={
+                <div class="flex justify-center">
+                  <span class="text-xs text-gray-400">—</span>
+                </div>
+              }
+            >
               <StackedMemoryBar
                 used={props.host.memory?.used || 0}
                 total={props.host.memory?.total || 0}
@@ -1263,7 +1466,14 @@ const HostRow: Component<HostRowProps> = (props) => {
         {/* Disk */}
         <Show when={props.isColVisible('disk')}>
           <td class="px-2 py-1 align-middle">
-            <Show when={isOnline()} fallback={<div class="flex justify-center"><span class="text-xs text-gray-400">—</span></div>}>
+            <Show
+              when={isOnline()}
+              fallback={
+                <div class="flex justify-center">
+                  <span class="text-xs text-gray-400">—</span>
+                </div>
+              }
+            >
               <StackedDiskBar
                 disks={props.host.disks}
                 mode="mini"
@@ -1271,7 +1481,7 @@ const HostRow: Component<HostRowProps> = (props) => {
                   total: diskStats().total,
                   used: diskStats().used,
                   free: diskStats().total - diskStats().used,
-                  usage: diskStats().percent / 100
+                  usage: diskStats().percent / 100,
                 }}
               />
             </Show>
@@ -1291,7 +1501,10 @@ const HostRow: Component<HostRowProps> = (props) => {
         <Show when={props.isColVisible('uptime')}>
           <td class="px-2 py-1 align-middle">
             <div class="flex justify-center">
-              <Show when={isOnline() && props.host.uptimeSeconds} fallback={<span class="text-xs text-gray-400">—</span>}>
+              <Show
+                when={isOnline() && props.host.uptimeSeconds}
+                fallback={<span class="text-xs text-gray-400">—</span>}
+              >
                 <span class="text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">
                   {formatUptime(props.host.uptimeSeconds!)}
                 </span>
@@ -1304,7 +1517,10 @@ const HostRow: Component<HostRowProps> = (props) => {
         <Show when={props.isColVisible('agent')}>
           <td class="px-2 py-1 align-middle">
             <div class="flex justify-center">
-              <Show when={props.host.agentVersion} fallback={<span class="text-xs text-gray-400">—</span>}>
+              <Show
+                when={props.host.agentVersion}
+                fallback={<span class="text-xs text-gray-400">—</span>}
+              >
                 <span class="text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">
                   {props.host.agentVersion}
                 </span>
@@ -1326,7 +1542,10 @@ const HostRow: Component<HostRowProps> = (props) => {
         <Show when={props.isColVisible('arch')}>
           <td class="px-2 py-1 align-middle">
             <div class="flex justify-center">
-              <Show when={props.host.architecture} fallback={<span class="text-xs text-gray-400">—</span>}>
+              <Show
+                when={props.host.architecture}
+                fallback={<span class="text-xs text-gray-400">—</span>}
+              >
                 <span class="text-[10px] text-gray-700 dark:text-gray-300 whitespace-nowrap">
                   {props.host.architecture}
                 </span>
@@ -1339,7 +1558,10 @@ const HostRow: Component<HostRowProps> = (props) => {
         <Show when={props.isColVisible('kernel')}>
           <td class="px-2 py-1 align-middle">
             <div class="flex justify-center">
-              <Show when={props.host.kernelVersion} fallback={<span class="text-xs text-gray-400">—</span>}>
+              <Show
+                when={props.host.kernelVersion}
+                fallback={<span class="text-xs text-gray-400">—</span>}
+              >
                 <span
                   class="text-[10px] text-gray-700 dark:text-gray-300 max-w-[100px] truncate"
                   title={props.host.kernelVersion}
@@ -1363,11 +1585,13 @@ const HostRow: Component<HostRowProps> = (props) => {
 
       {/* URL editing popover - using shared component */}
 
-
       {/* Drawer Row */}
       <Show when={props.isExpanded}>
         <tr>
-          <td colspan={props.totalColumns} class="p-0 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50">
+          <td
+            colspan={props.totalColumns}
+            class="p-0 border-b border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50"
+          >
             <div class="p-4 cursor-default" onClick={(e) => e.stopPropagation()}>
               <HostDrawer
                 host={props.host}

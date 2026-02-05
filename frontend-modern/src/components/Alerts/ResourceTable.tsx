@@ -412,12 +412,13 @@ export function ResourceTable(props: ResourceTableProps) {
         title={isDisabledMetric ? 'Disabled (no alerts for this metric)' : ''}
       >
         <span
-          class={`text-sm ${isDisabledMetric
-            ? 'text-gray-400 dark:text-gray-500 italic'
-            : metricProps.isOverridden
-              ? 'text-gray-900 dark:text-gray-100 font-bold'
-              : 'text-gray-900 dark:text-gray-100'
-            }`}
+          class={`text-sm ${
+            isDisabledMetric
+              ? 'text-gray-400 dark:text-gray-500 italic'
+              : metricProps.isOverridden
+                ? 'text-gray-900 dark:text-gray-100 font-bold'
+                : 'text-gray-900 dark:text-gray-100'
+          }`}
         >
           {displayText}
         </span>
@@ -497,21 +498,38 @@ export function ResourceTable(props: ResourceTableProps) {
     <div class="space-y-4">
       {/* Global Defaults - Mobile Card */}
       <Show when={props.globalDefaults && props.setGlobalDefaults && props.setHasUnsavedChanges}>
-        <Card padding="sm" class="border border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10">
+        <Card
+          padding="sm"
+          class="border border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10"
+        >
           <div class="flex justify-between items-center mb-3">
             <div class="flex items-center gap-2">
               <span class="font-semibold text-sm">Global Defaults</span>
               <Show when={hasCustomGlobalDefaults()}>
-                <span class="text-[10px] px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">Custom</span>
+                <span class="text-[10px] px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                  Custom
+                </span>
               </Show>
             </div>
             <Show when={props.onToggleGlobalDisable}>
-              <TogglePrimitive size="sm" checked={!props.globalDisableFlag?.()} onToggle={() => { props.onToggleGlobalDisable?.(); props.setHasUnsavedChanges?.(true); }} />
+              <TogglePrimitive
+                size="sm"
+                checked={!props.globalDisableFlag?.()}
+                onToggle={() => {
+                  props.onToggleGlobalDisable?.();
+                  props.setHasUnsavedChanges?.(true);
+                }}
+              />
             </Show>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
-            <For each={props.columns.filter((c) => { const m = normalizeMetricKey(c); return m !== 'backup' && m !== 'snapshot'; })}>
+            <For
+              each={props.columns.filter((c) => {
+                const m = normalizeMetricKey(c);
+                return m !== 'backup' && m !== 'snapshot';
+              })}
+            >
               {(column) => {
                 const metric = normalizeMetricKey(column);
                 const bounds = metricBounds(metric);
@@ -521,7 +539,11 @@ export function ResourceTable(props: ResourceTableProps) {
                   <div class="p-2 bg-white dark:bg-gray-800 rounded border border-gray-100 dark:border-gray-700 flex flex-col gap-1">
                     <span class="text-[10px] uppercase text-gray-500 font-medium">{column}</span>
                     <div class="relative">
-                      <input type="number" min={bounds.min} max={bounds.max} step={metricStep(metric)}
+                      <input
+                        type="number"
+                        min={bounds.min}
+                        max={bounds.max}
+                        step={metricStep(metric)}
                         value={isOff() ? '' : val()}
                         placeholder={isOff() ? 'Off' : ''}
                         disabled={isOff()}
@@ -529,21 +551,31 @@ export function ResourceTable(props: ResourceTableProps) {
                         onInput={(e) => {
                           const value = parseFloat(e.currentTarget.value);
                           if (props.setGlobalDefaults) {
-                            props.setGlobalDefaults((prev) => ({ ...prev, [metric]: Number.isNaN(value) ? 0 : value }));
+                            props.setGlobalDefaults((prev) => ({
+                              ...prev,
+                              [metric]: Number.isNaN(value) ? 0 : value,
+                            }));
                           }
                           if (props.setHasUnsavedChanges) props.setHasUnsavedChanges(true);
                         }}
                       />
                       <Show when={isOff()}>
-                        <button type="button" class="absolute inset-0 w-full" onClick={() => {
-                          if (!props.setGlobalDefaults) return;
-                          props.setGlobalDefaults((prev) => ({ ...prev, [metric]: getEnabledDefaultValue(metric) }));
-                          props.setHasUnsavedChanges?.(true);
-                        }}></button>
+                        <button
+                          type="button"
+                          class="absolute inset-0 w-full"
+                          onClick={() => {
+                            if (!props.setGlobalDefaults) return;
+                            props.setGlobalDefaults((prev) => ({
+                              ...prev,
+                              [metric]: getEnabledDefaultValue(metric),
+                            }));
+                            props.setHasUnsavedChanges?.(true);
+                          }}
+                        ></button>
                       </Show>
                     </div>
                   </div>
-                )
+                );
               }}
             </For>
           </div>
@@ -560,12 +592,15 @@ export function ResourceTable(props: ResourceTableProps) {
         {([groupName, resources]: [string, Resource[]]) => (
           <div class="space-y-2">
             <Show when={props.groupedResources}>
-              <div class="px-1 font-medium text-xs text-gray-500 uppercase mt-4 mb-1">{renderGroupHeader(groupName, props.groupHeaderMeta?.[groupName])}</div>
+              <div class="px-1 font-medium text-xs text-gray-500 uppercase mt-4 mb-1">
+                {renderGroupHeader(groupName, props.groupHeaderMeta?.[groupName])}
+              </div>
             </Show>
             <For each={resources as Resource[]}>
               {(resource) => {
                 const isEditing = () => props.editingId() === resource.id;
-                const thresholds = () => isEditing() ? props.editingThresholds() : (resource.thresholds ?? {});
+                const thresholds = () =>
+                  isEditing() ? props.editingThresholds() : (resource.thresholds ?? {});
 
                 // Helper logic duplicated/adapted for scope access
                 const displayValue = (metric: string): number => {
@@ -575,7 +610,8 @@ export function ResourceTable(props: ResourceTableProps) {
                     const parsed = Number(value);
                     return Number.isFinite(parsed) ? parsed : undefined;
                   };
-                  const extract = (source: Record<string, unknown> | undefined) => parseNumeric(source?.[metric]);
+                  const extract = (source: Record<string, unknown> | undefined) =>
+                    parseNumeric(source?.[metric]);
                   const defaults = resource.defaults as Record<string, unknown> | undefined;
 
                   if (isEditing()) {
@@ -585,16 +621,23 @@ export function ResourceTable(props: ResourceTableProps) {
                     return fallback !== undefined ? fallback : 0;
                   }
 
-                  const liveValue = extract(resource.thresholds as Record<string, unknown> | undefined);
+                  const liveValue = extract(
+                    resource.thresholds as Record<string, unknown> | undefined,
+                  );
                   if (liveValue !== undefined) return liveValue;
                   const fallback = extract(defaults);
                   return fallback !== undefined ? fallback : 0;
                 };
 
-                const isOverridden = (metric: string) => resource.thresholds?.[metric] !== undefined && resource.thresholds?.[metric] !== null;
+                const isOverridden = (metric: string) =>
+                  resource.thresholds?.[metric] !== undefined &&
+                  resource.thresholds?.[metric] !== null;
 
                 return (
-                  <Card padding="sm" class={`flex flex-col gap-3 transition-opacity ${resource.disabled || props.globalDisableFlag?.() ? 'opacity-60' : ''}`}>
+                  <Card
+                    padding="sm"
+                    class={`flex flex-col gap-3 transition-opacity ${resource.disabled || props.globalDisableFlag?.() ? 'opacity-60' : ''}`}
+                  >
                     {/* Header */}
                     <div class="flex items-center justify-between">
                       <div class="flex items-center gap-3 min-w-0">
@@ -603,38 +646,125 @@ export function ResourceTable(props: ResourceTableProps) {
                           <div class="shrink-0 scale-90 origin-left">
                             <TogglePrimitive
                               size="sm"
-                              checked={!(props.globalDisableFlag?.() ?? false) && !resource.disabled}
+                              checked={
+                                !(props.globalDisableFlag?.() ?? false) && !resource.disabled
+                              }
                               disabled={props.globalDisableFlag?.() ?? false}
-                              onToggle={() => !(props.globalDisableFlag?.() ?? false) && props.onToggleDisabled?.(resource.id)}
+                              onToggle={() =>
+                                !(props.globalDisableFlag?.() ?? false) &&
+                                props.onToggleDisabled?.(resource.id)
+                              }
                             />
                           </div>
                         </Show>
 
                         {/* Name */}
                         <div class="min-w-0 truncate">
-                          <div class="font-medium text-sm truncate">{resource.displayName || resource.name}</div>
-                          <Show when={resource.subtitle}><div class="text-xs text-gray-500 truncate">{resource.subtitle}</div></Show>
+                          <div class="font-medium text-sm truncate">
+                            {resource.displayName || resource.name}
+                          </div>
+                          <Show when={resource.subtitle}>
+                            <div class="text-xs text-gray-500 truncate">{resource.subtitle}</div>
+                          </Show>
                         </div>
                       </div>
 
                       {/* Actions */}
                       <div class="flex gap-1 shrink-0">
                         <Show when={!isEditing() && resource.type !== 'dockerHost'}>
-                          <button onClick={() => props.onEdit(resource.id, resource.thresholds ? { ...resource.thresholds } : {}, resource.defaults ? { ...resource.defaults } : {}, resource.note)} class="p-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                          <button
+                            onClick={() =>
+                              props.onEdit(
+                                resource.id,
+                                resource.thresholds ? { ...resource.thresholds } : {},
+                                resource.defaults ? { ...resource.defaults } : {},
+                                resource.note,
+                              )
+                            }
+                            class="p-1.5 bg-blue-50 dark:bg-blue-900/30 text-blue-600 rounded"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+                              />
+                            </svg>
                           </button>
                         </Show>
                         <Show when={isEditing()}>
-                          <button onClick={() => { props.onCancelEdit(); setActiveMetricInput(null); }} class="p-1.5 bg-gray-100 dark:bg-gray-700 text-gray-600 rounded">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                          <button
+                            onClick={() => {
+                              props.onCancelEdit();
+                              setActiveMetricInput(null);
+                            }}
+                            class="p-1.5 bg-gray-100 dark:bg-gray-700 text-gray-600 rounded"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"
+                              />
+                            </svg>
                           </button>
-                          <button onClick={() => { props.onSaveEdit(resource.id); setActiveMetricInput(null); }} class="p-1.5 bg-green-50 dark:bg-green-900/30 text-green-600 rounded">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                          <button
+                            onClick={() => {
+                              props.onSaveEdit(resource.id);
+                              setActiveMetricInput(null);
+                            }}
+                            class="p-1.5 bg-green-50 dark:bg-green-900/30 text-green-600 rounded"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M5 13l4 4L19 7"
+                              />
+                            </svg>
                           </button>
                         </Show>
-                        <Show when={resource.hasOverride || (resource.type === 'node' && resource.disableConnectivity)}>
-                          <button onClick={() => props.onRemoveOverride(resource.id)} class="p-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 rounded">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        <Show
+                          when={
+                            resource.hasOverride ||
+                            (resource.type === 'node' && resource.disableConnectivity)
+                          }
+                        >
+                          <button
+                            onClick={() => props.onRemoveOverride(resource.id)}
+                            class="p-1.5 bg-red-50 dark:bg-red-900/30 text-red-600 rounded"
+                          >
+                            <svg
+                              class="w-4 h-4"
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                              />
+                            </svg>
                           </button>
                         </Show>
                       </div>
@@ -664,30 +794,58 @@ export function ResourceTable(props: ResourceTableProps) {
 
                           return (
                             <div class="flex justify-between items-center p-1.5 bg-gray-50 dark:bg-gray-800/50 rounded">
-                              <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">{column.replace(/mb\/s|%|°c/gi, '').trim()}</span>
+                              <span class="text-[10px] text-gray-500 uppercase font-bold tracking-wider">
+                                {column.replace(/mb\/s|%|°c/gi, '').trim()}
+                              </span>
 
-                              <Show when={isEditing()} fallback={
-                                <div onClick={(e) => { e.stopPropagation(); setActiveMetricInput({ resourceId: resource.id, metric }); props.onEdit(resource.id, resource.thresholds ? { ...resource.thresholds } : {}, resource.defaults ? { ...resource.defaults } : {}, resource.note) }} class="font-mono text-xs font-medium cursor-pointer">
-                                  <MetricValueWithHeat resourceId={resource.id} metric={metric} value={displayValue(metric)} isOverridden={isOverridden(metric)} />
-                                </div>
-                              }>
-                                <input type="number" min={bounds.min} max={bounds.max}
+                              <Show
+                                when={isEditing()}
+                                fallback={
+                                  <div
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setActiveMetricInput({ resourceId: resource.id, metric });
+                                      props.onEdit(
+                                        resource.id,
+                                        resource.thresholds ? { ...resource.thresholds } : {},
+                                        resource.defaults ? { ...resource.defaults } : {},
+                                        resource.note,
+                                      );
+                                    }}
+                                    class="font-mono text-xs font-medium cursor-pointer"
+                                  >
+                                    <MetricValueWithHeat
+                                      resourceId={resource.id}
+                                      metric={metric}
+                                      value={displayValue(metric)}
+                                      isOverridden={isOverridden(metric)}
+                                    />
+                                  </div>
+                                }
+                              >
+                                <input
+                                  type="number"
+                                  min={bounds.min}
+                                  max={bounds.max}
                                   value={thresholds()?.[metric] ?? ''}
                                   placeholder={isDisabled() ? 'Off' : ''}
                                   class="w-16 text-right text-xs p-1 rounded border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-900"
                                   onInput={(e) => {
                                     const val = parseFloat(e.currentTarget.value);
-                                    props.setEditingThresholds({ ...props.editingThresholds(), [metric]: Number.isNaN(val) ? undefined : val });
+                                    props.setEditingThresholds({
+                                      ...props.editingThresholds(),
+                                      [metric]: Number.isNaN(val) ? undefined : val,
+                                    });
                                   }}
                                 />
                               </Show>
                             </div>
-                          )
+                          );
                         }}
                       </For>
                     </div>
                   </Card>
-                )
+                );
               }}
             </For>
           </div>
@@ -815,10 +973,11 @@ export function ResourceTable(props: ResourceTableProps) {
                                   props.setHasUnsavedChanges(true);
                                 }
                               }}
-                              class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${isOff()
-                                ? 'border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 italic placeholder:text-gray-400 dark:placeholder:text-gray-500 placeholder:opacity-60 pointer-events-none'
-                                : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
-                                }`}
+                              class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${
+                                isOff()
+                                  ? 'border-gray-300 dark:border-gray-600 bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-500 italic placeholder:text-gray-400 dark:placeholder:text-gray-500 placeholder:opacity-60 pointer-events-none'
+                                  : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500'
+                              }`}
                               title={
                                 isOff()
                                   ? 'Click to enable this metric'
@@ -907,7 +1066,9 @@ export function ResourceTable(props: ResourceTableProps) {
                           onClick={() => setShowDelayRow(!showDelayRow())}
                           class="p-1 text-gray-600 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
                           title={
-                            showDelayRow() ? 'Hide alert delay settings' : 'Show alert delay settings'
+                            showDelayRow()
+                              ? 'Hide alert delay settings'
+                              : 'Show alert delay settings'
                           }
                         >
                           <svg
@@ -932,7 +1093,12 @@ export function ResourceTable(props: ResourceTableProps) {
                           class="p-1 text-red-600 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition-colors"
                           title="Reset to factory defaults"
                         >
-                          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <svg
+                            class="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
                             <path
                               stroke-linecap="round"
                               stroke-linejoin="round"
@@ -1165,10 +1331,11 @@ export function ResourceTable(props: ResourceTableProps) {
                                               target="_blank"
                                               rel="noopener noreferrer"
                                               onClick={(e) => e.stopPropagation()}
-                                              class={`text-sm font-medium truncate flex-nowrap transition-colors duration-150 ${resource.disabled
-                                                ? 'text-gray-500 dark:text-gray-500'
-                                                : 'text-gray-900 dark:text-gray-100 hover:text-sky-600 dark:hover:text-sky-400'
-                                                }`}
+                                              class={`text-sm font-medium truncate flex-nowrap transition-colors duration-150 ${
+                                                resource.disabled
+                                                  ? 'text-gray-500 dark:text-gray-500'
+                                                  : 'text-gray-900 dark:text-gray-100 hover:text-sky-600 dark:hover:text-sky-400'
+                                              }`}
                                               title={`Open ${resource.displayName || resource.name} web interface`}
                                             >
                                               {resource.type === 'node'
@@ -1194,7 +1361,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                         {resource.subtitle as string}
                                       </span>
                                     </Show>
-                                    <Show when={resource.hasOverride || resource.disableConnectivity}>
+                                    <Show
+                                      when={resource.hasOverride || resource.disableConnectivity}
+                                    >
                                       <span class="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded">
                                         Custom
                                       </span>
@@ -1210,7 +1379,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                           rows={2}
                                           placeholder="Add a note about this override (optional)"
                                           value={props.editingNote()}
-                                          onInput={(e) => props.setEditingNote(e.currentTarget.value)}
+                                          onInput={(e) =>
+                                            props.setEditingNote(e.currentTarget.value)
+                                          }
                                         />
                                       </div>
                                     </Show>
@@ -1229,17 +1400,26 @@ export function ResourceTable(props: ResourceTableProps) {
                                       resourceSupportsMetric(resource.type, metric);
                                     const bounds = metricBounds(metric);
                                     const isDisabled = () => thresholds()?.[metric] === -1;
-                                    const isSpecialToggle = metric === 'backup' || metric === 'snapshot';
+                                    const isSpecialToggle =
+                                      metric === 'backup' || metric === 'snapshot';
 
                                     if (isSpecialToggle) {
-                                      const config = metric === 'backup' ? resource.backup : resource.snapshot;
+                                      const config =
+                                        metric === 'backup' ? resource.backup : resource.snapshot;
                                       const isEnabled = config?.enabled ?? true;
-                                      const onToggle = metric === 'backup' ? props.onToggleBackup : props.onToggleSnapshot;
-                                      const titlePrefix = metric === 'backup' ? 'Backup' : 'Snapshot';
+                                      const onToggle =
+                                        metric === 'backup'
+                                          ? props.onToggleBackup
+                                          : props.onToggleSnapshot;
+                                      const titlePrefix =
+                                        metric === 'backup' ? 'Backup' : 'Snapshot';
 
                                       return (
                                         <td class="p-1 px-2 text-center align-middle">
-                                          <Show when={onToggle} fallback={<span class="text-sm text-gray-400">-</span>}>
+                                          <Show
+                                            when={onToggle}
+                                            fallback={<span class="text-sm text-gray-400">-</span>}
+                                          >
                                             <div class="flex items-center justify-center">
                                               <StatusBadge
                                                 isEnabled={isEnabled}
@@ -1260,7 +1440,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                         resource.id,
                                         resource.thresholds ? { ...resource.thresholds } : {},
                                         resource.defaults ? { ...resource.defaults } : {},
-                                        typeof resource.note === 'string' ? resource.note : undefined,
+                                        typeof resource.note === 'string'
+                                          ? resource.note
+                                          : undefined,
                                       );
                                     };
 
@@ -1296,13 +1478,15 @@ export function ResourceTable(props: ResourceTableProps) {
                                             <div class="flex w-full items-center gap-3">
                                               <Show when={SLIDER_METRICS.has(metric)}>
                                                 {(() => {
-                                                  const isTemperatureMetric = metric === 'temperature' || metric === 'diskTemperature';
+                                                  const isTemperatureMetric =
+                                                    metric === 'temperature' ||
+                                                    metric === 'diskTemperature';
                                                   const sliderMin = Math.max(0, bounds.min);
                                                   const sliderMax = isTemperatureMetric
                                                     ? Math.max(
-                                                      sliderMin,
-                                                      bounds.max > 0 ? bounds.max : 120,
-                                                    )
+                                                        sliderMin,
+                                                        bounds.max > 0 ? bounds.max : 120,
+                                                      )
                                                     : bounds.max;
                                                   const defaultSliderValue = () => {
                                                     if (metric === 'disk') return 90;
@@ -1367,7 +1551,7 @@ export function ResourceTable(props: ResourceTableProps) {
                                                     if (
                                                       isEditing() &&
                                                       activeMetricInput()?.resourceId ===
-                                                      resource.id &&
+                                                        resource.id &&
                                                       activeMetricInput()?.metric === metric
                                                     ) {
                                                       queueMicrotask(() => {
@@ -1399,10 +1583,11 @@ export function ResourceTable(props: ResourceTableProps) {
                                                     }
                                                     setActiveMetricInput(null);
                                                   }}
-                                                  class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${isDisabled()
-                                                    ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-300 dark:border-gray-600'
-                                                    : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border-gray-300 dark:border-gray-600'
-                                                    }`}
+                                                  class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${
+                                                    isDisabled()
+                                                      ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-300 dark:border-gray-600'
+                                                      : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border-gray-300 dark:border-gray-600'
+                                                  }`}
                                                 />
                                               </div>
                                             </div>
@@ -1515,7 +1700,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                               resource.id,
                                               resource.thresholds ? { ...resource.thresholds } : {},
                                               resource.defaults ? { ...resource.defaults } : {},
-                                              typeof resource.note === 'string' ? resource.note : undefined,
+                                              typeof resource.note === 'string'
+                                                ? resource.note
+                                                : undefined,
                                             )
                                           }
                                           class="p-1 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
@@ -1677,7 +1864,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                     >
                                       {resource.name}
                                     </span>
-                                    <Show when={resource.hasOverride || resource.disableConnectivity}>
+                                    <Show
+                                      when={resource.hasOverride || resource.disableConnectivity}
+                                    >
                                       <span class="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded">
                                         Custom
                                       </span>
@@ -1707,10 +1896,11 @@ export function ResourceTable(props: ResourceTableProps) {
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         onClick={(e) => e.stopPropagation()}
-                                        class={`text-sm font-medium truncate flex-nowrap transition-colors duration-150 ${resource.disabled
-                                          ? 'text-gray-500 dark:text-gray-500'
-                                          : 'text-gray-900 dark:text-gray-100 hover:text-sky-600 dark:hover:text-sky-400'
-                                          }`}
+                                        class={`text-sm font-medium truncate flex-nowrap transition-colors duration-150 ${
+                                          resource.disabled
+                                            ? 'text-gray-500 dark:text-gray-500'
+                                            : 'text-gray-900 dark:text-gray-100 hover:text-sky-600 dark:hover:text-sky-400'
+                                        }`}
                                         title={`Open ${resource.displayName || resource.name} web interface`}
                                       >
                                         {resource.type === 'node'
@@ -1806,9 +1996,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                             min="-1"
                                             max={
                                               metric.includes('disk') ||
-                                                metric.includes('memory') ||
-                                                metric.includes('cpu') ||
-                                                metric === 'usage'
+                                              metric.includes('memory') ||
+                                              metric.includes('cpu') ||
+                                              metric === 'usage'
                                                 ? 100
                                                 : 10000
                                             }
@@ -1851,10 +2041,11 @@ export function ResourceTable(props: ResourceTableProps) {
                                               }
                                               setActiveMetricInput(null);
                                             }}
-                                            class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${isDisabled()
-                                              ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-300 dark:border-gray-600'
-                                              : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border-gray-300 dark:border-gray-600'
-                                              }`}
+                                            class={`w-16 px-2 py-0.5 text-sm text-center border rounded ${
+                                              isDisabled()
+                                                ? 'bg-gray-100 dark:bg-gray-800 text-gray-400 dark:text-gray-600 border-gray-300 dark:border-gray-600'
+                                                : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100 border-gray-300 dark:border-gray-600'
+                                            }`}
                                           />
                                         </div>
                                       </Show>
@@ -1879,7 +2070,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                       <StatusBadge
                                         isEnabled={isEnabled}
                                         disabled={disabledGlobally}
-                                        onToggle={() => props.onToggleNodeConnectivity?.(resource.id)}
+                                        onToggle={() =>
+                                          props.onToggleNodeConnectivity?.(resource.id)
+                                        }
                                         titleEnabled="Offline alerts enabled. Click to disable for this resource."
                                         titleDisabled="Offline alerts disabled. Click to enable for this resource."
                                         titleWhenDisabled="Offline alerts controlled globally"
@@ -1904,7 +2097,8 @@ export function ResourceTable(props: ResourceTableProps) {
                                 </Show>
                                 <Show
                                   when={
-                                    resource.editable !== false && typeof props.onEdit === 'function'
+                                    resource.editable !== false &&
+                                    typeof props.onEdit === 'function'
                                   }
                                   fallback={
                                     <span class="text-xs text-gray-400 dark:text-gray-600">—</span>
@@ -1946,7 +2140,9 @@ export function ResourceTable(props: ResourceTableProps) {
                                             resource.id,
                                             resource.thresholds ? { ...resource.thresholds } : {},
                                             resource.defaults ? { ...resource.defaults } : {},
-                                            typeof resource.note === 'string' ? resource.note : undefined,
+                                            typeof resource.note === 'string'
+                                              ? resource.note
+                                              : undefined,
                                           )
                                         }
                                         class="p-1 text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"

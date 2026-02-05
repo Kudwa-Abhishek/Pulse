@@ -212,10 +212,6 @@ declare global {
 
 const pulseHostname = getPulseHostname();
 
-if (
-  import.meta.env.DEV ||
-  pulseHostname === 'localhost' ||
-  pulseHostname.startsWith('192.168')
-) {
+if (import.meta.env.DEV || pulseHostname === 'localhost' || pulseHostname.startsWith('192.168')) {
   window.updateStore = updateStore;
 }

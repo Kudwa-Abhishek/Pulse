@@ -5,9 +5,7 @@ import { STORAGE_KEYS } from '@/utils/localStorage';
 import Globe from 'lucide-solid/icons/globe';
 import Key from 'lucide-solid/icons/key';
 
-const SetupWizard = lazy(() =>
-  import('./SetupWizard').then((m) => ({ default: m.SetupWizard })),
-);
+const SetupWizard = lazy(() => import('./SetupWizard').then((m) => ({ default: m.SetupWizard })));
 
 interface LoginProps {
   onLogin: () => void;
@@ -23,10 +21,14 @@ export const Login: Component<LoginProps> = (props) => {
   const [rememberMe, setRememberMe] = createSignal(false);
   const [error, setError] = createSignal('');
   const [loading, setLoading] = createSignal(false);
-  const [authStatus, setAuthStatus] = createSignal<SecurityStatus | null>(props.securityStatus ?? null);
+  const [authStatus, setAuthStatus] = createSignal<SecurityStatus | null>(
+    props.securityStatus ?? null,
+  );
   // If hasAuth is passed from App.tsx, we already know auth status - skip the loading state
   // Also skip if securityStatus is provided
-  const [loadingAuth, setLoadingAuth] = createSignal(props.hasAuth === undefined && !props.securityStatus);
+  const [loadingAuth, setLoadingAuth] = createSignal(
+    props.hasAuth === undefined && !props.securityStatus,
+  );
   const [oidcLoading, setOidcLoading] = createSignal(false);
   const [oidcError, setOidcError] = createSignal('');
   const [oidcMessage, setOidcMessage] = createSignal('');
@@ -51,7 +53,7 @@ export const Login: Component<LoginProps> = (props) => {
       case 'invalid_id_token':
         return 'ID token verification failed. Check that OIDC_ISSUER_URL matches the issuer claim in your provider tokens (check server logs for details).';
       case 'invalid_signature_alg':
-        return 'The identity provider is issuing HS256 tokens. Configure it to sign ID tokens with RS256 (see your IdP\'s OIDC settings).';
+        return "The identity provider is issuing HS256 tokens. Configure it to sign ID tokens with RS256 (see your IdP's OIDC settings).";
       case 'invalid_nonce':
         return 'Security validation failed (nonce mismatch). Please try again.';
       case 'saml_validation_failed':
@@ -120,7 +122,10 @@ export const Login: Component<LoginProps> = (props) => {
     // This eliminates the flicker between "Checking authentication..." and the login form
     // AND ensures hideLocalLogin, oidcEnabled, etc. are properly respected
     if (props.securityStatus) {
-      logger.debug('[Login] Using securityStatus from App.tsx, skipping redundant auth check', props.securityStatus);
+      logger.debug(
+        '[Login] Using securityStatus from App.tsx, skipping redundant auth check',
+        props.securityStatus,
+      );
       setAuthStatus(props.securityStatus);
       setLoadingAuth(false);
       return;
@@ -354,9 +359,7 @@ export const Login: Component<LoginProps> = (props) => {
             </div>
           }
         >
-          <SetupWizard
-            onComplete={() => window.location.reload()}
-          />
+          <SetupWizard onComplete={() => window.location.reload()} />
         </Suspense>
       </Show>
     </Show>
@@ -415,14 +418,31 @@ const LoginForm: Component<{
           <div class="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg rounded-lg p-4 shadow-xl border border-blue-200 dark:border-blue-800 animate-fade-in">
             <div class="flex items-center gap-3">
               <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-600 flex items-center justify-center">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                <svg
+                  class="w-5 h-5 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"
+                  />
                 </svg>
               </div>
               <div class="flex-1">
                 <div class="font-semibold text-sm text-gray-900 dark:text-white">Demo Mode</div>
                 <div class="text-sm text-gray-600 dark:text-gray-300">
-                  Login with <code class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">demo</code> / <code class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">demo</code>
+                  Login with{' '}
+                  <code class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">
+                    demo
+                  </code>{' '}
+                  /{' '}
+                  <code class="bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 px-1.5 py-0.5 rounded font-mono text-xs">
+                    demo
+                  </code>
                 </div>
               </div>
             </div>
@@ -479,11 +499,7 @@ const LoginForm: Component<{
                           )
                         }
                       >
-                        <img
-                          src={provider.iconUrl}
-                          alt=""
-                          class="w-5 h-5"
-                        />
+                        <img src={provider.iconUrl} alt="" class="w-5 h-5" />
                       </Show>
                       Continue with {provider.displayName || provider.name}
                     </span>
@@ -646,10 +662,11 @@ const LoginForm: Component<{
 
             <Show when={error()}>
               <div
-                class={`rounded-md p-4 ${error().includes('locked')
-                  ? 'bg-orange-50 dark:bg-orange-900/20'
-                  : 'bg-red-50 dark:bg-red-900/20'
-                  }`}
+                class={`rounded-md p-4 ${
+                  error().includes('locked')
+                    ? 'bg-orange-50 dark:bg-orange-900/20'
+                    : 'bg-red-50 dark:bg-red-900/20'
+                }`}
               >
                 <div class="flex">
                   <div class="flex-shrink-0">
@@ -676,17 +693,18 @@ const LoginForm: Component<{
                   </div>
                   <div class="ml-3">
                     <p
-                      class={`text-sm ${error().includes('locked')
-                        ? 'text-orange-800 dark:text-orange-200'
-                        : 'text-red-800 dark:text-red-200'
-                        }`}
+                      class={`text-sm ${
+                        error().includes('locked')
+                          ? 'text-orange-800 dark:text-orange-200'
+                          : 'text-red-800 dark:text-red-200'
+                      }`}
                     >
                       {error()}
                     </p>
                     <Show when={error().includes('locked') && error().includes('minute')}>
                       <p class="text-xs mt-1 text-orange-700 dark:text-orange-300">
-                        Lockouts automatically expire after the specified time. If you need immediate
-                        access, contact your administrator.
+                        Lockouts automatically expire after the specified time. If you need
+                        immediate access, contact your administrator.
                       </p>
                     </Show>
                   </div>

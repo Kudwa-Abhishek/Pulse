@@ -11,7 +11,6 @@ import type { MetricSnapshot } from '@/stores/metricsHistory';
 import { scheduleSparkline } from '@/utils/canvasRenderQueue';
 import { downsampleMetricSnapshots, calculateOptimalPoints } from '@/utils/downsample';
 
-
 interface SparklineProps {
   data: MetricSnapshot[];
   metric: 'cpu' | 'memory' | 'disk';
@@ -19,7 +18,7 @@ interface SparklineProps {
   height?: number;
   color?: string;
   thresholds?: {
-    warning: number;  // Yellow threshold
+    warning: number; // Yellow threshold
     critical: number; // Red threshold
   };
 }
@@ -78,14 +77,13 @@ export const Sparkline: Component<SparklineProps> = (props) => {
 
   const thresholds = () => props.thresholds || getDefaultThresholds();
 
-
   // Get color based on latest value and thresholds
   const getColor = (value: number): string => {
     if (props.color) return props.color;
 
     const t = thresholds();
     if (value >= t.critical) return '#ef4444'; // red-500
-    if (value >= t.warning) return '#eab308';  // yellow-500
+    if (value >= t.warning) return '#eab308'; // yellow-500
     return '#22c55e'; // green-500
   };
 
@@ -112,7 +110,6 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     const h = height();
     const metric = props.metric;
 
-
     // Set canvas size ONLY if dimensions have changed
     // Resizing canvas clears its content and resets transforms, which causes flickering
     const dpr = window.devicePixelRatio || 1;
@@ -138,7 +135,6 @@ export const Sparkline: Component<SparklineProps> = (props) => {
       ctx.clearRect(0, 0, w, h);
     }
 
-
     // Detect dark mode for reference line color
     const isDark = document.documentElement.classList.contains('dark');
 
@@ -147,8 +143,8 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     ctx.strokeStyle = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
     ctx.lineWidth = 1;
     ctx.setLineDash([]);
-    [0.25, 0.5, 0.75].forEach(pct => {
-      const y = h - (pct * h);
+    [0.25, 0.5, 0.75].forEach((pct) => {
+      const y = h - pct * h;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(w, y);
@@ -169,7 +165,7 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     }
 
     // Extract values for the selected metric
-    const values = data.map(d => d[metric]);
+    const values = data.map((d) => d[metric]);
 
     // Get latest value for color
     const latestValue = values[values.length - 1] || 0;
@@ -177,7 +173,7 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     const colorWithOpacity = getColorWithOpacity(latestValue);
 
     // Find min/max for scaling
-    const minValue = 0;  // Always anchor at 0
+    const minValue = 0; // Always anchor at 0
     const maxValue = Math.max(100, ...values); // Use 100 as minimum max
 
     // Calculate points
@@ -195,7 +191,7 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     ctx.fillStyle = `${color}5A`; // 35% opacity solid fill
     ctx.beginPath();
     ctx.moveTo(points[0].x, h); // Start at bottom left
-    points.forEach(p => ctx.lineTo(p.x, p.y));
+    points.forEach((p) => ctx.lineTo(p.x, p.y));
     ctx.lineTo(points[points.length - 1].x, h); // Close at bottom right
     ctx.closePath();
     ctx.fill();
@@ -224,7 +220,6 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     void width();
     void height();
 
-
     // Unregister previous draw callback if it exists
     if (unregister) {
       unregister();
@@ -249,7 +244,7 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     const mouseX = e.clientX - rect.left;
     const w = width();
 
-    const values = data.map(d => d[props.metric]);
+    const values = data.map((d) => d[props.metric]);
     const xStep = w / Math.max(values.length - 1, 1);
 
     // Find nearest point
@@ -263,11 +258,10 @@ export const Sparkline: Component<SparklineProps> = (props) => {
     setHoveredPoint({
       value,
       timestamp,
-      x: rect.left + nearestIndex * xStep,  // Absolute x position
-      y: rect.top - 45,  // Position above the sparkline (45px above top edge)
+      x: rect.left + nearestIndex * xStep, // Absolute x position
+      y: rect.top - 45, // Position above the sparkline (45px above top edge)
     });
   };
-
 
   const handleMouseLeave = () => {
     setHoveredPoint(null);
@@ -276,12 +270,20 @@ export const Sparkline: Component<SparklineProps> = (props) => {
   // Format timestamp for tooltip (24-hour clock)
   const formatTime = (timestamp: number) => {
     const date = new Date(timestamp);
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    return date.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
   };
 
   return (
     <>
-      <div class="relative block w-full overflow-hidden" style={{ height: `${height()}px`, 'max-width': '100%' }}>
+      <div
+        class="relative block w-full overflow-hidden"
+        style={{ height: `${height()}px`, 'max-width': '100%' }}
+      >
         <canvas
           ref={canvasRef}
           class="block cursor-crosshair"

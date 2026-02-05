@@ -1,7 +1,13 @@
 import { Component, createSignal, Show, For, createMemo, createEffect } from 'solid-js';
 import { useNavigate } from '@solidjs/router';
 import { useWebSocket } from '@/App';
-import { formatBytes, formatAbsoluteTime, formatRelativeTime, formatUptime, formatPercent } from '@/utils/format';
+import {
+  formatBytes,
+  formatAbsoluteTime,
+  formatRelativeTime,
+  formatUptime,
+  formatPercent,
+} from '@/utils/format';
 import { createLocalStorageBooleanSignal, STORAGE_KEYS } from '@/utils/localStorage';
 import { parseFilterStack, evaluateFilterStack } from '@/utils/searchQuery';
 import { UnifiedNodeSelector } from '@/components/shared/UnifiedNodeSelector';
@@ -61,7 +67,7 @@ const UnifiedBackups: Component = () => {
   // PBS enhancement banner: Check if user has PBS storage via PVE passthrough but no direct PBS connection
   const [pbsBannerDismissed, setPbsBannerDismissed] = createLocalStorageBooleanSignal(
     'pulse.pbsEnhancementBannerDismissed',
-    false
+    false,
   );
 
   // Detect PBS storage accessed via PVE passthrough (storage.type === 'pbs')
@@ -184,10 +190,10 @@ const UnifiedBackups: Component = () => {
   const columnVisibility = useColumnVisibility(
     STORAGE_KEYS.BACKUPS_HIDDEN_COLUMNS,
     BACKUP_COLUMNS,
-    ['comment'] // Comment hidden by default (often empty)
+    ['comment'], // Comment hidden by default (often empty)
   );
   const visibleColumns = columnVisibility.visibleColumns;
-  const isColumnVisible = (id: string) => visibleColumns().some(col => col.id === id);
+  const isColumnVisible = (id: string) => visibleColumns().some((col) => col.id === id);
 
   // Helper functions
   const getDaySuffix = (day: number) => {
@@ -240,7 +246,13 @@ const UnifiedBackups: Component = () => {
     const search = debouncedSearchTerm().toLowerCase();
 
     if (!search) {
-      return { isEmpty: true, isPbsNamespaceFilter: false, advancedFilters: [], textSearches: [], filterStack: null };
+      return {
+        isEmpty: true,
+        isPbsNamespaceFilter: false,
+        advancedFilters: [],
+        textSearches: [],
+        filterStack: null,
+      };
     }
 
     // Check for special PBS namespace filter format
@@ -261,7 +273,10 @@ const UnifiedBackups: Component = () => {
     }
 
     // Split by commas and separate filters from text searches
-    const searchParts = search.split(',').map((t) => t.trim()).filter((t) => t);
+    const searchParts = search
+      .split(',')
+      .map((t) => t.trim())
+      .filter((t) => t);
     const advancedFilters: string[] = [];
     const textSearches: string[] = [];
 
@@ -783,9 +798,10 @@ const UnifiedBackups: Component = () => {
       const day = date.getDate();
       const suffix = getDaySuffix(day);
       // Show year for non-current year backups
-      const absoluteDate = backupYear === currentYear
-        ? `${month} ${day}${suffix}`
-        : `${month} ${day}${suffix}, ${backupYear}`;
+      const absoluteDate =
+        backupYear === currentYear
+          ? `${month} ${day}${suffix}`
+          : `${month} ${day}${suffix}, ${backupYear}`;
 
       if (dateOnly.getTime() === today.getTime()) {
         label = `Today (${absoluteDate})`;
@@ -1211,14 +1227,27 @@ const UnifiedBackups: Component = () => {
             class="absolute top-2 right-2 p-1 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
             title="Dismiss"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
             </svg>
           </button>
           <div class="flex items-start gap-3 pr-8">
             <div class="flex-shrink-0 mt-0.5">
-              <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg
+                class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
                 <circle cx="12" cy="12" r="10" />
                 <path d="M12 16v-4M12 8h.01" />
               </svg>
@@ -1228,23 +1257,42 @@ const UnifiedBackups: Component = () => {
                 Get more from your PBS backups
               </h4>
               <p class="mt-1 text-xs text-blue-700 dark:text-blue-300">
-                You're viewing PBS backups through your PVE connection. Add your PBS server directly to unlock:
+                You're viewing PBS backups through your PVE connection. Add your PBS server directly
+                to unlock:
               </p>
               <ul class="mt-2 text-xs text-blue-600 dark:text-blue-400 space-y-1">
                 <li class="flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <svg
+                    class="w-3.5 h-3.5 text-green-500 flex-shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                   <span>Deduplication factor and storage efficiency stats</span>
                 </li>
                 <li class="flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <svg
+                    class="w-3.5 h-3.5 text-green-500 flex-shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                   <span>PBS server health monitoring (CPU, memory, uptime)</span>
                 </li>
                 <li class="flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-green-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <svg
+                    class="w-3.5 h-3.5 text-green-500 flex-shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
                     <polyline points="20 6 9 17 4 12" />
                   </svg>
                   <span>Sync, verify, prune, and GC job status</span>
@@ -1256,7 +1304,13 @@ const UnifiedBackups: Component = () => {
                 class="mt-3 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md transition-colors"
               >
                 Add PBS Server
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg
+                  class="w-3.5 h-3.5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
                   <path d="M9 5l7 7-7 7" />
                 </svg>
               </button>
@@ -1342,8 +1396,9 @@ const UnifiedBackups: Component = () => {
 
                     return (
                       <tr
-                        class={`hover:bg-gray-50 dark:hover:bg-gray-700/30 cursor-pointer transition-colors ${isSelected() ? 'bg-blue-50 dark:bg-blue-900/20' : ''
-                          }`}
+                        class={`hover:bg-gray-50 dark:hover:bg-gray-700/30 cursor-pointer transition-colors ${
+                          isSelected() ? 'bg-blue-50 dark:bg-blue-900/20' : ''
+                        }`}
                         onClick={() => {
                           const currentSearch = searchTerm();
                           const nodeFilter = `node:${pbs.name}`;
@@ -1391,8 +1446,9 @@ const UnifiedBackups: Component = () => {
                         <td class="p-0.5 px-1.5 whitespace-nowrap">
                           <div class="flex items-center gap-1">
                             <span
-                              class={`h-2 w-2 rounded-full ${isOnline() ? 'bg-green-500' : 'bg-red-500'
-                                }`}
+                              class={`h-2 w-2 rounded-full ${
+                                isOnline() ? 'bg-green-500' : 'bg-red-500'
+                              }`}
                             />
                             <span class="text-xs text-gray-600 dark:text-gray-400">
                               {isOnline() ? 'Online' : 'Offline'}
@@ -1400,7 +1456,11 @@ const UnifiedBackups: Component = () => {
                           </div>
                         </td>
                         <td class="p-0.5 px-1.5 min-w-[180px]">
-                          <MetricBar value={cpuPercent()} label={formatPercent(cpuPercent())} type="cpu" />
+                          <MetricBar
+                            value={cpuPercent()}
+                            label={formatPercent(cpuPercent())}
+                            type="cpu"
+                          />
                         </td>
                         <td class="p-0.5 px-1.5 min-w-[180px]">
                           <MetricBar
@@ -1532,40 +1592,44 @@ const UnifiedBackups: Component = () => {
                     <button
                       type="button"
                       onClick={() => setChartTimeRange(7)}
-                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${chartTimeRange() === 7
-                        ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                        }`}
+                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${
+                        chartTimeRange() === 7
+                          ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                          : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
                     >
                       7d
                     </button>
                     <button
                       type="button"
                       onClick={() => setChartTimeRange(30)}
-                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${chartTimeRange() === 30
-                        ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                        }`}
+                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${
+                        chartTimeRange() === 30
+                          ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                          : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
                     >
                       30d
                     </button>
                     <button
                       type="button"
                       onClick={() => setChartTimeRange(90)}
-                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${chartTimeRange() === 90
-                        ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                        }`}
+                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${
+                        chartTimeRange() === 90
+                          ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                          : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
                     >
                       90d
                     </button>
                     <button
                       type="button"
                       onClick={() => setChartTimeRange(365)}
-                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${chartTimeRange() === 365
-                        ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                        : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                        }`}
+                      class={`p-0.5 px-1.5 text-xs border rounded transition-colors ${
+                        chartTimeRange() === 365
+                          ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                          : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      }`}
                     >
                       1y
                     </button>
@@ -1882,8 +1946,9 @@ const UnifiedBackups: Component = () => {
                             let tooltipText = `${formattedDate}`;
 
                             if (d.total > 0) {
-                              tooltipText += `\nAvailable: ${d.total} backup${d.total > 1 ? 's' : ''
-                                }`;
+                              tooltipText += `\nAvailable: ${d.total} backup${
+                                d.total > 1 ? 's' : ''
+                              }`;
 
                               const breakdown: string[] = [];
                               if (d.snapshots > 0) breakdown.push(`Snapshots: ${d.snapshots}`);
@@ -2115,7 +2180,7 @@ const UnifiedBackups: Component = () => {
                 {/* Mobile Card View removed in favor of scrollable table */}
 
                 {/* Desktop Table View */}
-                <table class="backup-table" style={{ "min-width": "900px" }}>
+                <table class="backup-table" style={{ 'min-width': '900px' }}>
                   <thead>
                     <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
                       <th
@@ -2143,7 +2208,12 @@ const UnifiedBackups: Component = () => {
                       >
                         Node {sortKey() === 'node' && (sortDirection() === 'asc' ? '▲' : '▼')}
                       </th>
-                      <Show when={isColumnVisible('owner') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')}>
+                      <Show
+                        when={
+                          isColumnVisible('owner') &&
+                          (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                        }
+                      >
                         <th
                           class="px-1.5 sm:px-2 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600"
                           onClick={() => handleSort('owner')}
@@ -2181,7 +2251,12 @@ const UnifiedBackups: Component = () => {
                           {sortKey() === 'storage' && (sortDirection() === 'asc' ? '▲' : '▼')}
                         </th>
                       </Show>
-                      <Show when={isColumnVisible('verified') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')}>
+                      <Show
+                        when={
+                          isColumnVisible('verified') &&
+                          (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                        }
+                      >
                         <th
                           class="px-2 py-1.5 text-center text-[11px] sm:text-xs font-medium uppercase tracking-wider cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-600"
                           onClick={() => handleSort('verified')}
@@ -2190,14 +2265,17 @@ const UnifiedBackups: Component = () => {
                           {sortKey() === 'verified' && (sortDirection() === 'asc' ? ' ▲' : ' ▼')}
                         </th>
                       </Show>
-                      <Show when={isColumnVisible('comment') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')}>
+                      <Show
+                        when={
+                          isColumnVisible('comment') &&
+                          (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                        }
+                      >
                         <th class="px-2 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                           Comment
                         </th>
                       </Show>
-                      <th
-                        class="px-2 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider"
-                      >
+                      <th class="px-2 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider">
                         Details
                       </th>
                     </tr>
@@ -2224,15 +2302,18 @@ const UnifiedBackups: Component = () => {
                           <For each={group.items}>
                             {(item) => (
                               <tr class="border-t border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/30">
-                                <td class="p-0.5 pl-3 sm:pl-5 pr-1 sm:pr-1.5 text-xs sm:text-sm align-middle">{item.vmid}</td>
+                                <td class="p-0.5 pl-3 sm:pl-5 pr-1 sm:pr-1.5 text-xs sm:text-sm align-middle">
+                                  {item.vmid}
+                                </td>
                                 <td class="p-0.5 px-1 sm:px-1.5 align-middle">
                                   <span
-                                    class={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${item.type === 'VM'
-                                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
-                                      : item.type === 'Host'
-                                        ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300'
-                                        : 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300'
-                                      }`}
+                                    class={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
+                                      item.type === 'VM'
+                                        ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300'
+                                        : item.type === 'Host'
+                                          ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300'
+                                          : 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300'
+                                    }`}
                                   >
                                     {item.type}
                                   </span>
@@ -2243,7 +2324,9 @@ const UnifiedBackups: Component = () => {
                                 <td class="p-0.5 px-1.5 text-sm align-middle">{item.node}</td>
                                 <Show
                                   when={
-                                    isColumnVisible('owner') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                                    isColumnVisible('owner') &&
+                                    (backupTypeFilter() === 'all' ||
+                                      backupTypeFilter() === 'remote')
                                   }
                                 >
                                   <td class="p-0.5 px-1.5 text-xs align-middle text-gray-500 dark:text-gray-400">
@@ -2255,7 +2338,11 @@ const UnifiedBackups: Component = () => {
                                 >
                                   {formatTime(item.backupTime * 1000)}
                                 </td>
-                                <Show when={isColumnVisible('size') && backupTypeFilter() !== 'snapshot'}>
+                                <Show
+                                  when={
+                                    isColumnVisible('size') && backupTypeFilter() !== 'snapshot'
+                                  }
+                                >
                                   <td
                                     class={`p-0.5 px-1.5 align-middle ${getSizeColor(item.size)}`}
                                   >
@@ -2265,12 +2352,13 @@ const UnifiedBackups: Component = () => {
                                 <td class="p-0.5 px-1 sm:px-1.5 align-middle">
                                   <div class="flex items-center gap-1">
                                     <span
-                                      class={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${item.backupType === 'snapshot'
-                                        ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-300'
-                                        : item.backupType === 'local'
-                                          ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300'
-                                          : 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300'
-                                        }`}
+                                      class={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium ${
+                                        item.backupType === 'snapshot'
+                                          ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-300'
+                                          : item.backupType === 'local'
+                                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/50 dark:text-orange-300'
+                                            : 'bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300'
+                                      }`}
                                     >
                                       {item.backupType === 'snapshot'
                                         ? 'Snapshot'
@@ -2279,7 +2367,13 @@ const UnifiedBackups: Component = () => {
                                           : 'PBS'}
                                     </span>
                                     {/* Data source indicator for PBS via passthrough */}
-                                    <Show when={item.backupType === 'remote' && item.storage && !item.datastore}>
+                                    <Show
+                                      when={
+                                        item.backupType === 'remote' &&
+                                        item.storage &&
+                                        !item.datastore
+                                      }
+                                    >
                                       <span
                                         class="text-[9px] text-gray-400 dark:text-gray-500 font-medium"
                                         title="PBS backup accessed via PVE storage - add PBS directly for more detail"
@@ -2327,7 +2421,11 @@ const UnifiedBackups: Component = () => {
                                     </Show>
                                   </div>
                                 </td>
-                                <Show when={isColumnVisible('storage') && backupTypeFilter() !== 'snapshot'}>
+                                <Show
+                                  when={
+                                    isColumnVisible('storage') && backupTypeFilter() !== 'snapshot'
+                                  }
+                                >
                                   <td class="p-0.5 px-1.5 text-sm align-middle">
                                     {item.storage ||
                                       (item.datastore &&
@@ -2339,7 +2437,9 @@ const UnifiedBackups: Component = () => {
                                 </Show>
                                 <Show
                                   when={
-                                    isColumnVisible('verified') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                                    isColumnVisible('verified') &&
+                                    (backupTypeFilter() === 'all' ||
+                                      backupTypeFilter() === 'remote')
                                   }
                                 >
                                   <td class="p-0.5 px-1.5 text-center align-middle">
@@ -2389,10 +2489,15 @@ const UnifiedBackups: Component = () => {
                                 </Show>
                                 <Show
                                   when={
-                                    isColumnVisible('comment') && (backupTypeFilter() === 'all' || backupTypeFilter() === 'remote')
+                                    isColumnVisible('comment') &&
+                                    (backupTypeFilter() === 'all' ||
+                                      backupTypeFilter() === 'remote')
                                   }
                                 >
-                                  <td class="p-0.5 px-1.5 text-xs align-middle text-gray-500 dark:text-gray-400 max-w-[150px] truncate" title={item.comment || ''}>
+                                  <td
+                                    class="p-0.5 px-1.5 text-xs align-middle text-gray-500 dark:text-gray-400 max-w-[150px] truncate"
+                                    title={item.comment || ''}
+                                  >
                                     {item.comment || '-'}
                                   </td>
                                 </Show>
@@ -2476,7 +2581,9 @@ const UnifiedBackups: Component = () => {
                 <Show when={totalPages() > 1}>
                   <div class="flex items-center justify-between px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50">
                     <div class="text-sm text-gray-600 dark:text-gray-400">
-                      Showing {((currentPage() - 1) * ITEMS_PER_PAGE) + 1} - {Math.min(currentPage() * ITEMS_PER_PAGE, totalItems())} of {totalItems()} backups
+                      Showing {(currentPage() - 1) * ITEMS_PER_PAGE + 1} -{' '}
+                      {Math.min(currentPage() * ITEMS_PER_PAGE, totalItems())} of {totalItems()}{' '}
+                      backups
                     </div>
                     <div class="flex items-center gap-2">
                       <button
@@ -2487,7 +2594,7 @@ const UnifiedBackups: Component = () => {
                         First
                       </button>
                       <button
-                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                         disabled={currentPage() === 1}
                         class="px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
                       >
@@ -2497,7 +2604,7 @@ const UnifiedBackups: Component = () => {
                         Page {currentPage()} of {totalPages()}
                       </span>
                       <button
-                        onClick={() => setCurrentPage(p => Math.min(totalPages(), p + 1))}
+                        onClick={() => setCurrentPage((p) => Math.min(totalPages(), p + 1))}
                         disabled={currentPage() === totalPages()}
                         class="px-2 py-1 text-sm rounded border border-gray-300 dark:border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100 dark:hover:bg-gray-700"
                       >

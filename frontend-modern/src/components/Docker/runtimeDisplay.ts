@@ -136,9 +136,11 @@ const PODMAN_LABEL_PREFIXES = ['io.podman.', 'io.containers.', 'net.containers.p
 const hasPodmanSignature = (container?: DockerContainer | null) => {
   if (!container?.labels) return false;
   const labels = container.labels;
-  return Object.keys(labels).some((key) =>
-    PODMAN_LABEL_PREFIXES.some((prefix) => key.startsWith(prefix)),
-  ) || Object.values(labels).some((value) => value?.toLowerCase().includes('podman'));
+  return (
+    Object.keys(labels).some((key) =>
+      PODMAN_LABEL_PREFIXES.some((prefix) => key.startsWith(prefix)),
+    ) || Object.values(labels).some((value) => value?.toLowerCase().includes('podman'))
+  );
 };
 
 const hostHasPodmanSignature = (host?: Pick<DockerHost, 'containers'> | null) => {

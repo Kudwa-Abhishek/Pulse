@@ -6,13 +6,24 @@ import { EmailProviderSelect } from '@/components/Alerts/EmailProviderSelect';
 import { WebhookConfig } from '@/components/Alerts/WebhookConfig';
 import { ThresholdsTable } from '@/components/Alerts/ThresholdsTable';
 import { InvestigateAlertButton } from '@/components/Alerts/InvestigateAlertButton';
-import type { RawOverrideConfig, PMGThresholdDefaults, SnapshotAlertConfig, BackupAlertConfig } from '@/types/alerts';
+import type {
+  RawOverrideConfig,
+  PMGThresholdDefaults,
+  SnapshotAlertConfig,
+  BackupAlertConfig,
+} from '@/types/alerts';
 import { Card } from '@/components/shared/Card';
 
 import { SectionHeader } from '@/components/shared/SectionHeader';
 import { SettingsPanel } from '@/components/shared/SettingsPanel';
 import { Toggle } from '@/components/shared/Toggle';
-import { formField, formControl, formHelpText, labelClass, controlClass } from '@/components/shared/Form';
+import {
+  formField,
+  formControl,
+  formHelpText,
+  labelClass,
+  controlClass,
+} from '@/components/shared/Form';
 import { ScrollableTable } from '@/components/shared/ScrollableTable';
 import { useWebSocket } from '@/App';
 import { notificationStore } from '@/stores/notifications';
@@ -22,7 +33,17 @@ import { NotificationsAPI, Webhook } from '@/api/notifications';
 import { LicenseAPI, type LicenseFeatureStatus } from '@/api/license';
 import type { EmailConfig, AppriseConfig } from '@/api/notifications';
 import type { HysteresisThreshold } from '@/types/alerts';
-import type { Alert, Incident, IncidentEvent, State, VM, Container, DockerHost, DockerContainer, Host } from '@/types/api';
+import type {
+  Alert,
+  Incident,
+  IncidentEvent,
+  State,
+  VM,
+  Container,
+  DockerHost,
+  DockerContainer,
+  Host,
+} from '@/types/api';
 import { useNavigate, useLocation } from '@solidjs/router';
 import { useAlertsActivation } from '@/stores/alertsActivation';
 import { logger } from '@/utils/logger';
@@ -37,7 +58,8 @@ type AlertTab = 'overview' | 'thresholds' | 'destinations' | 'schedule' | 'histo
 const ALERT_HEADER_META: Record<AlertTab, { title: string; description: string }> = {
   overview: {
     title: 'Alerts Overview',
-    description: 'Monitor active alerts, acknowledgements, and recent status changes across platforms.',
+    description:
+      'Monitor active alerts, acknowledgements, and recent status changes across platforms.',
   },
   thresholds: {
     title: 'Alert Thresholds',
@@ -49,7 +71,8 @@ const ALERT_HEADER_META: Record<AlertTab, { title: string; description: string }
   },
   schedule: {
     title: 'Maintenance Schedule',
-    description: 'Set quiet hours and maintenance windows to suppress alerts when expected changes occur.',
+    description:
+      'Set quiet hours and maintenance windows to suppress alerts when expected changes occur.',
   },
   history: {
     title: 'Alert History',
@@ -89,8 +112,9 @@ export const tabFromPath = (
     return 'overview';
   }
 
-  const entry = (Object.entries(segments) as [AlertTab, string][])
-    .find(([, value]) => value === segment);
+  const entry = (Object.entries(segments) as [AlertTab, string][]).find(
+    ([, value]) => value === segment,
+  );
 
   if (entry) {
     return entry[0];
@@ -154,7 +178,9 @@ function IncidentEventFilters(props: {
 
   return (
     <div class="flex flex-wrap items-center gap-2 text-[10px] text-gray-500 dark:text-gray-400">
-      <span class="uppercase tracking-wide text-[9px] text-gray-400 dark:text-gray-500">Filters</span>
+      <span class="uppercase tracking-wide text-[9px] text-gray-400 dark:text-gray-500">
+        Filters
+      </span>
       <button
         type="button"
         class="px-2 py-0.5 rounded border border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
@@ -175,10 +201,11 @@ function IncidentEventFilters(props: {
           return (
             <button
               type="button"
-              class={`px-2 py-0.5 rounded border text-[10px] ${selected()
-                ? 'border-blue-300 bg-blue-100 text-blue-700 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
-                : 'border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-300'
-                }`}
+              class={`px-2 py-0.5 rounded border text-[10px] ${
+                selected()
+                  ? 'border-blue-300 bg-blue-100 text-blue-700 dark:border-blue-800 dark:bg-blue-900/40 dark:text-blue-300'
+                  : 'border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-300'
+              }`}
               onClick={() => toggleFilter(type)}
             >
               {INCIDENT_EVENT_LABELS[type]}
@@ -455,9 +482,7 @@ export const getTriggerValue = (
   return 0; // Default fallback
 };
 
-export const extractTriggerValues = (
-  thresholds: RawOverrideConfig,
-): Record<string, number> => {
+export const extractTriggerValues = (thresholds: RawOverrideConfig): Record<string, number> => {
   const result: Record<string, number> = {};
   Object.entries(thresholds).forEach(([key, value]) => {
     // Skip non-threshold fields
@@ -495,7 +520,9 @@ export function Alerts() {
     try {
       const success = await alertsActivation.activate();
       if (success) {
-        notificationStore.success('Alerts activated! You\'ll now receive alerts when issues are detected.');
+        notificationStore.success(
+          "Alerts activated! You'll now receive alerts when issues are detected.",
+        );
         try {
           await alertsActivation.refreshActiveAlerts();
         } catch (error) {
@@ -517,7 +544,9 @@ export function Alerts() {
     try {
       const success = await alertsActivation.deactivate();
       if (success) {
-        notificationStore.success('Alerts deactivated. Nothing will be sent until you activate them again.');
+        notificationStore.success(
+          'Alerts deactivated. Nothing will be sent until you activate them again.',
+        );
         try {
           await alertsActivation.refreshActiveAlerts();
         } catch (error) {
@@ -553,7 +582,8 @@ export function Alerts() {
     const expectedPath = pathForTab(tab);
 
     // Allow sub-paths for thresholds tab (e.g., /alerts/thresholds/proxmox)
-    const isThresholdsSubPath = tab === 'thresholds' && currentPath.startsWith('/alerts/thresholds/');
+    const isThresholdsSubPath =
+      tab === 'thresholds' && currentPath.startsWith('/alerts/thresholds/');
 
     if (currentPath !== expectedPath && !isThresholdsSubPath) {
       navigate(expectedPath, { replace: true });
@@ -680,8 +710,9 @@ export function Alerts() {
   const [scheduleEscalation, setScheduleEscalation] =
     createSignal<EscalationConfig>(createDefaultEscalation());
 
-  const [notifyOnResolve, setNotifyOnResolve] =
-    createSignal<boolean>(createDefaultResolveNotifications());
+  const [notifyOnResolve, setNotifyOnResolve] = createSignal<boolean>(
+    createDefaultResolveNotifications(),
+  );
 
   // Set up destinationsRef.emailConfig function immediately
   destinationsRef.emailConfig = () => {
@@ -736,7 +767,10 @@ export function Alerts() {
 
       const dockerHostsList: DockerHost[] = state.dockerHosts || [];
       const dockerHostMap = new Map<string, DockerHost>();
-      const dockerContainerMap = new Map<string, { host: DockerHost; container: DockerContainer }>();
+      const dockerContainerMap = new Map<
+        string,
+        { host: DockerHost; container: DockerContainer }
+      >();
       const hostAgentMap = new Map<string, Host>();
 
       dockerHostsList.forEach((host) => {
@@ -848,8 +882,7 @@ export function Alerts() {
         // Host agent override stored by host ID
         const hostAgent = hostAgentMap.get(key);
         if (hostAgent) {
-          const displayName =
-            hostAgent.displayName?.trim() || hostAgent.hostname || hostAgent.id;
+          const displayName = hostAgent.displayName?.trim() || hostAgent.hostname || hostAgent.id;
 
           overridesList.push({
             id: hostAgent.id,
@@ -952,18 +985,14 @@ export function Alerts() {
               newOverride.type === 'dockerContainer') &&
             newOverride.disableConnectivity !== existing.disableConnectivity;
           const disabledChanged =
-            (newOverride.type === 'guest' || newOverride.type === 'storage' || newOverride.type === 'hostDisk') &&
+            (newOverride.type === 'guest' ||
+              newOverride.type === 'storage' ||
+              newOverride.type === 'hostDisk') &&
             newOverride.disabled !== existing.disabled;
           const severityChanged =
             (newOverride.type === 'guest' || newOverride.type === 'dockerContainer') &&
-            (newOverride.poweredOffSeverity ?? null) !==
-            (existing.poweredOffSeverity ?? null);
-          return (
-            thresholdsChanged ||
-            connectivityChanged ||
-            disabledChanged ||
-            severityChanged
-          );
+            (newOverride.poweredOffSeverity ?? null) !== (existing.poweredOffSeverity ?? null);
+          return thresholdsChanged || connectivityChanged || disabledChanged || severityChanged;
         });
 
       if (hasChanged) {
@@ -1140,7 +1169,10 @@ export function Alerts() {
           host: config.timeThresholds.host ?? DEFAULT_DELAY_SECONDS,
         });
       } else {
-        const fallback = config.timeThreshold && config.timeThreshold > 0 ? config.timeThreshold : DEFAULT_DELAY_SECONDS;
+        const fallback =
+          config.timeThreshold && config.timeThreshold > 0
+            ? config.timeThreshold
+            : DEFAULT_DELAY_SECONDS;
         setTimeThresholds({
           guest: fallback,
           node: fallback,
@@ -1159,7 +1191,8 @@ export function Alerts() {
       if (config.backupDefaults) {
         const enabled = Boolean(config.backupDefaults.enabled);
         const rawWarning = config.backupDefaults.warningDays ?? FACTORY_BACKUP_DEFAULTS.warningDays;
-        const rawCritical = config.backupDefaults.criticalDays ?? FACTORY_BACKUP_DEFAULTS.criticalDays;
+        const rawCritical =
+          config.backupDefaults.criticalDays ?? FACTORY_BACKUP_DEFAULTS.criticalDays;
         const safeCritical = Math.max(0, rawCritical);
         const normalizedWarning = Math.max(0, rawWarning);
         const warningDays =
@@ -1167,7 +1200,8 @@ export function Alerts() {
         const criticalDays = Math.max(safeCritical, warningDays);
         const freshHours = config.backupDefaults.freshHours ?? FACTORY_BACKUP_DEFAULTS.freshHours;
         const staleHours = config.backupDefaults.staleHours ?? FACTORY_BACKUP_DEFAULTS.staleHours;
-        const alertOrphaned = config.backupDefaults.alertOrphaned ?? FACTORY_BACKUP_DEFAULTS.alertOrphaned ?? true;
+        const alertOrphaned =
+          config.backupDefaults.alertOrphaned ?? FACTORY_BACKUP_DEFAULTS.alertOrphaned ?? true;
         const ignoreVMIDs = Array.from(
           new Set(
             (config.backupDefaults.ignoreVMIDs ?? FACTORY_BACKUP_DEFAULTS.ignoreVMIDs ?? [])
@@ -1260,7 +1294,12 @@ export function Alerts() {
       for (const [key, value] of Object.entries(rawOverrides)) {
         const diskMatch = key.match(/^(host:.+\/disk:)(.+)$/);
         if (diskMatch) {
-          const normalized = diskMatch[2].toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '') || 'unknown';
+          const normalized =
+            diskMatch[2]
+              .toLowerCase()
+              .replace(/[^a-z0-9]/g, '-')
+              .replace(/-{2,}/g, '-')
+              .replace(/^-|-$/g, '') || 'unknown';
           cleanedOverrides[diskMatch[1] + normalized] = value;
         } else {
           cleanedOverrides[key] = value;
@@ -1328,10 +1367,8 @@ export function Alerts() {
                 ? Boolean(groupingConfig.enabled)
                 : normalizedGroupingWindowSeconds > 0,
             window: groupingWindowMinutes,
-            byNode:
-              groupingConfig?.byNode !== undefined ? groupingConfig.byNode : true,
-            byGuest:
-              groupingConfig?.byGuest !== undefined ? groupingConfig.byGuest : false,
+            byNode: groupingConfig?.byNode !== undefined ? groupingConfig.byNode : true,
+            byGuest: groupingConfig?.byGuest !== undefined ? groupingConfig.byGuest : false,
           });
         }
 
@@ -1543,21 +1580,31 @@ export function Alerts() {
   };
 
   // Threshold states - using trigger values for display
-  const [guestDefaults, setGuestDefaults] = createSignal<Record<string, number | undefined>>({ ...FACTORY_GUEST_DEFAULTS });
+  const [guestDefaults, setGuestDefaults] = createSignal<Record<string, number | undefined>>({
+    ...FACTORY_GUEST_DEFAULTS,
+  });
   const [guestDisableConnectivity, setGuestDisableConnectivity] = createSignal(false);
-  const [guestPoweredOffSeverity, setGuestPoweredOffSeverity] = createSignal<'warning' | 'critical'>('warning');
+  const [guestPoweredOffSeverity, setGuestPoweredOffSeverity] = createSignal<
+    'warning' | 'critical'
+  >('warning');
 
-  const [nodeDefaults, setNodeDefaults] = createSignal<Record<string, number | undefined>>({ ...FACTORY_NODE_DEFAULTS });
-  const [pbsDefaults, setPBSDefaults] = createSignal<Record<string, number | undefined>>({ ...FACTORY_PBS_DEFAULTS });
-  const [hostDefaults, setHostDefaults] = createSignal<Record<string, number | undefined>>({ ...FACTORY_HOST_DEFAULTS });
+  const [nodeDefaults, setNodeDefaults] = createSignal<Record<string, number | undefined>>({
+    ...FACTORY_NODE_DEFAULTS,
+  });
+  const [pbsDefaults, setPBSDefaults] = createSignal<Record<string, number | undefined>>({
+    ...FACTORY_PBS_DEFAULTS,
+  });
+  const [hostDefaults, setHostDefaults] = createSignal<Record<string, number | undefined>>({
+    ...FACTORY_HOST_DEFAULTS,
+  });
 
   const [dockerDefaults, setDockerDefaults] = createSignal({ ...FACTORY_DOCKER_DEFAULTS });
   const [dockerDisableConnectivity, setDockerDisableConnectivity] = createSignal(
     FACTORY_DOCKER_STATE_DISABLE_CONNECTIVITY,
   );
-  const [dockerPoweredOffSeverity, setDockerPoweredOffSeverity] = createSignal<'warning' | 'critical'>(
-    FACTORY_DOCKER_STATE_SEVERITY,
-  );
+  const [dockerPoweredOffSeverity, setDockerPoweredOffSeverity] = createSignal<
+    'warning' | 'critical'
+  >(FACTORY_DOCKER_STATE_SEVERITY);
   const [dockerIgnoredPrefixes, setDockerIgnoredPrefixes] = createSignal<string[]>([]);
   const [ignoredGuestPrefixes, setIgnoredGuestPrefixes] = createSignal<string[]>([]);
   const [guestTagWhitelist, setGuestTagWhitelist] = createSignal<string[]>([]);
@@ -1620,8 +1667,9 @@ export function Alerts() {
     pbs: DEFAULT_DELAY_SECONDS,
     host: DEFAULT_DELAY_SECONDS,
   });
-  const [metricTimeThresholds, setMetricTimeThresholds] =
-    createSignal<Record<string, Record<string, number>>>({});
+  const [metricTimeThresholds, setMetricTimeThresholds] = createSignal<
+    Record<string, Record<string, number>>
+  >({});
   const [snapshotDefaults, setSnapshotDefaults] = createSignal<SnapshotAlertConfig>({
     ...FACTORY_SNAPSHOT_DEFAULTS,
   });
@@ -1669,24 +1717,32 @@ export function Alerts() {
     label: string;
     items: { id: AlertTab; label: string; icon: JSX.Element }[];
   }[] = [
-      {
-        id: 'status',
-        label: 'Status',
-        items: [
-          { id: 'overview', label: 'Overview', icon: <LayoutDashboard class="w-4 h-4" strokeWidth={2} /> },
-          { id: 'history', label: 'History', icon: <History class="w-4 h-4" strokeWidth={2} /> },
-        ],
-      },
-      {
-        id: 'configuration',
-        label: 'Configuration',
-        items: [
-          { id: 'thresholds', label: 'Thresholds', icon: <Gauge class="w-4 h-4" strokeWidth={2} /> },
-          { id: 'destinations', label: 'Notifications', icon: <Send class="w-4 h-4" strokeWidth={2} /> },
-          { id: 'schedule', label: 'Schedule', icon: <Calendar class="w-4 h-4" strokeWidth={2} /> },
-        ],
-      },
-    ];
+    {
+      id: 'status',
+      label: 'Status',
+      items: [
+        {
+          id: 'overview',
+          label: 'Overview',
+          icon: <LayoutDashboard class="w-4 h-4" strokeWidth={2} />,
+        },
+        { id: 'history', label: 'History', icon: <History class="w-4 h-4" strokeWidth={2} /> },
+      ],
+    },
+    {
+      id: 'configuration',
+      label: 'Configuration',
+      items: [
+        { id: 'thresholds', label: 'Thresholds', icon: <Gauge class="w-4 h-4" strokeWidth={2} /> },
+        {
+          id: 'destinations',
+          label: 'Notifications',
+          icon: <Send class="w-4 h-4" strokeWidth={2} />,
+        },
+        { id: 'schedule', label: 'Schedule', icon: <Calendar class="w-4 h-4" strokeWidth={2} /> },
+      ],
+    },
+  ];
 
   const flatTabs = tabGroups.flatMap((group) => group.items);
   // Sidebar always starts expanded for discoverability (consistent with Settings)
@@ -1706,8 +1762,11 @@ export function Alerts() {
           <Show when={activeTab() === 'overview'}>
             <div class="flex items-center gap-3">
               <span
-                class={`text-sm font-medium ${isAlertsActive() ? 'text-green-600 dark:text-green-400' : 'text-gray-500 dark:text-gray-400'
-                  }`}
+                class={`text-sm font-medium ${
+                  isAlertsActive()
+                    ? 'text-green-600 dark:text-green-400'
+                    : 'text-gray-500 dark:text-gray-400'
+                }`}
               >
                 {isAlertsActive() ? 'Alerts enabled' : 'Alerts disabled'}
               </span>
@@ -1727,12 +1786,14 @@ export function Alerts() {
                   }}
                 />
                 <div
-                  class={`relative w-11 h-6 rounded-full transition ${isAlertsActive() ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
-                    } ${alertsActivation.isLoading() || isSwitchingActivation() ? 'opacity-50' : ''}`}
+                  class={`relative w-11 h-6 rounded-full transition ${
+                    isAlertsActive() ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'
+                  } ${alertsActivation.isLoading() || isSwitchingActivation() ? 'opacity-50' : ''}`}
                 >
                   <span
-                    class={`absolute top-[2px] left-[2px] h-5 w-5 rounded-full bg-white transition-all shadow ${isAlertsActive() ? 'translate-x-5' : 'translate-x-0'
-                      }`}
+                    class={`absolute top-[2px] left-[2px] h-5 w-5 rounded-full bg-white transition-all shadow ${
+                      isAlertsActive() ? 'translate-x-5' : 'translate-x-0'
+                    }`}
                   />
                 </div>
               </label>
@@ -1780,7 +1841,10 @@ export function Alerts() {
 
                     const snapshotConfig = snapshotDefaults();
                     const normalizedSnapshotWarning = Math.max(0, snapshotConfig.warningDays ?? 0);
-                    const normalizedSnapshotCritical = Math.max(0, snapshotConfig.criticalDays ?? 0);
+                    const normalizedSnapshotCritical = Math.max(
+                      0,
+                      snapshotConfig.criticalDays ?? 0,
+                    );
                     const finalSnapshotCritical =
                       normalizedSnapshotCritical > 0
                         ? Math.max(normalizedSnapshotCritical, normalizedSnapshotWarning)
@@ -1797,7 +1861,8 @@ export function Alerts() {
                     const dockerDefaultsValue = dockerDefaults();
                     if (
                       dockerDefaultsValue.serviceCriticalGapPercent > 0 &&
-                      dockerDefaultsValue.serviceWarnGapPercent > dockerDefaultsValue.serviceCriticalGapPercent
+                      dockerDefaultsValue.serviceWarnGapPercent >
+                        dockerDefaultsValue.serviceCriticalGapPercent
                     ) {
                       notificationStore.error(
                         'Swarm service critical gap must be greater than or equal to the warning gap when enabled.',
@@ -1808,7 +1873,9 @@ export function Alerts() {
                     const normalizedCooldownMinutes = scheduleCooldown().enabled
                       ? clampCooldownMinutes(scheduleCooldown().minutes)
                       : 0;
-                    const normalizedMaxAlertsHour = clampMaxAlertsPerHour(scheduleCooldown().maxAlerts);
+                    const normalizedMaxAlertsHour = clampMaxAlertsPerHour(
+                      scheduleCooldown().maxAlerts,
+                    );
                     const groupingState = scheduleGrouping();
                     const groupingWindowSeconds =
                       groupingState.enabled && groupingState.window >= 0
@@ -1967,14 +2034,16 @@ export function Alerts() {
 
                     if (destinationsRef.appriseConfig) {
                       const appriseData = destinationsRef.appriseConfig();
-                      const updatedApprise = await NotificationsAPI.updateAppriseConfig(appriseData);
+                      const updatedApprise =
+                        await NotificationsAPI.updateAppriseConfig(appriseData);
                       setAppriseConfig({
                         enabled: updatedApprise.enabled ?? false,
                         mode: updatedApprise.mode === 'http' ? 'http' : 'cli',
                         targetsText: formatAppriseTargets(updatedApprise.targets),
                         cliPath: updatedApprise.cliPath || 'apprise',
                         timeoutSeconds:
-                          typeof updatedApprise.timeoutSeconds === 'number' && updatedApprise.timeoutSeconds > 0
+                          typeof updatedApprise.timeoutSeconds === 'number' &&
+                          updatedApprise.timeoutSeconds > 0
                             ? updatedApprise.timeoutSeconds
                             : 15,
                         serverUrl: updatedApprise.serverUrl || '',
@@ -1989,7 +2058,9 @@ export function Alerts() {
                     notificationStore.success('Configuration saved successfully!');
                   } catch (err) {
                     logger.error('Failed to save configuration:', err);
-                    notificationStore.error(err instanceof Error ? err.message : 'Failed to save configuration');
+                    notificationStore.error(
+                      err instanceof Error ? err.message : 'Failed to save configuration',
+                    );
                   }
                 }}
               >
@@ -2078,12 +2149,13 @@ export function Alerts() {
                               aria-current={activeTab() === item.id ? 'page' : undefined}
                               aria-disabled={areAlertsDisabled()}
                               disabled={areAlertsDisabled()}
-                              class={`flex w-full items-center ${sidebarCollapsed() ? 'justify-center' : 'gap-2.5'} rounded-md ${sidebarCollapsed() ? 'px-2 py-2.5' : 'px-3 py-2'} text-sm font-medium transition-colors ${areAlertsDisabled()
-                                ? 'cursor-not-allowed text-gray-400 dark:text-gray-500 bg-gray-100/60 dark:bg-gray-800/60'
-                                : activeTab() === item.id
-                                  ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-200'
-                                  : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700/60 dark:hover:text-gray-100'
-                                }`}
+                              class={`flex w-full items-center ${sidebarCollapsed() ? 'justify-center' : 'gap-2.5'} rounded-md ${sidebarCollapsed() ? 'px-2 py-2.5' : 'px-3 py-2'} text-sm font-medium transition-colors ${
+                                areAlertsDisabled()
+                                  ? 'cursor-not-allowed text-gray-400 dark:text-gray-500 bg-gray-100/60 dark:bg-gray-800/60'
+                                  : activeTab() === item.id
+                                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-200'
+                                    : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700/60 dark:hover:text-gray-100'
+                              }`}
                               onClick={() => handleTabChange(item.id)}
                               title={sidebarCollapsed() ? item.label : undefined}
                             >
@@ -2116,12 +2188,13 @@ export function Alerts() {
                           type="button"
                           aria-disabled={areAlertsDisabled()}
                           disabled={areAlertsDisabled()}
-                          class={`px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium rounded-md transition-all whitespace-nowrap ${areAlertsDisabled()
-                            ? 'cursor-not-allowed text-gray-400 dark:text-gray-500 bg-gray-200/60 dark:bg-gray-800/60'
-                            : activeTab() === tab.id
-                              ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
-                              : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
-                            }`}
+                          class={`px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-medium rounded-md transition-all whitespace-nowrap ${
+                            areAlertsDisabled()
+                              ? 'cursor-not-allowed text-gray-400 dark:text-gray-500 bg-gray-200/60 dark:bg-gray-800/60'
+                              : activeTab() === tab.id
+                                ? 'bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 shadow-sm'
+                                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100'
+                          }`}
                           onClick={() => handleTabChange(tab.id)}
                         >
                           {tab.label}
@@ -2309,7 +2382,9 @@ function OverviewTab(props: {
   const location = useLocation();
   // Loading states for buttons
   const [processingAlerts, setProcessingAlerts] = createSignal<Set<string>>(new Set());
-  const [incidentTimelines, setIncidentTimelines] = createSignal<Record<string, Incident | null>>({});
+  const [incidentTimelines, setIncidentTimelines] = createSignal<Record<string, Incident | null>>(
+    {},
+  );
   const [incidentLoading, setIncidentLoading] = createSignal<Record<string, boolean>>({});
   const [expandedIncidents, setExpandedIncidents] = createSignal<Set<string>>(new Set());
   const [incidentNoteDrafts, setIncidentNoteDrafts] = createSignal<Record<string, string>>({});
@@ -2384,7 +2459,6 @@ function OverviewTab(props: {
     };
   });
 
-
   const filteredAlerts = createMemo(() => {
     const alerts = Object.values(props.activeAlerts);
     // Sort: unacknowledged first, then by start time (newest first)
@@ -2434,11 +2508,12 @@ function OverviewTab(props: {
     <div class="space-y-4 sm:space-y-6">
       {/* Stats Cards - only show cards not duplicated in sub-tabs */}
       <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
-
         <Card padding="sm" class="sm:p-4">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">Acknowledged</p>
+              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">
+                Acknowledged
+              </p>
               <p class="text-lg sm:text-2xl font-semibold text-yellow-600 dark:text-yellow-400">
                 {alertStats().acknowledged}
               </p>
@@ -2463,7 +2538,9 @@ function OverviewTab(props: {
         <Card padding="sm" class="sm:p-4">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">Last 24 Hours</p>
+              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">
+                Last 24 Hours
+              </p>
               <p class="text-lg sm:text-2xl font-semibold text-gray-700 dark:text-gray-300">
                 {alertStats().total24h}
               </p>
@@ -2488,7 +2565,9 @@ function OverviewTab(props: {
         <Card padding="sm" class="sm:p-4">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">Guest Overrides</p>
+              <p class="text-[10px] sm:text-sm text-gray-600 dark:text-gray-400 uppercase tracking-wider sm:normal-case">
+                Guest Overrides
+              </p>
               <p class="text-lg sm:text-2xl font-semibold text-blue-600 dark:text-blue-400">
                 {alertStats().overrides}
               </p>
@@ -2519,9 +2598,26 @@ function OverviewTab(props: {
           fallback={
             <div class="text-center py-8 text-gray-500 dark:text-gray-400">
               <div class="flex justify-center mb-3">
-                <svg class="w-12 h-12 text-green-500 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2" fill="none" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+                <svg
+                  class="w-12 h-12 text-green-500 dark:text-green-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    fill="none"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4"
+                  />
                 </svg>
               </div>
               <p class="text-sm">No active alerts</p>
@@ -2552,7 +2648,9 @@ function OverviewTab(props: {
                     }
                     setBulkAckProcessing(true);
                     try {
-                      const result = await AlertsAPI.bulkAcknowledge(pending.map((alert) => alert.id));
+                      const result = await AlertsAPI.bulkAcknowledge(
+                        pending.map((alert) => alert.id),
+                      );
                       const successes = result.results.filter((r) => r.success);
                       const failures = result.results.filter((r) => !r.success);
 
@@ -2599,24 +2697,27 @@ function OverviewTab(props: {
               {(alert) => (
                 <div
                   id={`alert-${alert.id}`}
-                  class={`border rounded-lg p-3 sm:p-4 transition-all ${processingAlerts().has(alert.id) ? 'opacity-50' : ''
-                    } ${alert.acknowledged
+                  class={`border rounded-lg p-3 sm:p-4 transition-all ${
+                    processingAlerts().has(alert.id) ? 'opacity-50' : ''
+                  } ${
+                    alert.acknowledged
                       ? 'opacity-60 border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/20'
                       : alert.level === 'critical'
                         ? 'border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-900/20'
                         : 'border-yellow-300 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-900/20'
-                    }`}
+                  }`}
                 >
                   <div class="flex flex-col sm:flex-row sm:items-start">
                     <div class="flex items-start flex-1">
                       {/* Status icon */}
                       <div
-                        class={`mr-3 mt-0.5 transition-all ${alert.acknowledged
-                          ? 'text-green-600 dark:text-green-400'
-                          : alert.level === 'critical'
-                            ? 'text-red-600 dark:text-red-400'
-                            : 'text-yellow-600 dark:text-yellow-400'
-                          }`}
+                        class={`mr-3 mt-0.5 transition-all ${
+                          alert.acknowledged
+                            ? 'text-green-600 dark:text-green-400'
+                            : alert.level === 'critical'
+                              ? 'text-red-600 dark:text-red-400'
+                              : 'text-yellow-600 dark:text-yellow-400'
+                        }`}
                       >
                         {alert.acknowledged ? (
                           // Checkmark for acknowledged
@@ -2653,10 +2754,11 @@ function OverviewTab(props: {
                       <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                           <span
-                            class={`text-sm font-medium truncate ${alert.level === 'critical'
-                              ? 'text-red-700 dark:text-red-400'
-                              : 'text-yellow-700 dark:text-yellow-400'
-                              }`}
+                            class={`text-sm font-medium truncate ${
+                              alert.level === 'critical'
+                                ? 'text-red-700 dark:text-red-400'
+                                : 'text-yellow-700 dark:text-yellow-400'
+                            }`}
                           >
                             {alert.resourceName}
                           </span>
@@ -2684,10 +2786,11 @@ function OverviewTab(props: {
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 sm:mt-0 sm:ml-4 self-end sm:self-start justify-end">
                       <button
-                        class={`px-3 py-1.5 text-xs font-medium border rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed ${alert.acknowledged
-                          ? 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
-                          : 'bg-white dark:bg-gray-700 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/20'
-                          }`}
+                        class={`px-3 py-1.5 text-xs font-medium border rounded-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                          alert.acknowledged
+                            ? 'bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
+                            : 'bg-white dark:bg-gray-700 text-yellow-700 dark:text-yellow-300 border-yellow-300 dark:border-yellow-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/20'
+                        }`}
                         disabled={processingAlerts().has(alert.id)}
                         onClick={async (e) => {
                           e.preventDefault();
@@ -2775,7 +2878,9 @@ function OverviewTab(props: {
                           {(timeline) => (
                             <div class="space-y-3">
                               <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                                <span class="font-medium text-gray-700 dark:text-gray-200">Incident</span>
+                                <span class="font-medium text-gray-700 dark:text-gray-200">
+                                  Incident
+                                </span>
                                 <span>{timeline().status}</span>
                                 <Show when={timeline().acknowledged}>
                                   <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
@@ -2783,15 +2888,23 @@ function OverviewTab(props: {
                                   </span>
                                 </Show>
                                 <Show when={timeline().openedAt}>
-                                  <span>opened {new Date(timeline().openedAt).toLocaleString()}</span>
+                                  <span>
+                                    opened {new Date(timeline().openedAt).toLocaleString()}
+                                  </span>
                                 </Show>
                                 <Show when={timeline().closedAt}>
-                                  <span>closed {new Date(timeline().closedAt as string).toLocaleString()}</span>
+                                  <span>
+                                    closed{' '}
+                                    {new Date(timeline().closedAt as string).toLocaleString()}
+                                  </span>
                                 </Show>
                               </div>
                               {(() => {
                                 const events = timeline().events || [];
-                                const filteredEvents = filterIncidentEvents(events, incidentEventFilters());
+                                const filteredEvents = filterIncidentEvents(
+                                  events,
+                                  incidentEventFilters(),
+                                );
                                 return (
                                   <>
                                     <Show when={events.length > 0}>
@@ -2809,21 +2922,42 @@ function OverviewTab(props: {
                                                 <span class="font-medium text-gray-800 dark:text-gray-200">
                                                   {event.summary}
                                                 </span>
-                                                <span>{new Date(event.timestamp).toLocaleString()}</span>
+                                                <span>
+                                                  {new Date(event.timestamp).toLocaleString()}
+                                                </span>
                                               </div>
-                                              <Show when={event.details && (event.details as { note?: string }).note}>
+                                              <Show
+                                                when={
+                                                  event.details &&
+                                                  (event.details as { note?: string }).note
+                                                }
+                                              >
                                                 <p class="text-xs text-gray-700 dark:text-gray-300 mt-1">
                                                   {(event.details as { note?: string }).note}
                                                 </p>
                                               </Show>
-                                              <Show when={event.details && (event.details as { command?: string }).command}>
+                                              <Show
+                                                when={
+                                                  event.details &&
+                                                  (event.details as { command?: string }).command
+                                                }
+                                              >
                                                 <p class="text-xs text-gray-700 dark:text-gray-300 mt-1 font-mono">
                                                   {(event.details as { command?: string }).command}
                                                 </p>
                                               </Show>
-                                              <Show when={event.details && (event.details as { output_excerpt?: string }).output_excerpt}>
+                                              <Show
+                                                when={
+                                                  event.details &&
+                                                  (event.details as { output_excerpt?: string })
+                                                    .output_excerpt
+                                                }
+                                              >
                                                 <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                                  {(event.details as { output_excerpt?: string }).output_excerpt}
+                                                  {
+                                                    (event.details as { output_excerpt?: string })
+                                                      .output_excerpt
+                                                  }
                                                 </p>
                                               </Show>
                                             </div>
@@ -2837,7 +2971,9 @@ function OverviewTab(props: {
                                       </p>
                                     </Show>
                                     <Show when={events.length === 0}>
-                                      <p class="text-xs text-gray-500 dark:text-gray-400">No timeline events yet.</p>
+                                      <p class="text-xs text-gray-500 dark:text-gray-400">
+                                        No timeline events yet.
+                                      </p>
                                     </Show>
                                   </>
                                 );
@@ -2850,13 +2986,19 @@ function OverviewTab(props: {
                                   value={incidentNoteDrafts()[alert.id] || ''}
                                   onInput={(e) => {
                                     const value = e.currentTarget.value;
-                                    setIncidentNoteDrafts((prev) => ({ ...prev, [alert.id]: value }));
+                                    setIncidentNoteDrafts((prev) => ({
+                                      ...prev,
+                                      [alert.id]: value,
+                                    }));
                                   }}
                                 />
                                 <div class="flex justify-end">
                                   <button
                                     class="px-3 py-1.5 text-xs font-medium border rounded-lg transition-all bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                                    disabled={incidentNoteSaving().has(alert.id) || !(incidentNoteDrafts()[alert.id] || '').trim()}
+                                    disabled={
+                                      incidentNoteSaving().has(alert.id) ||
+                                      !(incidentNoteDrafts()[alert.id] || '').trim()
+                                    }
                                     onClick={() => {
                                       void saveIncidentNote(alert.id, alert.startTime);
                                     }}
@@ -2869,7 +3011,9 @@ function OverviewTab(props: {
                           )}
                         </Show>
                         <Show when={!incidentTimelines()[alert.id]}>
-                          <p class="text-xs text-gray-500 dark:text-gray-400">No incident timeline available.</p>
+                          <p class="text-xs text-gray-500 dark:text-gray-400">
+                            No incident timeline available.
+                          </p>
                         </Show>
                       </Show>
                     </div>
@@ -2917,9 +3061,7 @@ interface ThresholdsTabProps {
   rawOverridesConfig: () => Record<string, RawOverrideConfig>;
   pmgThresholds: () => PMGThresholdDefaults;
   setPMGThresholds: (
-    value:
-      | PMGThresholdDefaults
-      | ((prev: PMGThresholdDefaults) => PMGThresholdDefaults),
+    value: PMGThresholdDefaults | ((prev: PMGThresholdDefaults) => PMGThresholdDefaults),
   ) => void;
   setGuestDefaults: (
     value:
@@ -2948,37 +3090,37 @@ interface ThresholdsTabProps {
   setDockerDefaults: (
     value:
       | {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }
       | ((prev: {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }) => {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }),
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }) => {
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }),
   ) => void;
   setDockerDisableConnectivity: (value: boolean) => void;
   setDockerPoweredOffSeverity: (value: 'warning' | 'critical') => void;
@@ -2994,17 +3136,13 @@ interface ThresholdsTabProps {
   ) => void;
   snapshotDefaults: () => SnapshotAlertConfig;
   setSnapshotDefaults: (
-    value:
-      | SnapshotAlertConfig
-      | ((prev: SnapshotAlertConfig) => SnapshotAlertConfig),
+    value: SnapshotAlertConfig | ((prev: SnapshotAlertConfig) => SnapshotAlertConfig),
   ) => void;
   snapshotFactoryDefaults: SnapshotAlertConfig;
   resetSnapshotDefaults: () => void;
   backupDefaults: () => BackupAlertConfig;
   setBackupDefaults: (
-    value:
-      | BackupAlertConfig
-      | ((prev: BackupAlertConfig) => BackupAlertConfig),
+    value: BackupAlertConfig | ((prev: BackupAlertConfig) => BackupAlertConfig),
   ) => void;
   backupFactoryDefaults: BackupAlertConfig;
   resetBackupDefaults: () => void;
@@ -3236,7 +3374,9 @@ function DestinationsTab(props: DestinationsTabProps) {
       notificationStore.success('Test email sent successfully! Check your inbox.');
     } catch (err) {
       logger.error('Failed to send test email:', err);
-      notificationStore.error('Failed to send test email: ' + (err instanceof Error ? err.message : 'Unknown error'));
+      notificationStore.error(
+        'Failed to send test email: ' + (err instanceof Error ? err.message : 'Unknown error'),
+      );
     } finally {
       setTestingEmail(false);
     }
@@ -3268,7 +3408,7 @@ function DestinationsTab(props: DestinationsTabProps) {
       logger.error('Failed to send test Apprise notification:', err);
       notificationStore.error(
         'Failed to send test Apprise notification: ' +
-        (err instanceof Error ? err.message : 'Unknown error'),
+          (err instanceof Error ? err.message : 'Unknown error'),
       );
     } finally {
       setTestingApprise(false);
@@ -3381,7 +3521,9 @@ function DestinationsTab(props: DestinationsTabProps) {
           </div>
 
           <div class={formField}>
-            <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>Delivery targets</label>
+            <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>
+              Delivery targets
+            </label>
             <textarea
               rows={4}
               class={`${formControl} font-mono min-h-[120px]`}
@@ -3430,10 +3572,14 @@ mailto://alerts@example.com`}
                     props.setHasUnsavedChanges(true);
                   }}
                 />
-                <p class={formHelpText}>Point to an Apprise API endpoint such as https://host:8000.</p>
+                <p class={formHelpText}>
+                  Point to an Apprise API endpoint such as https://host:8000.
+                </p>
               </div>
               <div class={formField}>
-                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>Config key (optional)</label>
+                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>
+                  Config key (optional)
+                </label>
                 <input
                   type="text"
                   value={appriseState().configKey}
@@ -3458,10 +3604,14 @@ mailto://alerts@example.com`}
                     props.setHasUnsavedChanges(true);
                   }}
                 />
-                <p class={formHelpText}>Included with each request when your Apprise API requires authentication.</p>
+                <p class={formHelpText}>
+                  Included with each request when your Apprise API requires authentication.
+                </p>
               </div>
               <div class={formField}>
-                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>API key header</label>
+                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>
+                  API key header
+                </label>
                 <input
                   type="text"
                   value={appriseState().apiKeyHeader}
@@ -3475,7 +3625,9 @@ mailto://alerts@example.com`}
                 <p class={formHelpText}>Defaults to X-API-KEY for Apprise API deployments.</p>
               </div>
               <div class={`${formField} sm:col-span-2`}>
-                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>TLS verification</label>
+                <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>
+                  TLS verification
+                </label>
                 <label class="inline-flex items-center gap-2">
                   <input
                     type="checkbox"
@@ -3486,15 +3638,21 @@ mailto://alerts@example.com`}
                       props.setHasUnsavedChanges(true);
                     }}
                   />
-                  <span class="text-sm text-gray-600 dark:text-gray-400">Allow self-signed certificates</span>
+                  <span class="text-sm text-gray-600 dark:text-gray-400">
+                    Allow self-signed certificates
+                  </span>
                 </label>
-                <p class={formHelpText}>Enable only when the Apprise API uses a self-signed certificate.</p>
+                <p class={formHelpText}>
+                  Enable only when the Apprise API uses a self-signed certificate.
+                </p>
               </div>
             </div>
           </Show>
 
           <div class={formField}>
-            <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>Timeout (seconds)</label>
+            <label class={labelClass('text-xs uppercase tracking-[0.08em]')}>
+              Timeout (seconds)
+            </label>
             <input
               type="number"
               min="5"
@@ -3543,7 +3701,9 @@ mailto://alerts@example.com`}
               notificationStore.success('Webhook updated successfully');
             } catch (err) {
               logger.error('Failed to update webhook:', err);
-              notificationStore.error(err instanceof Error ? err.message : 'Failed to update webhook');
+              notificationStore.error(
+                err instanceof Error ? err.message : 'Failed to update webhook',
+              );
             }
           }}
           onDelete={async (id) => {
@@ -3553,7 +3713,9 @@ mailto://alerts@example.com`}
               notificationStore.success('Webhook deleted successfully');
             } catch (err) {
               logger.error('Failed to delete webhook:', err);
-              notificationStore.error(err instanceof Error ? err.message : 'Failed to delete webhook');
+              notificationStore.error(
+                err instanceof Error ? err.message : 'Failed to delete webhook',
+              );
             }
           }}
           onTest={testWebhook}
@@ -3687,22 +3849,22 @@ function ScheduleTab(props: ScheduleTabProps) {
     label: string;
     description: string;
   }> = [
-      {
-        key: 'performance',
-        label: 'Performance alerts',
-        description: 'CPU, memory, disk, and network thresholds stay quiet.',
-      },
-      {
-        key: 'storage',
-        label: 'Storage alerts',
-        description: 'Silence storage usage, disk health, and ZFS events.',
-      },
-      {
-        key: 'offline',
-        label: 'Offline & power state',
-        description: 'Skip connectivity and powered-off alerts during backups.',
-      },
-    ];
+    {
+      key: 'performance',
+      label: 'Performance alerts',
+      description: 'CPU, memory, disk, and network thresholds stay quiet.',
+    },
+    {
+      key: 'storage',
+      label: 'Storage alerts',
+      description: 'Silence storage usage, disk health, and ZFS events.',
+    },
+    {
+      key: 'offline',
+      label: 'Offline & power state',
+      description: 'Skip connectivity and powered-off alerts during backups.',
+    },
+  ];
 
   const days = [
     { id: 'monday', label: 'M', fullLabel: 'Monday' },
@@ -3718,9 +3880,7 @@ function ScheduleTab(props: ScheduleTabProps) {
     <div class="space-y-6">
       <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
-            Alert scheduling
-          </h3>
+          <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Alert scheduling</h3>
           <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Configure when and how alerts are delivered
           </p>
@@ -3832,10 +3992,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                           props.setHasUnsavedChanges(true);
                         }}
                         title={day.fullLabel}
-                        class={`px-2 py-2 text-xs font-medium transition-all duration-200 ${quietHours().days[day.id]
-                          ? 'rounded-md bg-blue-500 text-white shadow-sm'
-                          : 'rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
-                          }`}
+                        class={`px-2 py-2 text-xs font-medium transition-all duration-200 ${
+                          quietHours().days[day.id]
+                            ? 'rounded-md bg-blue-500 text-white shadow-sm'
+                            : 'rounded-md bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600'
+                        }`}
                       >
                         {day.label}
                       </button>
@@ -3883,10 +4044,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                   <For each={quietHourSuppressOptions}>
                     {(option) => (
                       <label
-                        class={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition-colors ${quietHours().suppress[option.key]
-                          ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10'
-                          : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
-                          }`}
+                        class={`flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2 transition-colors ${
+                          quietHours().suppress[option.key]
+                            ? 'border-blue-500 bg-blue-50 dark:border-blue-400 dark:bg-blue-500/10'
+                            : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
+                        }`}
                       >
                         <input
                           type="checkbox"
@@ -3904,10 +4066,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                           class="sr-only"
                         />
                         <div
-                          class={`mt-1 flex h-4 w-4 items-center justify-center rounded border-2 ${quietHours().suppress[option.key]
-                            ? 'border-blue-500 bg-blue-500'
-                            : 'border-gray-300 dark:border-gray-600'
-                            }`}
+                          class={`mt-1 flex h-4 w-4 items-center justify-center rounded border-2 ${
+                            quietHours().suppress[option.key]
+                              ? 'border-blue-500 bg-blue-500'
+                              : 'border-gray-300 dark:border-gray-600'
+                          }`}
                         >
                           <Show when={quietHours().suppress[option.key]}>
                             <svg
@@ -3917,7 +4080,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                               stroke="currentColor"
                               stroke-width="3"
                             >
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M5 13l4 4L19 7"
+                              />
                             </svg>
                           </Show>
                         </div>
@@ -4086,10 +4253,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                 </span>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label
-                    class={`relative flex items-center gap-2 rounded-lg border-2 p-3 transition-all ${grouping().byNode
-                      ? 'border-blue-500 bg-blue-50 shadow-sm dark:bg-blue-900/20'
-                      : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
-                      }`}
+                    class={`relative flex items-center gap-2 rounded-lg border-2 p-3 transition-all ${
+                      grouping().byNode
+                        ? 'border-blue-500 bg-blue-50 shadow-sm dark:bg-blue-900/20'
+                        : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
+                    }`}
                   >
                     <input
                       type="checkbox"
@@ -4101,10 +4269,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                       class="sr-only"
                     />
                     <div
-                      class={`flex h-4 w-4 items-center justify-center rounded border-2 ${grouping().byNode
-                        ? 'border-blue-500 bg-blue-500'
-                        : 'border-gray-300 dark:border-gray-600'
-                        }`}
+                      class={`flex h-4 w-4 items-center justify-center rounded border-2 ${
+                        grouping().byNode
+                          ? 'border-blue-500 bg-blue-500'
+                          : 'border-gray-300 dark:border-gray-600'
+                      }`}
                     >
                       <Show when={grouping().byNode}>
                         <svg
@@ -4124,10 +4293,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                   </label>
 
                   <label
-                    class={`relative flex items-center gap-2 rounded-lg border-2 p-3 transition-all ${grouping().byGuest
-                      ? 'border-blue-500 bg-blue-50 shadow-sm dark:bg-blue-900/20'
-                      : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
-                      }`}
+                    class={`relative flex items-center gap-2 rounded-lg border-2 p-3 transition-all ${
+                      grouping().byGuest
+                        ? 'border-blue-500 bg-blue-50 shadow-sm dark:bg-blue-900/20'
+                        : 'border-gray-200 hover:bg-gray-50 dark:border-gray-600 dark:hover:bg-gray-700'
+                    }`}
                   >
                     <input
                       type="checkbox"
@@ -4139,10 +4309,11 @@ function ScheduleTab(props: ScheduleTabProps) {
                       class="sr-only"
                     />
                     <div
-                      class={`flex h-4 w-4 items-center justify-center rounded border-2 ${grouping().byGuest
-                        ? 'border-blue-500 bg-blue-500'
-                        : 'border-gray-300 dark:border-gray-600'
-                        }`}
+                      class={`flex h-4 w-4 items-center justify-center rounded border-2 ${
+                        grouping().byGuest
+                          ? 'border-blue-500 bg-blue-500'
+                          : 'border-gray-300 dark:border-gray-600'
+                      }`}
                     >
                       <Show when={grouping().byGuest}>
                         <svg
@@ -4394,10 +4565,7 @@ function ScheduleTab(props: ScheduleTabProps) {
   );
 }
 // History Tab - Comprehensive alert table
-function HistoryTab(props: {
-  hasAIAlertsFeature: () => boolean;
-  licenseLoading: () => boolean;
-}) {
+function HistoryTab(props: { hasAIAlertsFeature: () => boolean; licenseLoading: () => boolean }) {
   const { state, activeAlerts } = useWebSocket();
 
   // Filter states with localStorage persistence
@@ -4405,7 +4573,8 @@ function HistoryTab(props: {
     'alertHistoryTimeFilter',
     '7d',
     {
-      deserialize: (raw) => (raw === '24h' || raw === '7d' || raw === '30d' || raw === 'all' ? raw : '7d'),
+      deserialize: (raw) =>
+        raw === '24h' || raw === '7d' || raw === '30d' || raw === 'all' ? raw : '7d',
     },
   );
   const [severityFilter, setSeverityFilter] = usePersistentSignal<'all' | 'warning' | 'critical'>(
@@ -4419,17 +4588,26 @@ function HistoryTab(props: {
   const [alertHistory, setAlertHistory] = createSignal<Alert[]>([]);
   const [loading, setLoading] = createSignal(true);
   const [selectedBarIndex, setSelectedBarIndex] = createSignal<number | null>(null);
-  const [resourceIncidentPanel, setResourceIncidentPanel] = createSignal<{ resourceId: string; resourceName: string } | null>(null);
+  const [resourceIncidentPanel, setResourceIncidentPanel] = createSignal<{
+    resourceId: string;
+    resourceName: string;
+  } | null>(null);
   const [resourceIncidents, setResourceIncidents] = createSignal<Record<string, Incident[]>>({});
-  const [resourceIncidentLoading, setResourceIncidentLoading] = createSignal<Record<string, boolean>>({});
-  const [expandedResourceIncidentIds, setExpandedResourceIncidentIds] = createSignal<Set<string>>(new Set());
+  const [resourceIncidentLoading, setResourceIncidentLoading] = createSignal<
+    Record<string, boolean>
+  >({});
+  const [expandedResourceIncidentIds, setExpandedResourceIncidentIds] = createSignal<Set<string>>(
+    new Set(),
+  );
   const [historyIncidentEventFilters, setHistoryIncidentEventFilters] = createSignal<Set<string>>(
     new Set(INCIDENT_EVENT_TYPES),
   );
   const [resourceIncidentEventFilters, setResourceIncidentEventFilters] = createSignal<Set<string>>(
     new Set(INCIDENT_EVENT_TYPES),
   );
-  const [incidentTimelines, setIncidentTimelines] = createSignal<Record<string, Incident | null>>({});
+  const [incidentTimelines, setIncidentTimelines] = createSignal<Record<string, Incident | null>>(
+    {},
+  );
   const [incidentLoading, setIncidentLoading] = createSignal<Record<string, boolean>>({});
   const [expandedIncidents, setExpandedIncidents] = createSignal<Set<string>>(new Set());
   const [incidentNoteDrafts, setIncidentNoteDrafts] = createSignal<Record<string, string>>({});
@@ -4674,9 +4852,7 @@ function HistoryTab(props: {
     metadata?: Record<string, unknown> | undefined,
   ) => {
     const metadataType =
-      typeof metadata?.resourceType === 'string'
-        ? (metadata.resourceType as string)
-        : undefined;
+      typeof metadata?.resourceType === 'string' ? (metadata.resourceType as string) : undefined;
     if (metadataType && metadataType.trim().length > 0) {
       return metadataType;
     }
@@ -4829,7 +5005,10 @@ function HistoryTab(props: {
         const description = item.description?.toLowerCase() ?? '';
         const nodeName = item.node?.toLowerCase() ?? '';
         return (
-          name.includes(term) || title.includes(term) || description.includes(term) || nodeName.includes(term)
+          name.includes(term) ||
+          title.includes(term) ||
+          description.includes(term) ||
+          nodeName.includes(term)
         );
       });
     }
@@ -4943,11 +5122,7 @@ function HistoryTab(props: {
 
     alertData().forEach((alert) => {
       const alertDate = new Date(alert.startTime);
-      const dateOnly = new Date(
-        alertDate.getFullYear(),
-        alertDate.getMonth(),
-        alertDate.getDate(),
-      );
+      const dateOnly = new Date(alertDate.getFullYear(), alertDate.getMonth(), alertDate.getDate());
       const dateKey = dateOnly.getTime();
 
       if (!groups.has(dateKey)) {
@@ -5007,8 +5182,7 @@ function HistoryTab(props: {
         }, now);
         const rawRangeHours = Math.max(1, Math.ceil((now - earliest) / msPerHour));
         const rawBucketSize = Math.max(1, Math.ceil(rawRangeHours / maxBuckets));
-        bucketSizeHours =
-          niceBucketSizes.find((size) => size >= rawBucketSize) ?? rawBucketSize;
+        bucketSizeHours = niceBucketSizes.find((size) => size >= rawBucketSize) ?? rawBucketSize;
         computedRangeHours = Math.max(rawRangeHours, bucketSizeHours);
         const bucketsNeeded = Math.min(
           Math.max(1, Math.ceil(computedRangeHours / bucketSizeHours)),
@@ -5188,18 +5362,12 @@ function HistoryTab(props: {
     const end = start + totalDurationMs;
 
     const desiredTicks = Math.min(5, trends.bucketTimes.length + 1);
-    const step = Math.max(
-      1,
-      Math.round(trends.bucketTimes.length / Math.max(1, desiredTicks - 1)),
-    );
+    const step = Math.max(1, Math.round(trends.bucketTimes.length / Math.max(1, desiredTicks - 1)));
     const ticks: Array<{ position: number; label: string }> = [];
 
     for (let index = 0; index < trends.bucketTimes.length; index += step) {
       const ts = trends.bucketTimes[index];
-      const position = Math.min(
-        1,
-        Math.max(0, (ts - start) / (totalDurationMs || 1)),
-      );
+      const position = Math.min(1, Math.max(0, (ts - start) / (totalDurationMs || 1)));
       ticks.push({
         position,
         label: formatAxisTickLabel(ts, bucketHours, totalHours),
@@ -5332,8 +5500,7 @@ function HistoryTab(props: {
                 {trends.buckets.map((val, i) => {
                   const scaledHeight =
                     val > 0 ? Math.min(100, Math.max(20, Math.log(val + 1) * 20)) : 0;
-                  const pixelHeight =
-                    val > 0 ? Math.max(8, (scaledHeight / 100) * 40) : 0; // 40px is roughly the inner height
+                  const pixelHeight = val > 0 ? Math.max(8, (scaledHeight / 100) * 40) : 0; // 40px is roughly the inner height
                   const isSelected = selectedBarIndex() === i;
                   const bucketStart = trends.bucketTimes[i];
                   const bucketEnd = bucketStart + trends.bucketSize * MS_PER_HOUR;
@@ -5344,7 +5511,11 @@ function HistoryTab(props: {
                       : `${trends.bucketSize} hour${trends.bucketSize === 1 ? '' : 's'}`;
                   const countLabel =
                     val === 0 ? 'No alerts' : `${val} alert${val === 1 ? '' : 's'}`;
-                  const tooltipContent = [countLabel, `${bucketDurationText} period`, bucketRangeLabel].join('\n');
+                  const tooltipContent = [
+                    countLabel,
+                    `${bucketDurationText} period`,
+                    bucketRangeLabel,
+                  ].join('\n');
                   return (
                     <div
                       class="flex-1 relative flex items-end cursor-pointer"
@@ -5435,7 +5606,9 @@ function HistoryTab(props: {
 
         <select
           value={severityFilter()}
-          onChange={(e) => setSeverityFilter(e.currentTarget.value as 'warning' | 'critical' | 'all')}
+          onChange={(e) =>
+            setSeverityFilter(e.currentTarget.value as 'warning' | 'critical' | 'all')
+          }
           class="w-full sm:w-auto px-3 py-2 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600"
         >
           <option value="all">All Levels</option>
@@ -5471,11 +5644,16 @@ function HistoryTab(props: {
             <Card padding="md">
               <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Resource incidents</h3>
+                  <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                    Resource incidents
+                  </h3>
                   <p class="text-xs text-gray-500 dark:text-gray-400">
                     {selection().resourceName}
                     <Show when={incidents().length > 0}>
-                      <span> · {incidents().length} incident{incidents().length === 1 ? '' : 's'}</span>
+                      <span>
+                        {' '}
+                        · {incidents().length} incident{incidents().length === 1 ? '' : 's'}
+                      </span>
                     </Show>
                   </p>
                 </div>
@@ -5538,11 +5716,18 @@ function HistoryTab(props: {
                             : 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300';
                         const isExpanded = expandedResourceIncidentIds().has(incident.id);
                         const events = incident.events || [];
-                        const filteredEvents = filterIncidentEvents(events, resourceIncidentEventFilters());
+                        const filteredEvents = filterIncidentEvents(
+                          events,
+                          resourceIncidentEventFilters(),
+                        );
                         const recentEvents =
-                          filteredEvents.length > 6 ? filteredEvents.slice(filteredEvents.length - 6) : filteredEvents;
+                          filteredEvents.length > 6
+                            ? filteredEvents.slice(filteredEvents.length - 6)
+                            : filteredEvents;
                         const lastEvent =
-                          filteredEvents.length > 0 ? filteredEvents[filteredEvents.length - 1] : undefined;
+                          filteredEvents.length > 0
+                            ? filteredEvents[filteredEvents.length - 1]
+                            : undefined;
                         const filteredLabel =
                           filteredEvents.length !== events.length
                             ? `${filteredEvents.length}/${events.length}`
@@ -5553,11 +5738,17 @@ function HistoryTab(props: {
                               <span class="font-medium text-gray-800 dark:text-gray-200">
                                 {incident.alertType}
                               </span>
-                              <span class={`px-2 py-0.5 rounded ${levelClasses}`}>{incident.level}</span>
-                              <span class={`px-2 py-0.5 rounded ${statusClasses}`}>{statusLabel}</span>
+                              <span class={`px-2 py-0.5 rounded ${levelClasses}`}>
+                                {incident.level}
+                              </span>
+                              <span class={`px-2 py-0.5 rounded ${statusClasses}`}>
+                                {statusLabel}
+                              </span>
                               <span>opened {new Date(incident.openedAt).toLocaleString()}</span>
                               <Show when={incident.closedAt}>
-                                <span>closed {new Date(incident.closedAt as string).toLocaleString()}</span>
+                                <span>
+                                  closed {new Date(incident.closedAt as string).toLocaleString()}
+                                </span>
                               </Show>
                             </div>
                             <Show when={incident.message}>
@@ -5608,19 +5799,38 @@ function HistoryTab(props: {
                                           </span>
                                           <span>{new Date(event.timestamp).toLocaleString()}</span>
                                         </div>
-                                        <Show when={event.details && (event.details as { note?: string }).note}>
+                                        <Show
+                                          when={
+                                            event.details &&
+                                            (event.details as { note?: string }).note
+                                          }
+                                        >
                                           <p class="text-xs text-gray-700 dark:text-gray-300 mt-1">
                                             {(event.details as { note?: string }).note}
                                           </p>
                                         </Show>
-                                        <Show when={event.details && (event.details as { command?: string }).command}>
+                                        <Show
+                                          when={
+                                            event.details &&
+                                            (event.details as { command?: string }).command
+                                          }
+                                        >
                                           <p class="text-xs text-gray-700 dark:text-gray-300 mt-1 font-mono">
                                             {(event.details as { command?: string }).command}
                                           </p>
                                         </Show>
-                                        <Show when={event.details && (event.details as { output_excerpt?: string }).output_excerpt}>
+                                        <Show
+                                          when={
+                                            event.details &&
+                                            (event.details as { output_excerpt?: string })
+                                              .output_excerpt
+                                          }
+                                        >
                                           <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                            {(event.details as { output_excerpt?: string }).output_excerpt}
+                                            {
+                                              (event.details as { output_excerpt?: string })
+                                                .output_excerpt
+                                            }
                                           </p>
                                         </Show>
                                       </div>
@@ -5713,12 +5923,25 @@ function HistoryTab(props: {
                                 </span>
                                 <span class="text-[10px] font-medium text-slate-500 dark:text-slate-400">
                                   {(() => {
-                                    const alertCount = group.alerts.filter(a => a.source === 'alert').length;
-                                    const aiCount = group.alerts.filter(a => a.source === 'ai').length;
+                                    const alertCount = group.alerts.filter(
+                                      (a) => a.source === 'alert',
+                                    ).length;
+                                    const aiCount = group.alerts.filter(
+                                      (a) => a.source === 'ai',
+                                    ).length;
                                     const parts = [];
-                                    if (alertCount > 0) parts.push(`${alertCount} alert${alertCount === 1 ? '' : 's'}`);
-                                    if (aiCount > 0) parts.push(`${aiCount} patrol insight${aiCount === 1 ? '' : 's'}`);
-                                    return parts.join(', ') || `${group.alerts.length} item${group.alerts.length === 1 ? '' : 's'}`;
+                                    if (alertCount > 0)
+                                      parts.push(
+                                        `${alertCount} alert${alertCount === 1 ? '' : 's'}`,
+                                      );
+                                    if (aiCount > 0)
+                                      parts.push(
+                                        `${aiCount} patrol insight${aiCount === 1 ? '' : 's'}`,
+                                      );
+                                    return (
+                                      parts.join(', ') ||
+                                      `${group.alerts.length} item${group.alerts.length === 1 ? '' : 's'}`
+                                    );
                                   })()}
                                 </span>
                               </div>
@@ -5732,8 +5955,11 @@ function HistoryTab(props: {
                               return (
                                 <>
                                   <tr
-                                    class={`border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 ${alert.status === 'active' ? 'bg-red-50 dark:bg-red-900/10' : ''
-                                      }`}
+                                    class={`border-b border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 ${
+                                      alert.status === 'active'
+                                        ? 'bg-red-50 dark:bg-red-900/10'
+                                        : ''
+                                    }`}
                                   >
                                     {/* Timestamp */}
                                     <td class="p-1 sm:p-1.5 px-1 sm:px-2 text-gray-600 dark:text-gray-400 font-mono whitespace-nowrap">
@@ -5746,10 +5972,11 @@ function HistoryTab(props: {
                                     {/* Source */}
                                     <td class="p-1 sm:p-1.5 px-1 sm:px-2 text-center">
                                       <span
-                                        class={`text-[10px] px-1.5 py-0.5 rounded font-medium ${alert.source === 'ai'
-                                          ? 'bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300'
-                                          : 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300'
-                                          }`}
+                                        class={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                                          alert.source === 'ai'
+                                            ? 'bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300'
+                                            : 'bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300'
+                                        }`}
                                       >
                                         {alert.source === 'ai' ? 'Patrol' : 'Alert'}
                                       </span>
@@ -5763,16 +5990,17 @@ function HistoryTab(props: {
                                     {/* Type */}
                                     <td class="p-1 sm:p-1.5 px-1 sm:px-2">
                                       <span
-                                        class={`text-xs px-1 py-0.5 rounded ${alert.resourceType === 'VM'
-                                          ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
-                                          : alert.resourceType === 'CT'
-                                            ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300'
-                                            : alert.resourceType === 'Node'
-                                              ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
-                                              : alert.resourceType === 'Storage'
-                                                ? 'bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300'
-                                                : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                                          }`}
+                                        class={`text-xs px-1 py-0.5 rounded ${
+                                          alert.resourceType === 'VM'
+                                            ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
+                                            : alert.resourceType === 'CT'
+                                              ? 'bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300'
+                                              : alert.resourceType === 'Node'
+                                                ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300'
+                                                : alert.resourceType === 'Storage'
+                                                  ? 'bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300'
+                                                  : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                                        }`}
                                       >
                                         {alert.type}
                                       </span>
@@ -5781,10 +6009,11 @@ function HistoryTab(props: {
                                     {/* Severity */}
                                     <td class="p-1 sm:p-1.5 px-1 sm:px-2 text-center">
                                       <span
-                                        class={`text-xs px-2 py-0.5 rounded font-medium ${alert.level === 'critical'
-                                          ? 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300'
-                                          : 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300'
-                                          }`}
+                                        class={`text-xs px-2 py-0.5 rounded font-medium ${
+                                          alert.level === 'critical'
+                                            ? 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300'
+                                            : 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300'
+                                        }`}
                                       >
                                         {alert.level}
                                       </span>
@@ -5806,12 +6035,13 @@ function HistoryTab(props: {
                                     {/* Status */}
                                     <td class="p-1 sm:p-1.5 px-1 sm:px-2 text-center">
                                       <span
-                                        class={`text-xs px-2 py-0.5 rounded ${alert.status === 'active'
-                                          ? 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 font-medium'
-                                          : alert.status === 'acknowledged'
-                                            ? 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300'
-                                            : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
-                                          }`}
+                                        class={`text-xs px-2 py-0.5 rounded ${
+                                          alert.status === 'active'
+                                            ? 'bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300 font-medium'
+                                            : alert.status === 'acknowledged'
+                                              ? 'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-700 dark:text-yellow-300'
+                                              : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300'
+                                        }`}
                                       >
                                         {alert.status}
                                       </span>
@@ -5830,7 +6060,11 @@ function HistoryTab(props: {
                                             type="button"
                                             class="px-2 py-1 text-[10px] border rounded-md border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                                             onClick={() => {
-                                              void toggleIncidentTimeline(rowKey, alert.id, alert.startTime);
+                                              void toggleIncidentTimeline(
+                                                rowKey,
+                                                alert.id,
+                                                alert.startTime,
+                                              );
                                             }}
                                           >
                                             {expandedIncidents().has(rowKey) ? 'Hide' : 'Timeline'}
@@ -5842,13 +6076,22 @@ function HistoryTab(props: {
                                             class="px-2 py-1 text-[10px] border rounded-md border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
                                             title="View incidents for this resource"
                                             onClick={() => {
-                                              void openResourceIncidentPanel(alert.resourceId as string, alert.resourceName);
+                                              void openResourceIncidentPanel(
+                                                alert.resourceId as string,
+                                                alert.resourceName,
+                                              );
                                             }}
                                           >
                                             Resource
                                           </button>
                                         </Show>
-                                        <Show when={alert.source === 'alert' && (alert.status === 'active' || alert.status === 'acknowledged')}>
+                                        <Show
+                                          when={
+                                            alert.source === 'alert' &&
+                                            (alert.status === 'active' ||
+                                              alert.status === 'acknowledged')
+                                          }
+                                        >
                                           <InvestigateAlertButton
                                             alert={{
                                               id: alert.id,
@@ -5868,24 +6111,34 @@ function HistoryTab(props: {
                                             }}
                                             variant="icon"
                                             size="sm"
-                                            licenseLocked={!props.hasAIAlertsFeature() && !props.licenseLoading()}
+                                            licenseLocked={
+                                              !props.hasAIAlertsFeature() && !props.licenseLoading()
+                                            }
                                           />
                                         </Show>
                                       </div>
                                     </td>
                                   </tr>
-                                  <Show when={alert.source === 'alert' && expandedIncidents().has(rowKey)}>
+                                  <Show
+                                    when={
+                                      alert.source === 'alert' && expandedIncidents().has(rowKey)
+                                    }
+                                  >
                                     <tr class="bg-gray-50 dark:bg-gray-900/40 border-b border-gray-200 dark:border-gray-700">
                                       <td colspan="11" class="p-3">
                                         <Show when={incidentLoading()[rowKey]}>
-                                          <p class="text-xs text-gray-500 dark:text-gray-400">Loading timeline...</p>
+                                          <p class="text-xs text-gray-500 dark:text-gray-400">
+                                            Loading timeline...
+                                          </p>
                                         </Show>
                                         <Show when={!incidentLoading()[rowKey]}>
                                           <Show when={incidentTimelines()[rowKey]}>
                                             {(timeline) => (
                                               <div class="space-y-3">
                                                 <div class="flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
-                                                  <span class="font-medium text-gray-700 dark:text-gray-200">Incident</span>
+                                                  <span class="font-medium text-gray-700 dark:text-gray-200">
+                                                    Incident
+                                                  </span>
                                                   <span>{timeline().status}</span>
                                                   <Show when={timeline().acknowledged}>
                                                     <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
@@ -5893,21 +6146,36 @@ function HistoryTab(props: {
                                                     </span>
                                                   </Show>
                                                   <Show when={timeline().openedAt}>
-                                                    <span>opened {new Date(timeline().openedAt).toLocaleString()}</span>
+                                                    <span>
+                                                      opened{' '}
+                                                      {new Date(
+                                                        timeline().openedAt,
+                                                      ).toLocaleString()}
+                                                    </span>
                                                   </Show>
                                                   <Show when={timeline().closedAt}>
-                                                    <span>closed {new Date(timeline().closedAt as string).toLocaleString()}</span>
+                                                    <span>
+                                                      closed{' '}
+                                                      {new Date(
+                                                        timeline().closedAt as string,
+                                                      ).toLocaleString()}
+                                                    </span>
                                                   </Show>
                                                 </div>
                                                 {(() => {
                                                   const events = timeline().events || [];
-                                                  const filteredEvents = filterIncidentEvents(events, historyIncidentEventFilters());
+                                                  const filteredEvents = filterIncidentEvents(
+                                                    events,
+                                                    historyIncidentEventFilters(),
+                                                  );
                                                   return (
                                                     <>
                                                       <Show when={events.length > 0}>
                                                         <IncidentEventFilters
                                                           filters={historyIncidentEventFilters}
-                                                          setFilters={setHistoryIncidentEventFilters}
+                                                          setFilters={
+                                                            setHistoryIncidentEventFilters
+                                                          }
                                                         />
                                                       </Show>
                                                       <Show when={filteredEvents.length > 0}>
@@ -5919,21 +6187,70 @@ function HistoryTab(props: {
                                                                   <span class="font-medium text-gray-800 dark:text-gray-200">
                                                                     {event.summary}
                                                                   </span>
-                                                                  <span>{new Date(event.timestamp).toLocaleString()}</span>
+                                                                  <span>
+                                                                    {new Date(
+                                                                      event.timestamp,
+                                                                    ).toLocaleString()}
+                                                                  </span>
                                                                 </div>
-                                                                <Show when={event.details && (event.details as { note?: string }).note}>
+                                                                <Show
+                                                                  when={
+                                                                    event.details &&
+                                                                    (
+                                                                      event.details as {
+                                                                        note?: string;
+                                                                      }
+                                                                    ).note
+                                                                  }
+                                                                >
                                                                   <p class="text-xs text-gray-700 dark:text-gray-300 mt-1">
-                                                                    {(event.details as { note?: string }).note}
+                                                                    {
+                                                                      (
+                                                                        event.details as {
+                                                                          note?: string;
+                                                                        }
+                                                                      ).note
+                                                                    }
                                                                   </p>
                                                                 </Show>
-                                                                <Show when={event.details && (event.details as { command?: string }).command}>
+                                                                <Show
+                                                                  when={
+                                                                    event.details &&
+                                                                    (
+                                                                      event.details as {
+                                                                        command?: string;
+                                                                      }
+                                                                    ).command
+                                                                  }
+                                                                >
                                                                   <p class="text-xs text-gray-700 dark:text-gray-300 mt-1 font-mono">
-                                                                    {(event.details as { command?: string }).command}
+                                                                    {
+                                                                      (
+                                                                        event.details as {
+                                                                          command?: string;
+                                                                        }
+                                                                      ).command
+                                                                    }
                                                                   </p>
                                                                 </Show>
-                                                                <Show when={event.details && (event.details as { output_excerpt?: string }).output_excerpt}>
+                                                                <Show
+                                                                  when={
+                                                                    event.details &&
+                                                                    (
+                                                                      event.details as {
+                                                                        output_excerpt?: string;
+                                                                      }
+                                                                    ).output_excerpt
+                                                                  }
+                                                                >
                                                                   <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">
-                                                                    {(event.details as { output_excerpt?: string }).output_excerpt}
+                                                                    {
+                                                                      (
+                                                                        event.details as {
+                                                                          output_excerpt?: string;
+                                                                        }
+                                                                      ).output_excerpt
+                                                                    }
                                                                   </p>
                                                                 </Show>
                                                               </div>
@@ -5941,13 +6258,21 @@ function HistoryTab(props: {
                                                           </For>
                                                         </div>
                                                       </Show>
-                                                      <Show when={events.length > 0 && filteredEvents.length === 0}>
+                                                      <Show
+                                                        when={
+                                                          events.length > 0 &&
+                                                          filteredEvents.length === 0
+                                                        }
+                                                      >
                                                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                                                          No timeline events match the selected filters.
+                                                          No timeline events match the selected
+                                                          filters.
                                                         </p>
                                                       </Show>
                                                       <Show when={events.length === 0}>
-                                                        <p class="text-xs text-gray-500 dark:text-gray-400">No timeline events yet.</p>
+                                                        <p class="text-xs text-gray-500 dark:text-gray-400">
+                                                          No timeline events yet.
+                                                        </p>
                                                       </Show>
                                                     </>
                                                   );
@@ -5960,18 +6285,30 @@ function HistoryTab(props: {
                                                     value={incidentNoteDrafts()[rowKey] || ''}
                                                     onInput={(e) => {
                                                       const value = e.currentTarget.value;
-                                                      setIncidentNoteDrafts((prev) => ({ ...prev, [rowKey]: value }));
+                                                      setIncidentNoteDrafts((prev) => ({
+                                                        ...prev,
+                                                        [rowKey]: value,
+                                                      }));
                                                     }}
                                                   />
                                                   <div class="flex justify-end">
                                                     <button
                                                       class="px-3 py-1.5 text-xs font-medium border rounded-lg transition-all bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                                                      disabled={incidentNoteSaving().has(rowKey) || !(incidentNoteDrafts()[rowKey] || '').trim()}
+                                                      disabled={
+                                                        incidentNoteSaving().has(rowKey) ||
+                                                        !(incidentNoteDrafts()[rowKey] || '').trim()
+                                                      }
                                                       onClick={() => {
-                                                        void saveIncidentNote(rowKey, alert.id, alert.startTime);
+                                                        void saveIncidentNote(
+                                                          rowKey,
+                                                          alert.id,
+                                                          alert.startTime,
+                                                        );
                                                       }}
                                                     >
-                                                      {incidentNoteSaving().has(rowKey) ? 'Saving...' : 'Save Note'}
+                                                      {incidentNoteSaving().has(rowKey)
+                                                        ? 'Saving...'
+                                                        : 'Save Note'}
                                                     </button>
                                                   </div>
                                                 </div>
@@ -5979,7 +6316,9 @@ function HistoryTab(props: {
                                             )}
                                           </Show>
                                           <Show when={!incidentTimelines()[rowKey]}>
-                                            <p class="text-xs text-gray-500 dark:text-gray-400">No incident timeline available.</p>
+                                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                              No incident timeline available.
+                                            </p>
                                           </Show>
                                         </Show>
                                       </td>

@@ -36,7 +36,7 @@ export const ColumnPicker: Component<ColumnPickerProps> = (props) => {
   });
 
   // Count how many are hidden
-  const hiddenCount = () => props.columns.filter(c => props.isHidden(c.id)).length;
+  const hiddenCount = () => props.columns.filter((c) => props.isHidden(c.id)).length;
 
   return (
     <div ref={containerRef} class="relative">
@@ -44,14 +44,21 @@ export const ColumnPicker: Component<ColumnPickerProps> = (props) => {
         type="button"
         onClick={() => setIsOpen(!isOpen())}
         class={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg transition-all
-          ${isOpen()
-            ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
-            : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+          ${
+            isOpen()
+              ? 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300'
+              : 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
           }`}
         title="Choose which columns to display"
       >
         {/* Columns icon */}
-        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg
+          class="w-3.5 h-3.5"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16M15 4v16M4 9h16M4 15h16" />
         </svg>
         <span>Columns</span>
@@ -99,7 +106,9 @@ export const ColumnPicker: Component<ColumnPickerProps> = (props) => {
                              focus:ring-blue-500 focus:ring-offset-0
                              dark:border-gray-600 dark:bg-gray-700 dark:checked:bg-blue-600"
                     />
-                    <span class={`text-sm ${isChecked() ? 'text-gray-700 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}>
+                    <span
+                      class={`text-sm ${isChecked() ? 'text-gray-700 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}
+                    >
                       {col.label}
                     </span>
                     <Show when={col.priority !== 'essential'}>

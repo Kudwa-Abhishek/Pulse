@@ -49,7 +49,10 @@ const isTemperatureMonitoringEnabled = (
   globalEnabled: boolean,
 ): boolean => {
   // Check per-node setting first, fall back to global
-  if (node.temperatureMonitoringEnabled !== undefined && node.temperatureMonitoringEnabled !== null) {
+  if (
+    node.temperatureMonitoringEnabled !== undefined &&
+    node.temperatureMonitoringEnabled !== null
+  ) {
     return node.temperatureMonitoringEnabled;
   }
   return globalEnabled;
@@ -89,26 +92,40 @@ const resolvePveStatusMeta = (
   }
 };
 
-
 export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
   return (
     <Card padding="none" tone="glass" class="overflow-x-auto rounded-lg">
       <table class="min-w-[900px] divide-y divide-gray-200 dark:divide-gray-700 text-sm">
         <thead class="bg-gray-50 dark:bg-gray-800/70">
           <tr>
-            <th scope="col" class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Node
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Credentials
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Capabilities
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Status
             </th>
-            <th scope="col" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Actions
             </th>
           </tr>
@@ -150,22 +167,27 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                             <div class="flex flex-col gap-2">
                               <For each={clusterEndpoints()}>
                                 {(endpoint) => {
-                                  const pulseStatus = endpoint.PulseReachable === null || endpoint.PulseReachable === undefined
-                                    ? 'unknown'
-                                    : endpoint.PulseReachable
-                                      ? 'reachable'
-                                      : 'unreachable';
+                                  const pulseStatus =
+                                    endpoint.PulseReachable === null ||
+                                    endpoint.PulseReachable === undefined
+                                      ? 'unknown'
+                                      : endpoint.PulseReachable
+                                        ? 'reachable'
+                                        : 'unreachable';
 
-                                  const statusColor = endpoint.Online && pulseStatus === 'reachable'
-                                    ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-900/20 dark:text-green-300'
-                                    : pulseStatus === 'unreachable'
-                                      ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300'
-                                      : endpoint.Online
-                                        ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300'
-                                        : 'border-gray-200 bg-gray-100 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400';
+                                  const statusColor =
+                                    endpoint.Online && pulseStatus === 'reachable'
+                                      ? 'border-green-200 bg-green-50 text-green-700 dark:border-green-700 dark:bg-green-900/20 dark:text-green-300'
+                                      : pulseStatus === 'unreachable'
+                                        ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-300'
+                                        : endpoint.Online
+                                          ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-300'
+                                          : 'border-gray-200 bg-gray-100 text-gray-600 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400';
 
                                   return (
-                                    <div class={`rounded border px-3 py-2 text-[0.7rem] ${statusColor}`}>
+                                    <div
+                                      class={`rounded border px-3 py-2 text-[0.7rem] ${statusColor}`}
+                                    >
                                       <div class="flex items-center gap-2 mb-1">
                                         <span class="font-semibold">{endpoint.NodeName}</span>
                                         <span class="text-[0.65rem] opacity-75">{endpoint.IP}</span>
@@ -178,10 +200,18 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                                         <div class="flex items-center gap-1.5">
                                           <span class="w-16 font-medium">Pulse:</span>
                                           <span>
-                                            {pulseStatus === 'reachable' ? 'Reachable' : pulseStatus === 'unreachable' ? 'Unreachable' : 'Checking...'}
+                                            {pulseStatus === 'reachable'
+                                              ? 'Reachable'
+                                              : pulseStatus === 'unreachable'
+                                                ? 'Unreachable'
+                                                : 'Checking...'}
                                           </span>
                                         </div>
-                                        <Show when={pulseStatus === 'unreachable' && endpoint.PulseError}>
+                                        <Show
+                                          when={
+                                            pulseStatus === 'unreachable' && endpoint.PulseError
+                                          }
+                                        >
                                           <div class="mt-1 pt-1 border-t border-current/20">
                                             <span class="font-medium">Error: </span>
                                             <span class="opacity-80">{endpoint.PulseError}</span>
@@ -196,7 +226,14 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                           </Show>
                           <div class="flex items-center justify-between gap-2">
                             <p class="flex items-center gap-1 text-[0.7rem] text-gray-600 dark:text-gray-400">
-                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <svg
+                                width="14"
+                                height="14"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
                                 <path d="M5 12h14M12 5l7 7-7 7" />
                               </svg>
                               Automatic failover enabled
@@ -208,7 +245,14 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                                 class="flex items-center gap-1 px-2 py-1 text-[0.65rem] font-medium text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
                                 title="Re-detect cluster membership (use if nodes were added to the Proxmox cluster)"
                               >
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <svg
+                                  width="12"
+                                  height="12"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  stroke-width="2"
+                                >
                                   <polyline points="23 4 23 10 17 10"></polyline>
                                   <polyline points="1 20 1 14 7 14"></polyline>
                                   <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
@@ -246,11 +290,13 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                           VMs
                         </span>
                       )}
-                      {node.type === 'pve' && 'monitorContainers' in node && node.monitorContainers && (
-                        <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                          Containers
-                        </span>
-                      )}
+                      {node.type === 'pve' &&
+                        'monitorContainers' in node &&
+                        node.monitorContainers && (
+                          <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                            Containers
+                          </span>
+                        )}
                       {node.type === 'pve' && 'monitorStorage' in node && node.monitorStorage && (
                         <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
                           Storage
@@ -269,7 +315,10 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                           </span>
                         )}
                       {node.type === 'pve' &&
-                        isTemperatureMonitoringEnabled(node, props.globalTemperatureMonitoringEnabled ?? true) && (
+                        isTemperatureMonitoringEnabled(
+                          node,
+                          props.globalTemperatureMonitoringEnabled ?? true,
+                        ) && (
                           <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
                             Temperature
                           </span>
@@ -277,7 +326,9 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                     </div>
                   </td>
                   <td class="align-top px-3 py-3 whitespace-nowrap">
-                    <span class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}>
+                    <span
+                      class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}
+                    >
                       <span class={`h-2.5 w-2.5 rounded-full ${statusMeta().dotClass}`}></span>
                       {statusMeta().label}
                     </span>
@@ -290,7 +341,14 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Test connection"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                         </svg>
                       </button>
@@ -300,7 +358,14 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Edit node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
                           <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
@@ -311,7 +376,14 @@ export const PveNodesTable: Component<PveNodesTableProps> = (props) => {
                         class="p-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                         title="Delete node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
                         </svg>
@@ -377,19 +449,34 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
       <table class="min-w-[900px] divide-y divide-gray-200 dark:divide-gray-700 text-sm">
         <thead class="bg-gray-50 dark:bg-gray-800/70">
           <tr>
-            <th scope="col" class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Node
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Credentials
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Capabilities
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Status
             </th>
-            <th scope="col" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Actions
             </th>
           </tr>
@@ -435,11 +522,13 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                   </td>
                   <td class="align-top px-3 py-3">
                     <div class="flex flex-wrap gap-1">
-                      {node.type === 'pbs' && 'monitorDatastores' in node && node.monitorDatastores && (
-                        <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                          Datastores
-                        </span>
-                      )}
+                      {node.type === 'pbs' &&
+                        'monitorDatastores' in node &&
+                        node.monitorDatastores && (
+                          <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                            Datastores
+                          </span>
+                        )}
                       {node.type === 'pbs' && 'monitorSyncJobs' in node && node.monitorSyncJobs && (
                         <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
                           Sync Jobs
@@ -452,20 +541,26 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                             Verify Jobs
                           </span>
                         )}
-                      {node.type === 'pbs' && 'monitorPruneJobs' in node && node.monitorPruneJobs && (
-                        <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
-                          Prune Jobs
-                        </span>
-                      )}
+                      {node.type === 'pbs' &&
+                        'monitorPruneJobs' in node &&
+                        node.monitorPruneJobs && (
+                          <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
+                            Prune Jobs
+                          </span>
+                        )}
                       {node.type === 'pbs' &&
                         'monitorGarbageJobs' in node &&
-                        (node as NodeConfig & { monitorGarbageJobs?: boolean }).monitorGarbageJobs && (
+                        (node as NodeConfig & { monitorGarbageJobs?: boolean })
+                          .monitorGarbageJobs && (
                           <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
                             Garbage Collection
                           </span>
                         )}
                       {node.type === 'pbs' &&
-                        isTemperatureMonitoringEnabled(node, props.globalTemperatureMonitoringEnabled ?? true) && (
+                        isTemperatureMonitoringEnabled(
+                          node,
+                          props.globalTemperatureMonitoringEnabled ?? true,
+                        ) && (
                           <span class="text-xs px-2 py-1 bg-green-100 dark:bg-green-900 text-green-700 dark:text-green-300 rounded">
                             Temperature
                           </span>
@@ -473,7 +568,9 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                     </div>
                   </td>
                   <td class="align-top px-3 py-3 whitespace-nowrap">
-                    <span class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}>
+                    <span
+                      class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}
+                    >
                       <span class={`h-2.5 w-2.5 rounded-full ${statusMeta().dotClass}`}></span>
                       {statusMeta().label}
                     </span>
@@ -486,7 +583,14 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Test connection"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                         </svg>
                       </button>
@@ -496,7 +600,14 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Edit node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
                           <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
@@ -507,7 +618,14 @@ export const PbsNodesTable: Component<PbsNodesTableProps> = (props) => {
                         class="p-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                         title="Delete node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
                         </svg>
@@ -573,19 +691,34 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
       <table class="min-w-[900px] divide-y divide-gray-200 dark:divide-gray-700 text-sm">
         <thead class="bg-gray-50 dark:bg-gray-800/70">
           <tr>
-            <th scope="col" class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="py-2 pl-4 pr-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Node
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Credentials
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Capabilities
             </th>
-            <th scope="col" class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Status
             </th>
-            <th scope="col" class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+            <th
+              scope="col"
+              class="px-3 py-2 text-right text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400"
+            >
               Actions
             </th>
           </tr>
@@ -644,13 +777,15 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
                           </span>
                         )}
                       {node.type === 'pmg' &&
-                        (node as NodeConfig & { monitorQuarantine?: boolean }).monitorQuarantine && (
+                        (node as NodeConfig & { monitorQuarantine?: boolean })
+                          .monitorQuarantine && (
                           <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
                             Quarantine
                           </span>
                         )}
                       {node.type === 'pmg' &&
-                        (node as NodeConfig & { monitorDomainStats?: boolean }).monitorDomainStats && (
+                        (node as NodeConfig & { monitorDomainStats?: boolean })
+                          .monitorDomainStats && (
                           <span class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded">
                             Domain stats
                           </span>
@@ -658,7 +793,9 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
                     </div>
                   </td>
                   <td class="align-top px-3 py-3 whitespace-nowrap">
-                    <span class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}>
+                    <span
+                      class={`inline-flex items-center gap-2 text-xs font-medium ${statusMeta().labelClass}`}
+                    >
                       <span class={`h-2.5 w-2.5 rounded-full ${statusMeta().dotClass}`}></span>
                       {statusMeta().label}
                     </span>
@@ -671,7 +808,14 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Test connection"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
                         </svg>
                       </button>
@@ -681,7 +825,14 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
                         class="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                         title="Edit node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"></path>
                           <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"></path>
                         </svg>
@@ -692,7 +843,14 @@ export const PmgNodesTable: Component<PmgNodesTableProps> = (props) => {
                         class="p-2 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300"
                         title="Delete node"
                       >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                        >
                           <polyline points="3 6 5 6 21 6"></polyline>
                           <path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path>
                         </svg>

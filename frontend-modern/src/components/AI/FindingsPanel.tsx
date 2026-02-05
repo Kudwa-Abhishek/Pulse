@@ -17,7 +17,12 @@ import { aiIntelligenceStore, type UnifiedFinding } from '@/stores/aiIntelligenc
 import { notificationStore } from '@/stores/notifications';
 import { aiChatStore } from '@/stores/aiChat';
 import { InvestigationSection, ApprovalSection } from '@/components/patrol';
-import { investigationStatusLabels, investigationOutcomeLabels, investigationOutcomeColors, type InvestigationStatus } from '@/api/patrol';
+import {
+  investigationStatusLabels,
+  investigationOutcomeLabels,
+  investigationOutcomeColors,
+  type InvestigationStatus,
+} from '@/api/patrol';
 import { AIAPI, type RemediationPlan } from '@/api/ai';
 
 // Severity priority for sorting (lower number = higher priority)
@@ -30,12 +35,12 @@ const severityOrder: Record<string, number> = {
 
 // Source display names
 const sourceLabels: Record<string, string> = {
-  'threshold': 'Alert',
+  threshold: 'Alert',
   'ai-patrol': 'Pulse Patrol',
-  'anomaly': 'Anomaly',
+  anomaly: 'Anomaly',
   'ai-chat': 'Pulse Assistant',
-  'correlation': 'Correlation',
-  'forecast': 'Forecast',
+  correlation: 'Correlation',
+  forecast: 'Forecast',
 };
 
 // Severity badge colors
@@ -48,12 +53,12 @@ const severityColors: Record<string, string> = {
 
 // Source badge colors
 const sourceColors: Record<string, string> = {
-  'threshold': 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
+  threshold: 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300',
   'ai-patrol': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
-  'anomaly': 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
+  anomaly: 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300',
   'ai-chat': 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-300',
-  'correlation': 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
-  'forecast': 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
+  correlation: 'bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300',
+  forecast: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300',
 };
 
 // Investigation status badge colors
@@ -83,7 +88,9 @@ interface FindingsPanelProps {
 
 export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
   const location = useLocation();
-  const [filter, setFilter] = createSignal<'all' | 'active' | 'resolved' | 'approvals' | 'attention'>(props.filterOverride ?? 'active');
+  const [filter, setFilter] = createSignal<
+    'all' | 'active' | 'resolved' | 'approvals' | 'attention'
+  >(props.filterOverride ?? 'active');
   const [sortBy, setSortBy] = createSignal<'severity' | 'time'>('severity');
   const [expandedId, setExpandedId] = createSignal<string | null>(null);
   const [actionLoading, setActionLoading] = createSignal<string | null>(null);
@@ -91,7 +98,9 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
   const [editingNoteId, setEditingNoteId] = createSignal<string | null>(null);
   const [noteText, setNoteText] = createSignal('');
   const [dismissingId, setDismissingId] = createSignal<string | null>(null);
-  const [dismissReason, setDismissReason] = createSignal<'not_an_issue' | 'expected_behavior' | 'will_fix_later'>('will_fix_later');
+  const [dismissReason, setDismissReason] = createSignal<
+    'not_an_issue' | 'expected_behavior' | 'will_fix_later'
+  >('will_fix_later');
   const [dismissNote, setDismissNote] = createSignal('');
 
   // Legacy remediation plans (generic plans without real execution)
@@ -113,7 +122,9 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
       if (result.status === 'success') {
         notificationStore.success('Remediation executed successfully');
       } else if (result.status === 'partial') {
-        notificationStore.success(`Remediation partially completed: ${result.steps_completed} steps`);
+        notificationStore.success(
+          `Remediation partially completed: ${result.steps_completed} steps`,
+        );
       } else {
         notificationStore.error(result.error || 'Remediation execution failed');
       }
@@ -129,7 +140,7 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
 
   const handleDismissPlan = async (plan: RemediationPlan, e: Event) => {
     e.stopPropagation();
-    setRemediationPlans(prev => prev.filter(p => p.id !== plan.id));
+    setRemediationPlans((prev) => prev.filter((p) => p.id !== plan.id));
     notificationStore.success('Remediation plan dismissed');
   };
 
@@ -148,7 +159,7 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
     // Fetch legacy remediation plans
     AIAPI.getRemediationPlans()
       .then((response: { plans: RemediationPlan[] }) => setRemediationPlans(response.plans))
-      .catch(() => { }); // Silently ignore errors
+      .catch(() => {}); // Silently ignore errors
   });
 
   createEffect(() => {
@@ -173,26 +184,30 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
 
     // Filter by resource if specified
     if (props.resourceId) {
-      findings = findings.filter(f => f.resourceId === props.resourceId);
+      findings = findings.filter((f) => f.resourceId === props.resourceId);
     }
 
     // Filter by status
     if (filter() === 'active') {
-      findings = findings.filter(f => f.status === 'active');
+      findings = findings.filter((f) => f.status === 'active');
     } else if (filter() === 'resolved') {
-      findings = findings.filter(f => f.status === 'resolved' || f.status === 'dismissed' || f.status === 'snoozed');
+      findings = findings.filter(
+        (f) => f.status === 'resolved' || f.status === 'dismissed' || f.status === 'snoozed',
+      );
     } else if (filter() === 'attention') {
-      const attentionIds = new Set(aiIntelligenceStore.findingsNeedingAttention.map(f => f.id));
-      findings = findings.filter(f => attentionIds.has(f.id));
+      const attentionIds = new Set(aiIntelligenceStore.findingsNeedingAttention.map((f) => f.id));
+      findings = findings.filter((f) => attentionIds.has(f.id));
     } else if (filter() === 'approvals') {
-      const approvalFindingIds = new Set(aiIntelligenceStore.findingsWithPendingApprovals.map(f => f.id));
-      findings = findings.filter(f => approvalFindingIds.has(f.id));
+      const approvalFindingIds = new Set(
+        aiIntelligenceStore.findingsWithPendingApprovals.map((f) => f.id),
+      );
+      findings = findings.filter((f) => approvalFindingIds.has(f.id));
     }
 
     // Filter by specific finding IDs if provided
     if (props.filterFindingIds && props.filterFindingIds.length > 0) {
       const idSet = new Set(props.filterFindingIds);
-      findings = findings.filter(f => idSet.has(f.id));
+      findings = findings.filter((f) => idSet.has(f.id));
     }
 
     // Outcome priority: findings needing attention sort first
@@ -208,8 +223,14 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
     // Sort
     findings.sort((a, b) => {
       // Active findings with actionable outcomes sort above others
-      const aOutcome = (a.status === 'active' && a.investigationOutcome) ? (outcomeOrder[a.investigationOutcome] ?? 3) : 3;
-      const bOutcome = (b.status === 'active' && b.investigationOutcome) ? (outcomeOrder[b.investigationOutcome] ?? 3) : 3;
+      const aOutcome =
+        a.status === 'active' && a.investigationOutcome
+          ? (outcomeOrder[a.investigationOutcome] ?? 3)
+          : 3;
+      const bOutcome =
+        b.status === 'active' && b.investigationOutcome
+          ? (outcomeOrder[b.investigationOutcome] ?? 3)
+          : 3;
       if (aOutcome !== bOutcome) return aOutcome - bOutcome;
 
       if (sortBy() === 'severity') {
@@ -236,7 +257,7 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
 
   // Filter to only show Patrol findings (exclude threshold alerts)
   const patrolFindings = createMemo(() =>
-    filteredFindings().filter(f => f.source !== 'threshold' && !f.isThreshold && !f.alertId)
+    filteredFindings().filter((f) => f.source !== 'threshold' && !f.isThreshold && !f.alertId),
   );
 
   const isOutOfScope = (finding: UnifiedFinding): boolean => {
@@ -290,7 +311,11 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
     }
   };
 
-  const handleStartDismiss = (finding: UnifiedFinding, reason: 'not_an_issue' | 'expected_behavior' | 'will_fix_later', e: Event) => {
+  const handleStartDismiss = (
+    finding: UnifiedFinding,
+    reason: 'not_an_issue' | 'expected_behavior' | 'will_fix_later',
+    e: Event,
+  ) => {
     e.stopPropagation();
     setDismissReason(reason);
     setDismissNote('');
@@ -455,12 +480,13 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
   const renderFindingItem = (finding: UnifiedFinding, showSourceBadge: boolean = false) => (
     <div
       id={`finding-${finding.id}`}
-      class={`p-3 cursor-pointer transition-colors ${finding.status === 'active'
-        ? finding.acknowledgedAt
-          ? 'opacity-60 hover:opacity-80 bg-gray-50/30 dark:bg-gray-800/20'
-          : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
-        : 'opacity-60 bg-gray-50/50 dark:bg-gray-800/30 hover:opacity-80'
-        }`}
+      class={`p-3 cursor-pointer transition-colors ${
+        finding.status === 'active'
+          ? finding.acknowledgedAt
+            ? 'opacity-60 hover:opacity-80 bg-gray-50/30 dark:bg-gray-800/20'
+            : 'hover:bg-gray-50 dark:hover:bg-gray-800/50'
+          : 'opacity-60 bg-gray-50/50 dark:bg-gray-800/30 hover:opacity-80'
+      }`}
       onClick={() => {
         if (expandedId() === finding.id) {
           setExpandedId(null);
@@ -476,30 +502,43 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
           <div class="flex items-center gap-2 flex-wrap">
             {/* Status badge for non-active findings */}
             <Show when={finding.status !== 'active'}>
-              <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${finding.status === 'resolved'
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                : finding.status === 'snoozed'
-                  ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
-                  : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300'
-                }`}>
-                {finding.status === 'resolved' ? 'Resolved' : finding.status === 'snoozed' ? 'Snoozed' : 'Dismissed'}
+              <span
+                class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                  finding.status === 'resolved'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                    : finding.status === 'snoozed'
+                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                      : 'bg-gray-200 text-gray-600 dark:bg-gray-600 dark:text-gray-300'
+                }`}
+              >
+                {finding.status === 'resolved'
+                  ? 'Resolved'
+                  : finding.status === 'snoozed'
+                    ? 'Snoozed'
+                    : 'Dismissed'}
               </span>
             </Show>
             {/* Source badge - only show when requested */}
             <Show when={showSourceBadge}>
-              <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${sourceColors[finding.source] || sourceColors['ai-patrol']}`}>
+              <span
+                class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${sourceColors[finding.source] || sourceColors['ai-patrol']}`}
+              >
                 {sourceLabels[finding.source] || finding.source}
               </span>
             </Show>
             {/* Severity badge */}
-            <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded uppercase ${severityColors[finding.severity]}`}>
+            <span
+              class={`px-1.5 py-0.5 text-[10px] font-medium rounded uppercase ${severityColors[finding.severity]}`}
+            >
               {finding.severity}
             </span>
             {/* Alert-triggered badge */}
             <Show when={finding.alertId}>
               <span
                 class="px-1.5 py-0.5 text-[10px] font-medium rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300"
-                title={finding.alertType ? `Alert: ${finding.alertType}` : `Alert ID: ${finding.alertId}`}
+                title={
+                  finding.alertType ? `Alert: ${finding.alertType}` : `Alert ID: ${finding.alertId}`
+                }
               >
                 Alert-triggered
               </span>
@@ -518,28 +557,55 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               </span>
             </Show>
             {/* Investigation status badge — only when no outcome badge will show */}
-            <Show when={finding.investigationStatus && !(finding.investigationOutcome && finding.investigationStatus !== 'running' && finding.investigationStatus !== 'pending')}>
+            <Show
+              when={
+                finding.investigationStatus &&
+                !(
+                  finding.investigationOutcome &&
+                  finding.investigationStatus !== 'running' &&
+                  finding.investigationStatus !== 'pending'
+                )
+              }
+            >
               <span
                 class={`px-1.5 py-0.5 text-[10px] font-medium rounded flex items-center gap-1 ${investigationStatusColors[finding.investigationStatus!]}`}
                 title={`Investigation: ${investigationStatusLabels[finding.investigationStatus!]}`}
               >
-                <Show when={finding.investigationStatus === 'running' || finding.investigationStatus === 'pending'}>
-                  <span class={`h-2 w-2 rounded-full ${finding.investigationStatus === 'running' ? 'border border-current border-t-transparent animate-spin' : 'bg-current animate-pulse'}`} />
+                <Show
+                  when={
+                    finding.investigationStatus === 'running' ||
+                    finding.investigationStatus === 'pending'
+                  }
+                >
+                  <span
+                    class={`h-2 w-2 rounded-full ${finding.investigationStatus === 'running' ? 'border border-current border-t-transparent animate-spin' : 'bg-current animate-pulse'}`}
+                  />
                 </Show>
                 {investigationStatusLabels[finding.investigationStatus!]}
               </span>
             </Show>
             {/* Investigation outcome badge — replaces status badge when outcome is known */}
-            <Show when={finding.investigationOutcome && finding.investigationStatus !== 'running' && finding.investigationStatus !== 'pending'}>
-              <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${investigationOutcomeColors[finding.investigationOutcome!] || 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}`}>
+            <Show
+              when={
+                finding.investigationOutcome &&
+                finding.investigationStatus !== 'running' &&
+                finding.investigationStatus !== 'pending'
+              }
+            >
+              <span
+                class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${investigationOutcomeColors[finding.investigationOutcome!] || 'bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400'}`}
+              >
                 {investigationOutcomeLabels[finding.investigationOutcome!]}
               </span>
             </Show>
             {/* Title */}
-            <span class={`font-medium text-sm truncate ${finding.status === 'active'
-              ? 'text-gray-900 dark:text-gray-100'
-              : 'text-gray-500 dark:text-gray-400'
-              }`}>
+            <span
+              class={`font-medium text-sm truncate ${
+                finding.status === 'active'
+                  ? 'text-gray-900 dark:text-gray-100'
+                  : 'text-gray-500 dark:text-gray-400'
+              }`}
+            >
               {finding.title}
             </span>
           </div>
@@ -585,7 +651,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
                 disabled={actionLoading() === finding.id}
               >
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4"
+                  />
                 </svg>
               </button>
             </Show>
@@ -597,7 +668,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               disabled={actionLoading() === finding.id}
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
               </svg>
             </button>
             <button
@@ -608,7 +684,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               disabled={actionLoading() === finding.id}
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </Show>
@@ -619,15 +700,18 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M19 9l-7 7-7-7"
+            />
           </svg>
         </div>
       </div>
 
       {/* Expanded content */}
-      <Show when={expandedId() === finding.id}>
-        {renderExpandedContent(finding)}
-      </Show>
+      <Show when={expandedId() === finding.id}>{renderExpandedContent(finding)}</Show>
     </div>
   );
 
@@ -636,12 +720,11 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
     <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
       <Show when={finding.alertId}>
         <div class="text-xs text-amber-700 dark:text-amber-300 mb-2">
-          Triggered by alert{finding.alertType ? ` (${finding.alertType})` : ''} • ID {finding.alertId}
+          Triggered by alert{finding.alertType ? ` (${finding.alertType})` : ''} • ID{' '}
+          {finding.alertId}
         </div>
       </Show>
-      <p class="text-sm text-gray-600 dark:text-gray-400">
-        {finding.description}
-      </p>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{finding.description}</p>
       <Show when={finding.recommendation}>
         <p class="text-sm text-gray-700 dark:text-gray-300 mt-2">
           <span class="font-medium">Recommendation:</span> {finding.recommendation}
@@ -650,7 +733,10 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
 
       {/* User note display / editor */}
       <Show when={editingNoteId() === finding.id}>
-        <div class="mt-3 p-2 rounded border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20" onClick={(e) => e.stopPropagation()}>
+        <div
+          class="mt-3 p-2 rounded border border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-900/20"
+          onClick={(e) => e.stopPropagation()}
+        >
           <textarea
             class="w-full text-sm rounded border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-2 py-1.5 resize-none focus:outline-none focus:ring-1 focus:ring-blue-500"
             rows={3}
@@ -679,8 +765,18 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
       </Show>
       <Show when={editingNoteId() !== finding.id && finding.userNote}>
         <div class="mt-3 p-2 rounded border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/50 flex items-start gap-2">
-          <svg class="w-4 h-4 text-gray-400 dark:text-gray-500 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+          <svg
+            class="w-4 h-4 text-gray-400 dark:text-gray-500 mt-0.5 flex-shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
+            />
           </svg>
           <p class="text-sm text-gray-600 dark:text-gray-400 flex-1">{finding.userNote}</p>
           <button
@@ -690,7 +786,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             title="Edit note"
           >
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
+              />
             </svg>
           </button>
         </div>
@@ -705,7 +806,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             class="px-2 py-1 rounded border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-1"
           >
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"
+              />
             </svg>
             Add Note
           </button>
@@ -716,7 +822,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
           class="px-2 py-1 rounded border border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 flex items-center gap-1"
         >
           <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+            />
           </svg>
           Discuss with Assistant
         </button>
@@ -836,13 +947,16 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
       </Show>
 
       {/* Inline Approval Section (replaces manual approval JSX) */}
-      <Show when={finding.status === 'active' && (
-        finding.investigationOutcome === 'fix_queued' ||
-        finding.investigationOutcome === 'fix_executed' ||
-        finding.investigationOutcome === 'fix_failed' ||
-        finding.investigationOutcome === 'fix_verified' ||
-        finding.investigationOutcome === 'fix_verification_failed'
-      )}>
+      <Show
+        when={
+          finding.status === 'active' &&
+          (finding.investigationOutcome === 'fix_queued' ||
+            finding.investigationOutcome === 'fix_executed' ||
+            finding.investigationOutcome === 'fix_failed' ||
+            finding.investigationOutcome === 'fix_verified' ||
+            finding.investigationOutcome === 'fix_verification_failed')
+        }
+      >
         <ApprovalSection
           findingId={finding.id}
           investigationOutcome={finding.investigationOutcome}
@@ -854,26 +968,56 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
       </Show>
 
       {/* Legacy Remediation Plan - only shown if no investigation fix exists */}
-      <Show when={finding.status === 'active' && !finding.investigationOutcome && plansByFindingId().get(finding.id)}>
+      <Show
+        when={
+          finding.status === 'active' &&
+          !finding.investigationOutcome &&
+          plansByFindingId().get(finding.id)
+        }
+      >
         {(plan) => (
           <div class="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
             <div class="flex items-center gap-2 mb-2">
-              <svg class="w-4 h-4 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              <svg
+                class="w-4 h-4 text-green-600 dark:text-green-400"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"
+                />
               </svg>
-              <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Remediation Plan</span>
-              <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${plan().risk_level === 'high' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' :
-                plan().risk_level === 'medium' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
-                  'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
-                }`}>
+              <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                Remediation Plan
+              </span>
+              <span
+                class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                  plan().risk_level === 'high'
+                    ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                    : plan().risk_level === 'medium'
+                      ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                      : 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                }`}
+              >
                 {plan().risk_level} risk
               </span>
-              <span class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${plan().status === 'completed' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' :
-                plan().status === 'approved' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' :
-                  plan().status === 'executing' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' :
-                    plan().status === 'failed' ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300' :
-                      'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
-                }`}>
+              <span
+                class={`px-1.5 py-0.5 text-[10px] font-medium rounded ${
+                  plan().status === 'completed'
+                    ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                    : plan().status === 'approved'
+                      ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300'
+                      : plan().status === 'executing'
+                        ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                        : plan().status === 'failed'
+                          ? 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                          : 'bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400'
+                }`}
+              >
                 {plan().status}
               </span>
             </div>
@@ -903,7 +1047,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
                   </Show>
                   <Show when={planActionLoading() !== plan().id}>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M5 13l4 4L19 7"
+                      />
                     </svg>
                   </Show>
                   Approve & Execute
@@ -929,7 +1078,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             <Show when={plan().status === 'completed'}>
               <div class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 text-green-600 dark:text-green-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <span class="text-xs font-medium">Remediation completed successfully</span>
               </div>
@@ -938,7 +1092,12 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             <Show when={plan().status === 'failed'}>
               <div class="flex items-center gap-2 mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 text-red-600 dark:text-red-400">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
                 </svg>
                 <span class="text-xs font-medium">Remediation failed</span>
               </div>
@@ -958,30 +1117,33 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
             <button
               type="button"
               onClick={() => setFilter('active')}
-              class={`px-2 py-1 rounded-l border ${filter() === 'active'
-                ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                }`}
+              class={`px-2 py-1 rounded-l border ${
+                filter() === 'active'
+                  ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
             >
               Active
             </button>
             <button
               type="button"
               onClick={() => setFilter('all')}
-              class={`px-2 py-1 border-t border-b ${filter() === 'all'
-                ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                }`}
+              class={`px-2 py-1 border-t border-b ${
+                filter() === 'all'
+                  ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+              }`}
             >
               All
             </button>
             <button
               type="button"
               onClick={() => setFilter('resolved')}
-              class={`px-2 py-1 border ${filter() === 'resolved'
-                ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
-                : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                } ${aiIntelligenceStore.needsAttentionCount > 0 || aiIntelligenceStore.pendingApprovalCount > 0 ? '' : 'rounded-r'}`}
+              class={`px-2 py-1 border ${
+                filter() === 'resolved'
+                  ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border-blue-300 dark:border-blue-700'
+                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+              } ${aiIntelligenceStore.needsAttentionCount > 0 || aiIntelligenceStore.pendingApprovalCount > 0 ? '' : 'rounded-r'}`}
             >
               Resolved
             </button>
@@ -989,10 +1151,11 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               <button
                 type="button"
                 onClick={() => setFilter('attention')}
-                class={`px-2 py-1 border ${filter() === 'attention'
-                  ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  } ${aiIntelligenceStore.pendingApprovalCount > 0 ? '' : 'rounded-r'}`}
+                class={`px-2 py-1 border ${
+                  filter() === 'attention'
+                    ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                    : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                } ${aiIntelligenceStore.pendingApprovalCount > 0 ? '' : 'rounded-r'}`}
               >
                 Needs Attention ({aiIntelligenceStore.needsAttentionCount})
               </button>
@@ -1001,10 +1164,11 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               <button
                 type="button"
                 onClick={() => setFilter('approvals')}
-                class={`px-2 py-1 rounded-r border ${filter() === 'approvals'
-                  ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                  : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  }`}
+                class={`px-2 py-1 rounded-r border ${
+                  filter() === 'approvals'
+                    ? 'bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                    : 'border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700'
+                }`}
               >
                 Approvals ({aiIntelligenceStore.pendingApprovalCount})
               </button>
@@ -1042,10 +1206,22 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
           <div class="bg-blue-50 dark:bg-blue-900/20 px-4 py-3 border-b border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <svg class="w-5 h-5 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                <svg
+                  class="w-5 h-5 text-blue-600 dark:text-blue-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                  />
                 </svg>
-                <span class="font-medium text-gray-900 dark:text-gray-100">Pulse Patrol Findings</span>
+                <span class="font-medium text-gray-900 dark:text-gray-100">
+                  Pulse Patrol Findings
+                </span>
                 <Show when={patrolFindings().length > 0}>
                   <span class="px-2 py-0.5 text-xs font-medium bg-blue-200 dark:bg-blue-700 text-blue-800 dark:text-blue-200 rounded-full">
                     {patrolFindings().length}
@@ -1061,8 +1237,18 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
               <div class="p-6 text-sm text-gray-500 dark:text-gray-400 text-center">
                 <Show when={filter() === 'active'}>
                   <div class="flex flex-col items-center gap-3">
-                    <svg class="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    <svg
+                      class="w-10 h-10 text-green-500"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                      />
                     </svg>
                     <div>
                       <p class="font-medium text-gray-700 dark:text-gray-300">No active findings</p>
@@ -1073,24 +1259,58 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
                         <div class="flex items-center justify-center gap-4 text-xs">
                           <Show when={props.lastPatrolAt}>
                             <div class="flex items-center gap-1.5">
-                              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                              <svg
+                                class="w-3.5 h-3.5 text-gray-400"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
                               </svg>
                               <span>Last: {formatTime(props.lastPatrolAt!)}</span>
                             </div>
                           </Show>
                           <Show when={props.nextPatrolAt}>
                             <div class="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
-                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                              <svg
+                                class="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M13 10V3L4 14h7v7l9-11h-7z"
+                                />
                               </svg>
                               <span>Next: {formatTime(props.nextPatrolAt!)}</span>
                             </div>
                           </Show>
-                          <Show when={!props.nextPatrolAt && !props.lastPatrolAt && props.patrolIntervalMs}>
+                          <Show
+                            when={
+                              !props.nextPatrolAt && !props.lastPatrolAt && props.patrolIntervalMs
+                            }
+                          >
                             <div class="flex items-center gap-1.5 text-gray-500 dark:text-gray-400">
-                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                              <svg
+                                class="w-3.5 h-3.5"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  stroke-width="2"
+                                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                                />
                               </svg>
                               <span>Runs every {formatInterval(props.patrolIntervalMs!)}</span>
                             </div>
@@ -1100,20 +1320,18 @@ export const FindingsPanel: Component<FindingsPanelProps> = (props) => {
                     </Show>
                   </div>
                 </Show>
-                <Show when={filter() === 'attention'}>
-                  No findings need attention right now.
-                </Show>
-                <Show when={filter() === 'approvals'}>
-                  No pending approvals.
-                </Show>
-                <Show when={filter() !== 'active' && filter() !== 'attention' && filter() !== 'approvals'}>
+                <Show when={filter() === 'attention'}>No findings need attention right now.</Show>
+                <Show when={filter() === 'approvals'}>No pending approvals.</Show>
+                <Show
+                  when={
+                    filter() !== 'active' && filter() !== 'attention' && filter() !== 'approvals'
+                  }
+                >
                   No Patrol findings to display
                 </Show>
               </div>
             </Show>
-            <For each={patrolFindings()}>
-              {(finding) => renderFindingItem(finding, false)}
-            </For>
+            <For each={patrolFindings()}>{(finding) => renderFindingItem(finding, false)}</For>
           </div>
         </Card>
       </Show>

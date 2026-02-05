@@ -110,8 +110,18 @@ export const SecurityOverviewPanel: Component<SecurityOverviewPanelProps> = (pro
                   href={props.securityStatus()?.proxyAuthLogoutURL}
                   class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-blue-300 dark:border-blue-600 bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-200 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-colors"
                 >
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  <svg
+                    class="w-4 h-4"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                    />
                   </svg>
                   Proxy Logout
                 </a>
@@ -141,7 +151,9 @@ export const SecurityOverviewPanel: Component<SecurityOverviewPanelProps> = (pro
               <Info class="w-4 h-4 text-gray-500 dark:text-gray-400" />
             </div>
             <div class="text-xs text-gray-600 dark:text-gray-400">
-              <p class="font-medium text-gray-700 dark:text-gray-300 mb-1">Security Best Practices</p>
+              <p class="font-medium text-gray-700 dark:text-gray-300 mb-1">
+                Security Best Practices
+              </p>
               <ul class="space-y-0.5 list-disc list-inside">
                 <li>Enable HTTPS via a reverse proxy for encrypted connections</li>
                 <li>Use strong, unique passwords and rotate credentials regularly</li>

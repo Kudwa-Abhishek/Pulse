@@ -50,4 +50,3 @@ export function scheduleSparkline(draw: () => void): () => void {
     pending.delete(draw);
   };
 }
-

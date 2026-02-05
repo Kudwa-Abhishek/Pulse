@@ -1,6 +1,6 @@
 /**
  * System Settings Store
- * 
+ *
  * Provides reactive access to server-wide system settings.
  * Used to control features like Docker update buttons based on server configuration.
  */
@@ -21,11 +21,11 @@ const [systemSettingsLoaded, setSystemSettingsLoaded] = createSignal(false);
  * Call this after you've already fetched system settings (e.g., for theme loading).
  */
 export function updateSystemSettingsFromResponse(settings: SystemConfig): void {
-    setDisableDockerUpdateActions(settings.disableDockerUpdateActions ?? false);
-    setSystemSettingsLoaded(true);
-    logger.debug('System settings updated from response', {
-        disableDockerUpdateActions: settings.disableDockerUpdateActions
-    });
+  setDisableDockerUpdateActions(settings.disableDockerUpdateActions ?? false);
+  setSystemSettingsLoaded(true);
+  logger.debug('System settings updated from response', {
+    disableDockerUpdateActions: settings.disableDockerUpdateActions,
+  });
 }
 
 /**
@@ -34,15 +34,15 @@ export function updateSystemSettingsFromResponse(settings: SystemConfig): void {
  * Prefer `updateSystemSettingsFromResponse` when you already have the settings.
  */
 export async function loadSystemSettings(): Promise<void> {
-    try {
-        const settings = await SettingsAPI.getSystemSettings();
-        updateSystemSettingsFromResponse(settings);
-    } catch (err) {
-        logger.warn('Failed to load system settings, using defaults', err);
-        // Use safe defaults
-        setDisableDockerUpdateActions(false);
-        setSystemSettingsLoaded(true);
-    }
+  try {
+    const settings = await SettingsAPI.getSystemSettings();
+    updateSystemSettingsFromResponse(settings);
+  } catch (err) {
+    logger.warn('Failed to load system settings, using defaults', err);
+    // Use safe defaults
+    setDisableDockerUpdateActions(false);
+    setSystemSettingsLoaded(true);
+  }
 }
 
 /**
@@ -50,14 +50,14 @@ export async function loadSystemSettings(): Promise<void> {
  * Returns true if the server has configured to hide update buttons.
  */
 export function shouldHideDockerUpdateActions(): boolean {
-    return disableDockerUpdateActions();
+  return disableDockerUpdateActions();
 }
 
 /**
  * Check if system settings have been loaded from the server.
  */
 export function areSystemSettingsLoaded(): boolean {
-    return systemSettingsLoaded();
+  return systemSettingsLoaded();
 }
 
 /**
@@ -65,14 +65,14 @@ export function areSystemSettingsLoaded(): boolean {
  * Call this when settings fail to load but the app should continue working.
  */
 export function markSystemSettingsLoadedWithDefaults(): void {
-    setDisableDockerUpdateActions(false);
-    setSystemSettingsLoaded(true);
-    logger.debug('System settings marked as loaded with defaults');
+  setDisableDockerUpdateActions(false);
+  setSystemSettingsLoaded(true);
+  logger.debug('System settings marked as loaded with defaults');
 }
 
 /**
  * Update the local state when settings change (e.g., from Settings page).
  */
 export function updateDockerUpdateActionsSetting(disabled: boolean): void {
-    setDisableDockerUpdateActions(disabled);
+  setDisableDockerUpdateActions(disabled);
 }

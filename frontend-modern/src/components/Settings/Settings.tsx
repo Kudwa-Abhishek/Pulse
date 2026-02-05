@@ -43,11 +43,7 @@ import { AuditWebhookPanel } from './AuditWebhookPanel';
 import RolesPanel from './RolesPanel';
 import UserAssignmentsPanel from './UserAssignmentsPanel';
 import { ReportingPanel } from './ReportingPanel';
-import {
-  PveNodesTable,
-  PbsNodesTable,
-  PmgNodesTable
-} from './ConfiguredNodeTables';
+import { PveNodesTable, PbsNodesTable, PmgNodesTable } from './ConfiguredNodeTables';
 import { SettingsSectionNav } from './SettingsSectionNav';
 import { SettingsAPI } from '@/api/settings';
 import { NodesAPI } from '@/api/nodes';
@@ -629,12 +625,16 @@ const Settings: Component<SettingsProps> = (props) => {
 
   const temperatureMonitoringLocked = () =>
     Boolean(
-      envOverrides().temperatureMonitoringEnabled || envOverrides()['ENABLE_TEMPERATURE_MONITORING'],
+      envOverrides().temperatureMonitoringEnabled ||
+      envOverrides()['ENABLE_TEMPERATURE_MONITORING'],
     );
   const hideLocalLoginLocked = () =>
     Boolean(envOverrides().hideLocalLogin || envOverrides()['PULSE_AUTH_HIDE_LOCAL_LOGIN']);
   const disableDockerUpdateActionsLocked = () =>
-    Boolean(envOverrides().disableDockerUpdateActions || envOverrides()['PULSE_DISABLE_DOCKER_UPDATE_ACTIONS']);
+    Boolean(
+      envOverrides().disableDockerUpdateActions ||
+      envOverrides()['PULSE_DISABLE_DOCKER_UPDATE_ACTIONS'],
+    );
 
   const pvePollingEnvLocked = () =>
     Boolean(envOverrides().pvePollingInterval || envOverrides().PVE_POLLING_INTERVAL);
@@ -885,7 +885,6 @@ const Settings: Component<SettingsProps> = (props) => {
     return new Date(timestamp).toLocaleString();
   };
 
-
   const runDiagnostics = async () => {
     setRunningDiagnostics(true);
     try {
@@ -931,132 +930,132 @@ const Settings: Component<SettingsProps> = (props) => {
       permissions?: string[];
     }[];
   }[] = [
-      {
-        id: 'platforms',
-        label: 'Platforms',
-        items: [
-          { id: 'proxmox', label: 'Proxmox', icon: ProxmoxIcon },
-          { id: 'agents', label: 'Agents', icon: Bot, iconProps: { strokeWidth: 2 } },
-          { id: 'docker', label: 'Docker', icon: Container, iconProps: { strokeWidth: 2 } },
-        ],
-      },
-      {
-        id: 'operations',
-        label: 'Operations',
-        items: [
-          { id: 'api', label: 'API Tokens', icon: BadgeCheck },
-          {
-            id: 'diagnostics',
-            label: 'Diagnostics',
-            icon: Activity,
-            iconProps: { strokeWidth: 2 },
-          },
-        ],
-      },
-      {
-        id: 'system',
-        label: 'System',
-        items: [
-          {
-            id: 'system-general',
-            label: 'General',
-            icon: Sliders,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'system-network',
-            label: 'Network',
-            icon: Network,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'system-updates',
-            label: 'Updates',
-            icon: RefreshCw,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'system-backups',
-            label: 'Backups',
-            icon: Clock,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'system-ai',
-            label: 'AI',
-            icon: Sparkles,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'system-pro',
-            label: 'Pulse Pro',
-            icon: PulseLogoIcon,
-          },
-          {
-            id: 'reporting',
-            label: 'Reporting',
-            icon: FileText,
-            iconProps: { strokeWidth: 2 },
-            features: ['advanced_reporting'],
-          },
-          {
-            id: 'system-logs',
-            label: 'System Logs',
-            icon: Terminal,
-            iconProps: { strokeWidth: 2 },
-          },
-        ],
-      },
-      {
-        id: 'security',
-        label: 'Security',
-        items: [
-          {
-            id: 'security-overview',
-            label: 'Overview',
-            icon: Shield,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-auth',
-            label: 'Authentication',
-            icon: Lock,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-sso',
-            label: 'Single Sign-On',
-            icon: Key,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-roles',
-            label: 'Roles',
-            icon: ShieldCheck,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-users',
-            label: 'Users',
-            icon: Users,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-audit',
-            label: 'Audit Log',
-            icon: Activity,
-            iconProps: { strokeWidth: 2 },
-          },
-          {
-            id: 'security-webhooks',
-            label: 'Webhooks',
-            icon: Globe,
-            iconProps: { strokeWidth: 2 },
-            features: ['audit_logging'],
-          },
-        ],
-      },
-    ];
+    {
+      id: 'platforms',
+      label: 'Platforms',
+      items: [
+        { id: 'proxmox', label: 'Proxmox', icon: ProxmoxIcon },
+        { id: 'agents', label: 'Agents', icon: Bot, iconProps: { strokeWidth: 2 } },
+        { id: 'docker', label: 'Docker', icon: Container, iconProps: { strokeWidth: 2 } },
+      ],
+    },
+    {
+      id: 'operations',
+      label: 'Operations',
+      items: [
+        { id: 'api', label: 'API Tokens', icon: BadgeCheck },
+        {
+          id: 'diagnostics',
+          label: 'Diagnostics',
+          icon: Activity,
+          iconProps: { strokeWidth: 2 },
+        },
+      ],
+    },
+    {
+      id: 'system',
+      label: 'System',
+      items: [
+        {
+          id: 'system-general',
+          label: 'General',
+          icon: Sliders,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'system-network',
+          label: 'Network',
+          icon: Network,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'system-updates',
+          label: 'Updates',
+          icon: RefreshCw,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'system-backups',
+          label: 'Backups',
+          icon: Clock,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'system-ai',
+          label: 'AI',
+          icon: Sparkles,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'system-pro',
+          label: 'Pulse Pro',
+          icon: PulseLogoIcon,
+        },
+        {
+          id: 'reporting',
+          label: 'Reporting',
+          icon: FileText,
+          iconProps: { strokeWidth: 2 },
+          features: ['advanced_reporting'],
+        },
+        {
+          id: 'system-logs',
+          label: 'System Logs',
+          icon: Terminal,
+          iconProps: { strokeWidth: 2 },
+        },
+      ],
+    },
+    {
+      id: 'security',
+      label: 'Security',
+      items: [
+        {
+          id: 'security-overview',
+          label: 'Overview',
+          icon: Shield,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-auth',
+          label: 'Authentication',
+          icon: Lock,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-sso',
+          label: 'Single Sign-On',
+          icon: Key,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-roles',
+          label: 'Roles',
+          icon: ShieldCheck,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-users',
+          label: 'Users',
+          icon: Users,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-audit',
+          label: 'Audit Log',
+          icon: Activity,
+          iconProps: { strokeWidth: 2 },
+        },
+        {
+          id: 'security-webhooks',
+          label: 'Webhooks',
+          icon: Globe,
+          iconProps: { strokeWidth: 2 },
+          features: ['audit_logging'],
+        },
+      ],
+    },
+  ];
 
   const flatTabs = tabGroups.flatMap((group) => group.items);
 
@@ -1483,9 +1482,7 @@ const Settings: Component<SettingsProps> = (props) => {
     } catch (error) {
       logger.error('Failed to update temperature monitoring setting', error);
       notificationStore.error(
-        error instanceof Error
-          ? error.message
-          : 'Failed to update temperature monitoring setting',
+        error instanceof Error ? error.message : 'Failed to update temperature monitoring setting',
       );
       setTemperatureMonitoringEnabled(previous);
     } finally {
@@ -1493,7 +1490,10 @@ const Settings: Component<SettingsProps> = (props) => {
     }
   };
 
-  const handleNodeTemperatureMonitoringChange = async (nodeId: string, enabled: boolean | null): Promise<void> => {
+  const handleNodeTemperatureMonitoringChange = async (
+    nodeId: string,
+    enabled: boolean | null,
+  ): Promise<void> => {
     if (savingTemperatureSetting()) {
       return;
     }
@@ -1528,13 +1528,13 @@ const Settings: Component<SettingsProps> = (props) => {
     } catch (error) {
       logger.error('Failed to update node temperature monitoring setting', error);
       notificationStore.error(
-        error instanceof Error
-          ? error.message
-          : 'Failed to update temperature monitoring setting',
+        error instanceof Error ? error.message : 'Failed to update temperature monitoring setting',
       );
       // Revert on error
       setNodes(
-        nodes().map((n) => (n.id === nodeId ? { ...n, temperatureMonitoringEnabled: previous } : n)),
+        nodes().map((n) =>
+          n.id === nodeId ? { ...n, temperatureMonitoringEnabled: previous } : n,
+        ),
       );
       // Also revert editingNode
       if (editingNode()?.id === nodeId) {
@@ -1779,7 +1779,9 @@ const Settings: Component<SettingsProps> = (props) => {
           setBackupPollingCustomMinutes(Math.max(1, Math.round(intervalSeconds / 60)));
         }
         // Determine if the loaded interval is a custom value
-        const isPresetInterval = BACKUP_INTERVAL_OPTIONS.some((opt) => opt.value === intervalSeconds);
+        const isPresetInterval = BACKUP_INTERVAL_OPTIONS.some(
+          (opt) => opt.value === intervalSeconds,
+        );
         setBackupPollingUseCustom(!isPresetInterval && intervalSeconds > 0);
         // Load auto-update settings
         setAutoUpdateEnabled(systemSettings.autoUpdateEnabled || false);
@@ -1899,7 +1901,9 @@ const Settings: Component<SettingsProps> = (props) => {
         });
       }
 
-      notificationStore.success('Settings saved successfully. Service restart may be required for port changes.');
+      notificationStore.success(
+        'Settings saved successfully. Service restart may be required for port changes.',
+      );
       setHasUnsavedChanges(false);
 
       // Reload the page after a short delay to ensure the new settings are applied
@@ -1973,7 +1977,10 @@ const Settings: Component<SettingsProps> = (props) => {
       if (result.status === 'success') {
         // Check for warnings in the response
         if (result.warnings && Array.isArray(result.warnings) && result.warnings.length > 0) {
-          const warningMessage = result.message + '\n\nWarnings:\n' + result.warnings.map((w: string) => '• ' + w).join('\n');
+          const warningMessage =
+            result.message +
+            '\n\nWarnings:\n' +
+            result.warnings.map((w: string) => '• ' + w).join('\n');
           notificationStore.warning(warningMessage);
         } else {
           notificationStore.success(result.message || 'Connection successful');
@@ -1992,9 +1999,13 @@ const Settings: Component<SettingsProps> = (props) => {
       const result = await NodesAPI.refreshClusterNodes(nodeId);
       if (result.status === 'success') {
         if (result.nodesAdded && result.nodesAdded > 0) {
-          notificationStore.success(`Found ${result.nodesAdded} new node(s) in cluster "${result.clusterName}"`);
+          notificationStore.success(
+            `Found ${result.nodesAdded} new node(s) in cluster "${result.clusterName}"`,
+          );
         } else {
-          notificationStore.success(`Cluster "${result.clusterName}" membership verified (${result.newNodeCount} nodes)`);
+          notificationStore.success(
+            `Cluster "${result.clusterName}" membership verified (${result.newNodeCount} nodes)`,
+          );
         }
         // Refresh nodes list to show updated cluster info
         await loadNodes();
@@ -2002,7 +2013,9 @@ const Settings: Component<SettingsProps> = (props) => {
         throw new Error('Failed to refresh cluster');
       }
     } catch (error) {
-      notificationStore.error(error instanceof Error ? error.message : 'Failed to refresh cluster membership');
+      notificationStore.error(
+        error instanceof Error ? error.message : 'Failed to refresh cluster membership',
+      );
     }
   };
 
@@ -2100,9 +2113,7 @@ const Settings: Component<SettingsProps> = (props) => {
 
     try {
       // Get CSRF token from cookie
-      const csrfCookie = document.cookie
-        .split('; ')
-        .find((row) => row.startsWith('pulse_csrf='));
+      const csrfCookie = document.cookie.split('; ').find((row) => row.startsWith('pulse_csrf='));
       const csrfToken = csrfCookie
         ? decodeURIComponent(csrfCookie.split('=').slice(1).join('='))
         : undefined;
@@ -2189,7 +2200,9 @@ const Settings: Component<SettingsProps> = (props) => {
           // Standard format with data field
           encryptedData = exportData.data;
         } else {
-          notificationStore.error('Invalid backup file format. Expected encrypted data in "data" field.');
+          notificationStore.error(
+            'Invalid backup file format. Expected encrypted data in "data" field.',
+          );
           return;
         }
       } catch (_parseError) {
@@ -2366,13 +2379,15 @@ const Settings: Component<SettingsProps> = (props) => {
                                 type="button"
                                 aria-current={isActive() ? 'page' : undefined}
                                 disabled={item.disabled}
-                                class={`flex w-full items-center ${sidebarCollapsed() ? 'justify-center' : 'gap-2.5'} rounded-md ${sidebarCollapsed() ? 'px-2 py-2.5' : 'px-3 py-2'
-                                  } text-sm font-medium transition-colors ${item.disabled
+                                class={`flex w-full items-center ${sidebarCollapsed() ? 'justify-center' : 'gap-2.5'} rounded-md ${
+                                  sidebarCollapsed() ? 'px-2 py-2.5' : 'px-3 py-2'
+                                } text-sm font-medium transition-colors ${
+                                  item.disabled
                                     ? 'opacity-60 cursor-not-allowed text-gray-400 dark:text-gray-600'
                                     : isActive()
                                       ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-200'
                                       : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700/60 dark:hover:text-gray-100'
-                                  }`}
+                                }`}
                                 onClick={() => {
                                   if (item.disabled) return;
                                   setActiveTab(item.id);
@@ -2415,12 +2430,13 @@ const Settings: Component<SettingsProps> = (props) => {
                         <button
                           type="button"
                           disabled={disabled}
-                          class={`px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${disabled
-                            ? 'opacity-60 cursor-not-allowed text-gray-400 dark:text-gray-600 border-transparent'
-                            : isActive()
-                              ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
-                              : 'text-gray-600 dark:text-gray-400 border-transparent hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
-                            }`}
+                          class={`px-3 py-2 text-xs font-medium border-b-2 transition-colors whitespace-nowrap ${
+                            disabled
+                              ? 'opacity-60 cursor-not-allowed text-gray-400 dark:text-gray-600 border-transparent'
+                              : isActive()
+                                ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
+                                : 'text-gray-600 dark:text-gray-400 border-transparent hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
+                          }`}
                           onClick={() => {
                             if (disabled) return;
                             setActiveTab(tab.id);
@@ -2463,7 +2479,9 @@ const Settings: Component<SettingsProps> = (props) => {
                     </svg>
                     <div class="flex-1">
                       <p class="text-sm text-blue-800 dark:text-blue-200">
-                        <strong>Recommended:</strong> Install the Pulse agent on your Proxmox nodes for extra capabilities like temperature monitoring and Pulse Patrol automation (it also auto-creates the API token and links the node).
+                        <strong>Recommended:</strong> Install the Pulse agent on your Proxmox nodes
+                        for extra capabilities like temperature monitoring and Pulse Patrol
+                        automation (it also auto-creates the API token and links the node).
                       </p>
                       <p class="mt-1 text-xs text-blue-700 dark:text-blue-300">
                         Prefer not to run an agent on PVE? Use the manual API token setup below.
@@ -2651,7 +2669,7 @@ const Settings: Component<SettingsProps> = (props) => {
                               Last scan{' '}
                               {formatRelativeTime(
                                 discoveryScanStatus().lastResultAt ??
-                                discoveryScanStatus().lastScanStartedAt,
+                                  discoveryScanStatus().lastScanStartedAt,
                               )}
                             </span>
                           </Show>
@@ -2938,7 +2956,7 @@ const Settings: Component<SettingsProps> = (props) => {
                               Last scan{' '}
                               {formatRelativeTime(
                                 discoveryScanStatus().lastResultAt ??
-                                discoveryScanStatus().lastScanStartedAt,
+                                  discoveryScanStatus().lastScanStartedAt,
                               )}
                             </span>
                           </Show>
@@ -3221,7 +3239,7 @@ const Settings: Component<SettingsProps> = (props) => {
                               Last scan{' '}
                               {formatRelativeTime(
                                 discoveryScanStatus().lastResultAt ??
-                                discoveryScanStatus().lastScanStartedAt,
+                                  discoveryScanStatus().lastScanStartedAt,
                               )}
                             </span>
                           </Show>
@@ -3361,7 +3379,9 @@ const Settings: Component<SettingsProps> = (props) => {
                 <Card padding="lg" class="mb-6">
                   <div class="space-y-4">
                     <div class="space-y-1">
-                      <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Docker Settings</h3>
+                      <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">
+                        Docker Settings
+                      </h3>
                       <p class="text-sm text-gray-600 dark:text-gray-400">
                         Server-wide settings for Docker container management.
                       </p>
@@ -3375,39 +3395,66 @@ const Settings: Component<SettingsProps> = (props) => {
                             Hide Docker Update Buttons
                           </span>
                           <Show when={disableDockerUpdateActionsLocked()}>
-                            <span class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" title="Locked by environment variable PULSE_DISABLE_DOCKER_UPDATE_ACTIONS">
-                              <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            <span
+                              class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300"
+                              title="Locked by environment variable PULSE_DISABLE_DOCKER_UPDATE_ACTIONS"
+                            >
+                              <svg
+                                class="w-3 h-3"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                                stroke-width="2"
+                              >
+                                <path
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"
+                                  d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
+                                />
                               </svg>
                               ENV
                             </span>
                           </Show>
                         </div>
                         <p class="text-xs text-gray-500 dark:text-gray-400">
-                          When enabled, the "Update" button on Docker containers will be hidden across all views.
-                          Update detection will still work, allowing you to see which containers have updates available.
-                          Use this in production environments where you prefer Pulse to be read-only.
+                          When enabled, the "Update" button on Docker containers will be hidden
+                          across all views. Update detection will still work, allowing you to see
+                          which containers have updates available. Use this in production
+                          environments where you prefer Pulse to be read-only.
                         </p>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                          Can also be set via environment variable: <code class="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">PULSE_DISABLE_DOCKER_UPDATE_ACTIONS=true</code>
+                          Can also be set via environment variable:{' '}
+                          <code class="px-1 py-0.5 rounded bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300">
+                            PULSE_DISABLE_DOCKER_UPDATE_ACTIONS=true
+                          </code>
                         </p>
                       </div>
                       <div class="flex-shrink-0">
                         <button
                           type="button"
-                          onClick={() => handleDisableDockerUpdateActionsChange(!disableDockerUpdateActions())}
-                          disabled={disableDockerUpdateActionsLocked() || savingDockerUpdateActions()}
-                          class={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${disableDockerUpdateActions()
-                            ? 'bg-blue-600'
-                            : 'bg-gray-300 dark:bg-gray-600'
-                            } ${disableDockerUpdateActionsLocked() ? 'opacity-50 cursor-not-allowed' : ''}`}
+                          onClick={() =>
+                            handleDisableDockerUpdateActionsChange(!disableDockerUpdateActions())
+                          }
+                          disabled={
+                            disableDockerUpdateActionsLocked() || savingDockerUpdateActions()
+                          }
+                          class={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900 ${
+                            disableDockerUpdateActions()
+                              ? 'bg-blue-600'
+                              : 'bg-gray-300 dark:bg-gray-600'
+                          } ${disableDockerUpdateActionsLocked() ? 'opacity-50 cursor-not-allowed' : ''}`}
                           role="switch"
                           aria-checked={disableDockerUpdateActions()}
-                          title={disableDockerUpdateActionsLocked() ? 'Locked by environment variable' : undefined}
+                          title={
+                            disableDockerUpdateActionsLocked()
+                              ? 'Locked by environment variable'
+                              : undefined
+                          }
                         >
                           <span
-                            class={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${disableDockerUpdateActions() ? 'translate-x-6' : 'translate-x-1'
-                              }`}
+                            class={`inline-block h-4 w-4 transform rounded-full bg-white shadow-sm transition-transform ${
+                              disableDockerUpdateActions() ? 'translate-x-6' : 'translate-x-1'
+                            }`}
                           />
                         </button>
                       </div>
@@ -3612,12 +3659,12 @@ const Settings: Component<SettingsProps> = (props) => {
                 <ReportingPanel />
               </Show>
             </div>
-          </div >
-        </Card >
-      </div >
+          </div>
+        </Card>
+      </div>
 
       {/* Delete Node Modal */}
-      < Show when={showDeleteNodeModal()} >
+      <Show when={showDeleteNodeModal()}>
         <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <Card padding="lg" class="w-full max-w-lg space-y-5">
             <SectionHeader title={`Remove ${nodePendingDeleteLabel()}`} size="md" class="mb-1" />
@@ -3681,10 +3728,10 @@ const Settings: Component<SettingsProps> = (props) => {
             </div>
           </Card>
         </div>
-      </Show >
+      </Show>
 
       {/* Node Modal - Use separate modals for PVE and PBS to ensure clean state */}
-      < Show when={isNodeModalVisible('pve')} >
+      <Show when={isNodeModalVisible('pve')}>
         <NodeModal
           isOpen={true}
           resetKey={modalResetKey()}
@@ -3704,7 +3751,8 @@ const Settings: Component<SettingsProps> = (props) => {
           savingTemperatureSetting={savingTemperatureSetting()}
           onToggleTemperatureMonitoring={
             editingNode()?.id
-              ? (enabled: boolean) => handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
+              ? (enabled: boolean) =>
+                  handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
               : handleTemperatureMonitoringChange
           }
           onSave={async (nodeData) => {
@@ -3718,13 +3766,13 @@ const Settings: Component<SettingsProps> = (props) => {
                   nodes().map((n) =>
                     n.id === editingNode()!.id
                       ? {
-                        ...n,
-                        ...nodeData,
-                        // Update hasPassword/hasToken based on whether credentials were provided
-                        hasPassword: nodeData.password ? true : n.hasPassword,
-                        hasToken: nodeData.tokenValue ? true : n.hasToken,
-                        status: 'pending',
-                      }
+                          ...n,
+                          ...nodeData,
+                          // Update hasPassword/hasToken based on whether credentials were provided
+                          hasPassword: nodeData.password ? true : n.hasPassword,
+                          hasToken: nodeData.tokenValue ? true : n.hasToken,
+                          status: 'pending',
+                        }
                       : n,
                   ),
                 );
@@ -3753,10 +3801,10 @@ const Settings: Component<SettingsProps> = (props) => {
             }
           }}
         />
-      </Show >
+      </Show>
 
       {/* PBS Node Modal - Separate instance to prevent contamination */}
-      < Show when={isNodeModalVisible('pbs')} >
+      <Show when={isNodeModalVisible('pbs')}>
         <NodeModal
           isOpen={true}
           resetKey={modalResetKey()}
@@ -3776,7 +3824,8 @@ const Settings: Component<SettingsProps> = (props) => {
           savingTemperatureSetting={savingTemperatureSetting()}
           onToggleTemperatureMonitoring={
             editingNode()?.id
-              ? (enabled: boolean) => handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
+              ? (enabled: boolean) =>
+                  handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
               : handleTemperatureMonitoringChange
           }
           onSave={async (nodeData) => {
@@ -3790,12 +3839,12 @@ const Settings: Component<SettingsProps> = (props) => {
                   nodes().map((n) =>
                     n.id === editingNode()!.id
                       ? {
-                        ...n,
-                        ...nodeData,
-                        hasPassword: nodeData.password ? true : n.hasPassword,
-                        hasToken: nodeData.tokenValue ? true : n.hasToken,
-                        status: 'pending',
-                      }
+                          ...n,
+                          ...nodeData,
+                          hasPassword: nodeData.password ? true : n.hasPassword,
+                          hasToken: nodeData.tokenValue ? true : n.hasToken,
+                          status: 'pending',
+                        }
                       : n,
                   ),
                 );
@@ -3824,10 +3873,10 @@ const Settings: Component<SettingsProps> = (props) => {
             }
           }}
         />
-      </Show >
+      </Show>
 
       {/* PMG Node Modal */}
-      < Show when={isNodeModalVisible('pmg')} >
+      <Show when={isNodeModalVisible('pmg')}>
         <NodeModal
           isOpen={true}
           resetKey={modalResetKey()}
@@ -3846,7 +3895,8 @@ const Settings: Component<SettingsProps> = (props) => {
           savingTemperatureSetting={savingTemperatureSetting()}
           onToggleTemperatureMonitoring={
             editingNode()?.id
-              ? (enabled: boolean) => handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
+              ? (enabled: boolean) =>
+                  handleNodeTemperatureMonitoringChange(editingNode()!.id, enabled)
               : handleTemperatureMonitoringChange
           }
           onSave={async (nodeData) => {
@@ -3857,12 +3907,12 @@ const Settings: Component<SettingsProps> = (props) => {
                   nodes().map((n) =>
                     n.id === editingNode()!.id
                       ? {
-                        ...n,
-                        ...nodeData,
-                        hasPassword: nodeData.password ? true : n.hasPassword,
-                        hasToken: nodeData.tokenValue ? true : n.hasToken,
-                        status: 'pending',
-                      }
+                          ...n,
+                          ...nodeData,
+                          hasPassword: nodeData.password ? true : n.hasPassword,
+                          hasToken: nodeData.tokenValue ? true : n.hasToken,
+                          status: 'pending',
+                        }
                       : n,
                   ),
                 );
@@ -3887,25 +3937,27 @@ const Settings: Component<SettingsProps> = (props) => {
             }
           }}
         />
-      </Show >
+      </Show>
 
       {/* Update Confirmation Modal */}
-      < UpdateConfirmationModal
+      <UpdateConfirmationModal
         isOpen={showUpdateConfirmation()}
         onClose={() => setShowUpdateConfirmation(false)}
         onConfirm={handleConfirmUpdate}
         currentVersion={versionInfo()?.version || 'Unknown'}
         latestVersion={updateInfo()?.latestVersion || ''}
-        plan={updatePlan() || {
-          canAutoUpdate: false,
-          requiresRoot: false,
-          rollbackSupport: false,
-        }}
+        plan={
+          updatePlan() || {
+            canAutoUpdate: false,
+            requiresRoot: false,
+            rollbackSupport: false,
+          }
+        }
         isApplying={isInstallingUpdate()}
       />
 
       {/* Export Dialog */}
-      < Show when={showExportDialog()} >
+      <Show when={showExportDialog()}>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card padding="lg" class="max-w-md w-full">
             <SectionHeader title="Export configuration" size="md" class="mb-4" />
@@ -4042,10 +4094,10 @@ const Settings: Component<SettingsProps> = (props) => {
             </div>
           </Card>
         </div>
-      </Show >
+      </Show>
 
       {/* API Token Modal */}
-      < Show when={showApiTokenModal()} >
+      <Show when={showApiTokenModal()}>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card padding="lg" class="max-w-md w-full">
             <SectionHeader title="API token required" size="md" class="mb-4" />
@@ -4112,10 +4164,10 @@ const Settings: Component<SettingsProps> = (props) => {
             </div>
           </Card>
         </div>
-      </Show >
+      </Show>
 
       {/* Import Dialog */}
-      < Show when={showImportDialog()} >
+      <Show when={showImportDialog()}>
         <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <Card padding="lg" class="max-w-md w-full">
             <SectionHeader title="Import configuration" size="md" class="mb-4" />
@@ -4179,7 +4231,7 @@ const Settings: Component<SettingsProps> = (props) => {
             </div>
           </Card>
         </div>
-      </Show >
+      </Show>
 
       <ChangePasswordModal
         isOpen={showPasswordModal()}

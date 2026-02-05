@@ -1,6 +1,6 @@
 /**
  * Tests for RAID status display logic
- * 
+ *
  * These tests cover the RAID status analysis and display logic used in HostsOverview.
  */
 import { describe, expect, it } from 'vitest';
@@ -64,7 +64,7 @@ function analyzeRAIDStatus(raid: HostRAIDArray[] | undefined): RAIDStatus {
     return {
       type: 'rebuilding',
       label: `${Math.round(maxRebuildPercent)}%`,
-      color: 'text-amber-600 dark:text-amber-400'
+      color: 'text-amber-600 dark:text-amber-400',
     };
   }
   return { type: 'ok', label: 'OK', color: 'text-green-600 dark:text-green-400' };
@@ -82,7 +82,8 @@ function getDeviceStateColor(state: string): string {
 function getArrayStateColor(array: HostRAIDArray): string {
   const state = array.state.toLowerCase();
   if (state.includes('degraded') || array.failedDevices > 0) return 'text-red-400';
-  if (state.includes('recover') || state.includes('resync') || array.rebuildPercent > 0) return 'text-amber-400';
+  if (state.includes('recover') || state.includes('resync') || array.rebuildPercent > 0)
+    return 'text-amber-400';
   if (state.includes('clean') || state.includes('active')) return 'text-green-400';
   return 'text-gray-400';
 }
@@ -101,21 +102,23 @@ describe('RAID Status Analysis', () => {
     });
 
     it('returns ok status for healthy RAID1', () => {
-      const raid: HostRAIDArray[] = [{
-        device: '/dev/md0',
-        level: 'raid1',
-        state: 'clean, active',
-        totalDevices: 2,
-        activeDevices: 2,
-        workingDevices: 2,
-        failedDevices: 0,
-        spareDevices: 0,
-        devices: [
-          { device: 'sda1', state: 'active sync', slot: 0 },
-          { device: 'sdb1', state: 'active sync', slot: 1 },
-        ],
-        rebuildPercent: 0,
-      }];
+      const raid: HostRAIDArray[] = [
+        {
+          device: '/dev/md0',
+          level: 'raid1',
+          state: 'clean, active',
+          totalDevices: 2,
+          activeDevices: 2,
+          workingDevices: 2,
+          failedDevices: 0,
+          spareDevices: 0,
+          devices: [
+            { device: 'sda1', state: 'active sync', slot: 0 },
+            { device: 'sdb1', state: 'active sync', slot: 1 },
+          ],
+          rebuildPercent: 0,
+        },
+      ];
 
       const status = analyzeRAIDStatus(raid);
       expect(status.type).toBe('ok');
@@ -124,21 +127,23 @@ describe('RAID Status Analysis', () => {
     });
 
     it('returns degraded status when array has failed devices', () => {
-      const raid: HostRAIDArray[] = [{
-        device: '/dev/md0',
-        level: 'raid1',
-        state: 'clean, degraded',
-        totalDevices: 2,
-        activeDevices: 1,
-        workingDevices: 1,
-        failedDevices: 1,
-        spareDevices: 0,
-        devices: [
-          { device: 'sda1', state: 'active sync', slot: 0 },
-          { device: 'sdb1', state: 'faulty', slot: 1 },
-        ],
-        rebuildPercent: 0,
-      }];
+      const raid: HostRAIDArray[] = [
+        {
+          device: '/dev/md0',
+          level: 'raid1',
+          state: 'clean, degraded',
+          totalDevices: 2,
+          activeDevices: 1,
+          workingDevices: 1,
+          failedDevices: 1,
+          spareDevices: 0,
+          devices: [
+            { device: 'sda1', state: 'active sync', slot: 0 },
+            { device: 'sdb1', state: 'faulty', slot: 1 },
+          ],
+          rebuildPercent: 0,
+        },
+      ];
 
       const status = analyzeRAIDStatus(raid);
       expect(status.type).toBe('degraded');
@@ -147,37 +152,41 @@ describe('RAID Status Analysis', () => {
     });
 
     it('returns degraded status when state includes degraded', () => {
-      const raid: HostRAIDArray[] = [{
-        device: '/dev/md0',
-        level: 'raid5',
-        state: 'degraded, recovering',
-        totalDevices: 3,
-        activeDevices: 2,
-        workingDevices: 2,
-        failedDevices: 0, // No failed but degraded state
-        spareDevices: 0,
-        devices: [],
-        rebuildPercent: 50,
-      }];
+      const raid: HostRAIDArray[] = [
+        {
+          device: '/dev/md0',
+          level: 'raid5',
+          state: 'degraded, recovering',
+          totalDevices: 3,
+          activeDevices: 2,
+          workingDevices: 2,
+          failedDevices: 0, // No failed but degraded state
+          spareDevices: 0,
+          devices: [],
+          rebuildPercent: 50,
+        },
+      ];
 
       const status = analyzeRAIDStatus(raid);
       expect(status.type).toBe('degraded');
     });
 
     it('returns rebuilding status with percentage', () => {
-      const raid: HostRAIDArray[] = [{
-        device: '/dev/md0',
-        level: 'raid1',
-        state: 'clean, recovering',
-        totalDevices: 2,
-        activeDevices: 2,
-        workingDevices: 2,
-        failedDevices: 0,
-        spareDevices: 0,
-        devices: [],
-        rebuildPercent: 45.5,
-        rebuildSpeed: '100MB/s',
-      }];
+      const raid: HostRAIDArray[] = [
+        {
+          device: '/dev/md0',
+          level: 'raid1',
+          state: 'clean, recovering',
+          totalDevices: 2,
+          activeDevices: 2,
+          workingDevices: 2,
+          failedDevices: 0,
+          spareDevices: 0,
+          devices: [],
+          rebuildPercent: 45.5,
+          rebuildSpeed: '100MB/s',
+        },
+      ];
 
       const status = analyzeRAIDStatus(raid);
       expect(status.type).toBe('rebuilding');
@@ -239,18 +248,20 @@ describe('RAID Status Analysis', () => {
     });
 
     it('handles resync state as rebuilding', () => {
-      const raid: HostRAIDArray[] = [{
-        device: '/dev/md0',
-        level: 'raid1',
-        state: 'clean, resyncing',
-        totalDevices: 2,
-        activeDevices: 2,
-        workingDevices: 2,
-        failedDevices: 0,
-        spareDevices: 0,
-        devices: [],
-        rebuildPercent: 0, // resync state triggers rebuilding even without percent
-      }];
+      const raid: HostRAIDArray[] = [
+        {
+          device: '/dev/md0',
+          level: 'raid1',
+          state: 'clean, resyncing',
+          totalDevices: 2,
+          activeDevices: 2,
+          workingDevices: 2,
+          failedDevices: 0,
+          spareDevices: 0,
+          devices: [],
+          rebuildPercent: 0, // resync state triggers rebuilding even without percent
+        },
+      ];
 
       const status = analyzeRAIDStatus(raid);
       expect(status.type).toBe('rebuilding');

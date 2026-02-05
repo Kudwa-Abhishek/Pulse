@@ -27,7 +27,8 @@ type StorageSortKey = 'name' | 'node' | 'type' | 'status' | 'usage' | 'free' | '
 
 const Storage: Component = () => {
   const navigate = useNavigate();
-  const { state, connected, activeAlerts, initialDataReceived, reconnecting, reconnect } = useWebSocket();
+  const { state, connected, activeAlerts, initialDataReceived, reconnecting, reconnect } =
+    useWebSocket();
   const alertsActivation = useAlertsActivation();
   const alertsEnabled = createMemo(() => alertsActivation.activationState() === 'active');
   const [viewMode, setViewMode] = usePersistentSignal<'node' | 'storage'>(
@@ -78,7 +79,7 @@ const Storage: Component = () => {
   // Column visibility management
   const columnVisibility = useColumnVisibility(
     STORAGE_KEYS.STORAGE_HIDDEN_COLUMNS,
-    STORAGE_COLUMNS
+    STORAGE_COLUMNS,
   );
 
   const isColumnVisible = (id: string) => columnVisibility.isColumnVisible(id);
@@ -88,7 +89,7 @@ const Storage: Component = () => {
 
   // Create a mapping from node instance ID to node object
   const nodeByInstance = createMemo(() => {
-    const map: Record<string, typeof state.nodes[0]> = {};
+    const map: Record<string, (typeof state.nodes)[0]> = {};
     (state.nodes || []).forEach((node) => {
       map[node.id] = node;
     });
@@ -114,7 +115,11 @@ const Storage: Component = () => {
     if (normalized === 'HEALTH_WARN' || normalized === 'HEALTH_WARNING') {
       return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/60 dark:text-yellow-200 border border-yellow-300 dark:border-yellow-800';
     }
-    if (normalized === 'HEALTH_ERR' || normalized === 'HEALTH_ERROR' || normalized === 'HEALTH_CRIT') {
+    if (
+      normalized === 'HEALTH_ERR' ||
+      normalized === 'HEALTH_ERROR' ||
+      normalized === 'HEALTH_CRIT'
+    ) {
       return 'bg-red-100 text-red-700 dark:bg-red-900/60 dark:text-red-200 border border-red-300 dark:border-red-800';
     }
     return 'bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-200 border border-blue-200 dark:border-blue-700';
@@ -207,7 +212,6 @@ const Storage: Component = () => {
     return map;
   });
 
-
   const sortKeyOptions: { value: StorageSortKey; label: string }[] = [
     { value: 'name', label: 'Name' },
     { value: 'node', label: 'Node' },
@@ -265,7 +269,9 @@ const Storage: Component = () => {
 
           const initialPBSNames =
             s.type === 'pbs'
-              ? Array.from(new Set((s.pbsNames ?? [s.name]).filter((name): name is string => Boolean(name))))
+              ? Array.from(
+                  new Set((s.pbsNames ?? [s.name]).filter((name): name is string => Boolean(name))),
+                )
               : undefined;
 
           // First occurrence - store it with node list
@@ -315,8 +321,8 @@ const Storage: Component = () => {
             if (!existing.pbsNames) {
               existing.pbsNames = [];
             }
-            const incomingPBSNames = (s.pbsNames ?? [s.name]).filter(
-              (name): name is string => Boolean(name),
+            const incomingPBSNames = (s.pbsNames ?? [s.name]).filter((name): name is string =>
+              Boolean(name),
             );
             incomingPBSNames.forEach((name) => {
               if (!existing.pbsNames!.includes(name)) {
@@ -469,10 +475,10 @@ const Storage: Component = () => {
       storage.forEach((s) => {
         if (s.shared) {
           const nodeCandidates = [
-            ...((s.nodeIds ?? [])
+            ...(s.nodeIds ?? [])
               .map((id) => (id.startsWith(`${s.instance}-`) ? id.slice(s.instance.length + 1) : id))
-              .filter((node): node is string => Boolean(node))),
-            ...((s.nodes ?? []).filter((node): node is string => Boolean(node))),
+              .filter((node): node is string => Boolean(node)),
+            ...(s.nodes ?? []).filter((node): node is string => Boolean(node)),
           ];
           const normalizedNodes = Array.from(
             new Set(
@@ -484,7 +490,9 @@ const Storage: Component = () => {
           const nodesForStorage =
             normalizedNodes.length > 0
               ? normalizedNodes
-              : [s.node].map((node) => node?.trim()).filter((node): node is string => Boolean(node));
+              : [s.node]
+                  .map((node) => node?.trim())
+                  .filter((node): node is string => Boolean(node));
 
           nodesForStorage.forEach((nodeName) => {
             const key = `${s.instance}-${nodeName}`;
@@ -511,8 +519,6 @@ const Storage: Component = () => {
       return groups;
     }
   });
-
-
 
   const resetFilters = () => {
     setSearchTerm('');
@@ -588,20 +594,22 @@ const Storage: Component = () => {
           <button
             onClick={() => setTabView('pools')}
             type="button"
-            class={`inline-flex items-center px-2 sm:px-3 py-1 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${tabView() === 'pools'
-              ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
-              : 'hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
-              }`}
+            class={`inline-flex items-center px-2 sm:px-3 py-1 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${
+              tabView() === 'pools'
+                ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
+                : 'hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
+            }`}
           >
             Storage Pools
           </button>
           <button
             onClick={() => setTabView('disks')}
             type="button"
-            class={`inline-flex items-center px-2 sm:px-3 py-1 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${tabView() === 'disks'
-              ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
-              : 'hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
-              }`}
+            class={`inline-flex items-center px-2 sm:px-3 py-1 text-sm font-medium border-b-2 border-transparent text-gray-600 dark:text-gray-400 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-900 ${
+              tabView() === 'disks'
+                ? 'text-blue-600 dark:text-blue-300 border-blue-500 dark:border-blue-400'
+                : 'hover:text-blue-500 dark:hover:text-blue-300 hover:border-blue-300/70 dark:hover:border-blue-500/50'
+            }`}
           >
             Physical Disks
           </button>
@@ -625,7 +633,6 @@ const Storage: Component = () => {
           searchInputRef={(el) => (searchInputRef = el)}
           columnVisibility={columnVisibility}
         />
-
       </Show>
 
       {/* Show simple search for disks */}
@@ -815,7 +822,10 @@ const Storage: Component = () => {
                 <table class="w-full">
                   <thead>
                     <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
-                      <th class="px-1.5 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider" style={{ width: '200px' }}>
+                      <th
+                        class="px-1.5 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider"
+                        style={{ width: '200px' }}
+                      >
                         Storage
                       </th>
                       <Show when={isColumnVisible('type')}>
@@ -856,18 +866,20 @@ const Storage: Component = () => {
                   </thead>
                   <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
                     <For
-                      each={Object.entries(groupedStorage()).sort(([instanceIdA], [instanceIdB]) => {
-                        // Sort by friendly node name for display when in node mode
-                        if (viewMode() === 'node') {
-                          const nodeA = nodeByInstance()[instanceIdA];
-                          const nodeB = nodeByInstance()[instanceIdB];
-                          const labelA = nodeA ? getNodeDisplayName(nodeA) : instanceIdA;
-                          const labelB = nodeB ? getNodeDisplayName(nodeB) : instanceIdB;
-                          return labelA.localeCompare(labelB);
-                        }
-                        // Sort by storage name when in storage mode
-                        return instanceIdA.localeCompare(instanceIdB);
-                      })}
+                      each={Object.entries(groupedStorage()).sort(
+                        ([instanceIdA], [instanceIdB]) => {
+                          // Sort by friendly node name for display when in node mode
+                          if (viewMode() === 'node') {
+                            const nodeA = nodeByInstance()[instanceIdA];
+                            const nodeB = nodeByInstance()[instanceIdB];
+                            const labelA = nodeA ? getNodeDisplayName(nodeA) : instanceIdA;
+                            const labelB = nodeB ? getNodeDisplayName(nodeB) : instanceIdB;
+                            return labelA.localeCompare(labelB);
+                          }
+                          // Sort by storage name when in storage mode
+                          return instanceIdA.localeCompare(instanceIdB);
+                        },
+                      )}
                     >
                       {([groupKey, storages]) => {
                         const node = viewMode() === 'node' ? nodeByInstance()[groupKey] : null;
@@ -875,7 +887,9 @@ const Storage: Component = () => {
                           <>
                             {/* Group Header */}
                             <Show when={viewMode() === 'node' && node}>
-                              {(validNode) => <NodeGroupHeader node={validNode()} colspan={9} renderAs="tr" />}
+                              {(validNode) => (
+                                <NodeGroupHeader node={validNode()} colspan={9} renderAs="tr" />
+                              )}
                             </Show>
 
                             {/* Storage Rows */}
@@ -883,8 +897,8 @@ const Storage: Component = () => {
                               {(storage) => {
                                 const isDisabled = storage.status !== 'available';
                                 const pbsNamesDisplay = createMemo(() => {
-                                  const names = storage.pbsNames?.filter(
-                                    (name): name is string => Boolean(name),
+                                  const names = storage.pbsNames?.filter((name): name is string =>
+                                    Boolean(name),
                                   );
                                   if (!names || names.length === 0) return '';
                                   return [...names].sort((a, b) => a.localeCompare(b)).join(', ');
@@ -893,14 +907,19 @@ const Storage: Component = () => {
                                 const nodeListDisplay = createMemo(() => {
                                   const nodes =
                                     storage.nodes && storage.nodes.length > 0
-                                      ? storage.nodes.filter((node): node is string => Boolean(node))
-                                      : [storage.node].filter((node): node is string => Boolean(node));
+                                      ? storage.nodes.filter((node): node is string =>
+                                          Boolean(node),
+                                        )
+                                      : [storage.node].filter((node): node is string =>
+                                          Boolean(node),
+                                        );
                                   return nodes.join(', ');
                                 });
 
                                 const alertStyles = createMemo(() =>
                                   getAlertStyles(
-                                    storage.id || `${storage.instance}-${storage.node}-${storage.name}`,
+                                    storage.id ||
+                                      `${storage.instance}-${storage.node}-${storage.name}`,
                                     activeAlerts,
                                     alertsEnabled(),
                                   ),
@@ -921,7 +940,9 @@ const Storage: Component = () => {
                                 const canExpand = createMemo(() => isCephStorage());
                                 const zfsPool = storage.zfsPool;
                                 const storageRowId = createMemo(
-                                  () => storage.id || `${storage.instance}-${storage.node}-${storage.name}`,
+                                  () =>
+                                    storage.id ||
+                                    `${storage.instance}-${storage.node}-${storage.name}`,
                                 );
                                 const cephCluster = createMemo(
                                   () => cephClusterByInstance()[storage.instance],
@@ -998,8 +1019,12 @@ const Storage: Component = () => {
                                       .slice(0, 2)
                                       .map((pool) => {
                                         if (!pool) return '';
-                                        const total = Math.max(1, pool.storedBytes + pool.availableBytes);
-                                        const percent = total > 0 ? (pool.storedBytes / total) * 100 : 0;
+                                        const total = Math.max(
+                                          1,
+                                          pool.storedBytes + pool.availableBytes,
+                                        );
+                                        const percent =
+                                          total > 0 ? (pool.storedBytes / total) * 100 : 0;
                                         return `${pool.name}: ${formatPercent(percent)}`;
                                       })
                                       .filter(Boolean)
@@ -1027,7 +1052,11 @@ const Storage: Component = () => {
                                   if (cluster?.healthMessage) {
                                     return cluster.healthMessage;
                                   }
-                                  if (cluster && cluster.health && cluster.health !== 'HEALTH_UNKNOWN') {
+                                  if (
+                                    cluster &&
+                                    cluster.health &&
+                                    cluster.health !== 'HEALTH_UNKNOWN'
+                                  ) {
                                     return '';
                                   }
                                   if (cephInstanceStorages().length > 0) {
@@ -1040,7 +1069,8 @@ const Storage: Component = () => {
                                 );
 
                                 const hasAcknowledgedOnlyAlert = createMemo(
-                                  () => alertStyles().hasAcknowledgedOnlyAlert && parentNodeOnline(),
+                                  () =>
+                                    alertStyles().hasAcknowledgedOnlyAlert && parentNodeOnline(),
                                 );
 
                                 const rowClass = createMemo(() => {
@@ -1124,14 +1154,23 @@ const Storage: Component = () => {
                                       <td class={`${firstCellClass()} align-middle`}>
                                         <div class="flex items-center gap-1.5 min-w-0">
                                           <span
-                                            class={`text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate ${canExpand() ? 'max-w-[140px] sm:max-w-[180px]' : 'max-w-[160px] sm:max-w-[200px]'
-                                              }`}
+                                            class={`text-xs sm:text-sm font-medium text-gray-900 dark:text-gray-100 truncate ${
+                                              canExpand()
+                                                ? 'max-w-[140px] sm:max-w-[180px]'
+                                                : 'max-w-[160px] sm:max-w-[200px]'
+                                            }`}
                                             title={storage.name}
                                           >
                                             {storage.name}
                                           </span>
                                           {/* ZFS Health Map */}
-                                          <Show when={zfsPool && zfsPool.devices && zfsPool.devices.length > 0}>
+                                          <Show
+                                            when={
+                                              zfsPool &&
+                                              zfsPool.devices &&
+                                              zfsPool.devices.length > 0
+                                            }
+                                          >
                                             <div class="mx-1">
                                               <ZFSHealthMap pool={zfsPool!} />
                                             </div>
@@ -1139,10 +1178,11 @@ const Storage: Component = () => {
                                           {/* ZFS Health Badge */}
                                           <Show when={zfsPool && zfsPool.state !== 'ONLINE'}>
                                             <span
-                                              class={`px-1.5 py-0.5 rounded text-[10px] font-medium ${zfsPool?.state === 'DEGRADED'
-                                                ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-                                                : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-                                                }`}
+                                              class={`px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                                                zfsPool?.state === 'DEGRADED'
+                                                  ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+                                                  : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+                                              }`}
                                             >
                                               {zfsPool?.state}
                                             </span>
@@ -1195,8 +1235,16 @@ const Storage: Component = () => {
                                               {storage.type}
                                             </span>
                                             <Show when={storage.shared}>
-                                              <svg class="h-3 w-3 text-blue-500 sm:hidden" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd" />
+                                              <svg
+                                                class="h-3 w-3 text-blue-500 sm:hidden"
+                                                fill="currentColor"
+                                                viewBox="0 0 20 20"
+                                              >
+                                                <path
+                                                  fill-rule="evenodd"
+                                                  d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"
+                                                  clip-rule="evenodd"
+                                                />
                                               </svg>
                                             </Show>
                                           </div>
@@ -1216,21 +1264,28 @@ const Storage: Component = () => {
                                         <td class="p-0.5 px-1.5 text-xs whitespace-nowrap">
                                           <div class="flex items-center gap-1.5">
                                             <StatusDot
-                                              variant={storage.status === 'available' ? 'success' : 'danger'}
+                                              variant={
+                                                storage.status === 'available'
+                                                  ? 'success'
+                                                  : 'danger'
+                                              }
                                               size="xs"
                                             />
                                             <span
-                                              class={`${storage.status === 'available'
-                                                ? 'text-green-600 dark:text-green-400'
-                                                : 'text-red-600 dark:text-red-400'
-                                                }`}
+                                              class={`${
+                                                storage.status === 'available'
+                                                  ? 'text-green-600 dark:text-green-400'
+                                                  : 'text-red-600 dark:text-red-400'
+                                              }`}
                                             >
                                               {storage.status || 'unknown'}
                                             </span>
                                           </div>
                                         </td>
                                       </Show>
-                                      <Show when={viewMode() === 'node' && isColumnVisible('shared')}>
+                                      <Show
+                                        when={viewMode() === 'node' && isColumnVisible('shared')}
+                                      >
                                         <td class="hidden sm:table-cell p-0.5 px-1.5">
                                           <span class="text-xs text-gray-600 dark:text-gray-400">
                                             {storage.shared ? '✓' : '-'}
@@ -1260,22 +1315,30 @@ const Storage: Component = () => {
                                     </tr>
                                     <Show when={isCephStorage() && isExpanded()}>
                                       <tr
-                                        class={`text-[11px] border-t border-gray-200 dark:border-gray-700 ${drawerDisabled()
-                                          ? 'bg-gray-100/70 text-gray-400 dark:bg-gray-900/30 dark:text-gray-500'
-                                          : 'bg-gray-50/60 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300'
-                                          }`}
+                                        class={`text-[11px] border-t border-gray-200 dark:border-gray-700 ${
+                                          drawerDisabled()
+                                            ? 'bg-gray-100/70 text-gray-400 dark:bg-gray-900/30 dark:text-gray-500'
+                                            : 'bg-gray-50/60 text-gray-700 dark:bg-gray-900/30 dark:text-gray-300'
+                                        }`}
                                       >
                                         <td colSpan={9} class="px-4 py-3">
                                           <div
-                                            class={`grid gap-3 md:grid-cols-2 xl:grid-cols-2 ${drawerDisabled() ? 'opacity-60 pointer-events-none' : ''
-                                              }`}
+                                            class={`grid gap-3 md:grid-cols-2 xl:grid-cols-2 ${
+                                              drawerDisabled()
+                                                ? 'opacity-60 pointer-events-none'
+                                                : ''
+                                            }`}
                                           >
                                             <div class="rounded-lg border border-gray-200 bg-white/80 p-4 shadow-sm dark:border-gray-600/60 dark:bg-gray-900/30">
                                               <div class="flex items-center gap-2 text-xs font-semibold text-gray-700 dark:text-gray-200">
                                                 <span>Ceph Cluster</span>
-                                                <span>{cephCluster()?.name || storage.instance}</span>
+                                                <span>
+                                                  {cephCluster()?.name || storage.instance}
+                                                </span>
                                                 <Show when={cephHealthLabel()}>
-                                                  <span class={`px-1.5 py-0.5 rounded text-[10px] font-medium ${cephHealthClass()}`}>
+                                                  <span
+                                                    class={`px-1.5 py-0.5 rounded text-[10px] font-medium ${cephHealthClass()}`}
+                                                  >
                                                     {cephHealthLabel()}
                                                   </span>
                                                 </Show>
@@ -1303,7 +1366,9 @@ const Storage: Component = () => {
                                                   </div>
                                                 }
                                               >
-                                                <div class="mt-2 text-[12px]">{cephPoolsText()}</div>
+                                                <div class="mt-2 text-[12px]">
+                                                  {cephPoolsText()}
+                                                </div>
                                               </Show>
                                             </div>
                                           </div>
@@ -1327,12 +1392,13 @@ const Storage: Component = () => {
                                                 ZFS Pool Status:
                                               </span>
                                               <span
-                                                class={`px-1.5 py-0.5 rounded text-xs font-medium ${storage.zfsPool!.state === 'ONLINE'
-                                                  ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
-                                                  : storage.zfsPool!.state === 'DEGRADED'
-                                                    ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
-                                                    : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
-                                                  }`}
+                                                class={`px-1.5 py-0.5 rounded text-xs font-medium ${
+                                                  storage.zfsPool!.state === 'ONLINE'
+                                                    ? 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
+                                                    : storage.zfsPool!.state === 'DEGRADED'
+                                                      ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900 dark:text-yellow-300'
+                                                      : 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
+                                                }`}
                                               >
                                                 {storage.zfsPool!.state}
                                               </span>
@@ -1386,7 +1452,8 @@ const Storage: Component = () => {
                                                           }
                                                         >
                                                           <span class="ml-1">
-                                                            ({device.readErrors}R/{device.writeErrors}
+                                                            ({device.readErrors}R/
+                                                            {device.writeErrors}
                                                             W/{device.checksumErrors}C errors)
                                                           </span>
                                                         </Show>

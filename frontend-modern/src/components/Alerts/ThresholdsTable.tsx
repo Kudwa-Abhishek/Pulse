@@ -224,37 +224,37 @@ interface ThresholdsTableProps {
   setDockerDefaults: (
     value:
       | {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }
       | ((prev: {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }) => {
-        cpu: number;
-        memory: number;
-        disk: number;
-        restartCount: number;
-        restartWindow: number;
-        memoryWarnPct: number;
-        memoryCriticalPct: number;
-        serviceWarnGapPercent: number;
-        serviceCriticalGapPercent: number;
-      }),
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }) => {
+          cpu: number;
+          memory: number;
+          disk: number;
+          restartCount: number;
+          restartWindow: number;
+          memoryWarnPct: number;
+          memoryCriticalPct: number;
+          serviceWarnGapPercent: number;
+          serviceCriticalGapPercent: number;
+        }),
   ) => void;
   dockerIgnoredPrefixes: () => string[];
   setDockerIgnoredPrefixes: (value: string[] | ((prev: string[]) => string[])) => void;
@@ -347,7 +347,7 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
   // Help banner dismiss state (persisted to localStorage)
   const HELP_BANNER_KEY = 'pulse-thresholds-help-dismissed';
   const [helpBannerDismissed, setHelpBannerDismissed] = createSignal(
-    typeof window !== 'undefined' && localStorage.getItem(HELP_BANNER_KEY) === 'true'
+    typeof window !== 'undefined' && localStorage.getItem(HELP_BANNER_KEY) === 'true',
   );
   const dismissHelpBanner = () => {
     setHelpBannerDismissed(true);
@@ -702,9 +702,7 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
     const hostValue = node.host?.trim();
     let host: string | undefined;
     if (guestUrlValue && guestUrlValue !== '') {
-      host = guestUrlValue.startsWith('http')
-        ? guestUrlValue
-        : `https://${guestUrlValue}`;
+      host = guestUrlValue.startsWith('http') ? guestUrlValue : `https://${guestUrlValue}`;
     } else if (hostValue && hostValue !== '') {
       host = hostValue.startsWith('http')
         ? hostValue
@@ -769,7 +767,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
       const hostValue = node.host?.trim() || rawName;
       let normalizedHost: string;
       if (guestUrlValue && guestUrlValue !== '') {
-        normalizedHost = guestUrlValue.startsWith('http') ? guestUrlValue : `https://${guestUrlValue}`;
+        normalizedHost = guestUrlValue.startsWith('http')
+          ? guestUrlValue
+          : `https://${guestUrlValue}`;
       } else {
         normalizedHost =
           hostValue.startsWith('http://') || hostValue.startsWith('https://')
@@ -889,7 +889,10 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
     // Use mountpoint if available, otherwise device
     let label = (mountpoint?.trim() || device?.trim() || 'disk').toLowerCase();
     // Replicate backend sanitizeHostComponent: keep a-z 0-9, replace everything else with '-', collapse consecutive hyphens
-    label = label.replace(/[^a-z0-9]/g, '-').replace(/-{2,}/g, '-').replace(/^-|-$/g, '');
+    label = label
+      .replace(/[^a-z0-9]/g, '-')
+      .replace(/-{2,}/g, '-')
+      .replace(/^-|-$/g, '');
     if (!label) label = 'unknown';
     return `host:${hostId}/disk:${label}`;
   };
@@ -1338,9 +1341,7 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
     const alertOrphaned = config.alertOrphaned ?? true;
     const ignoreVMIDs = Array.from(
       new Set(
-        (config.ignoreVMIDs ?? [])
-          .map((value) => value.trim())
-          .filter((value) => value.length > 0),
+        (config.ignoreVMIDs ?? []).map((value) => value.trim()).filter((value) => value.length > 0),
       ),
     );
 
@@ -1406,13 +1407,13 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
     const differs =
       current.enabled !== factory.enabled ||
       (current.warningDays ?? DEFAULT_SNAPSHOT_WARNING) !==
-      (factory.warningDays ?? DEFAULT_SNAPSHOT_WARNING) ||
+        (factory.warningDays ?? DEFAULT_SNAPSHOT_WARNING) ||
       (current.criticalDays ?? DEFAULT_SNAPSHOT_CRITICAL) !==
-      (factory.criticalDays ?? DEFAULT_SNAPSHOT_CRITICAL) ||
+        (factory.criticalDays ?? DEFAULT_SNAPSHOT_CRITICAL) ||
       (current.warningSizeGiB ?? DEFAULT_SNAPSHOT_WARNING_SIZE) !==
-      (factory.warningSizeGiB ?? DEFAULT_SNAPSHOT_WARNING_SIZE) ||
+        (factory.warningSizeGiB ?? DEFAULT_SNAPSHOT_WARNING_SIZE) ||
       (current.criticalSizeGiB ?? DEFAULT_SNAPSHOT_CRITICAL_SIZE) !==
-      (factory.criticalSizeGiB ?? DEFAULT_SNAPSHOT_CRITICAL_SIZE);
+        (factory.criticalSizeGiB ?? DEFAULT_SNAPSHOT_CRITICAL_SIZE);
     return differs ? 1 : 0;
   });
 
@@ -1426,13 +1427,13 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
       currentIgnore.some((value, index) => value !== factoryIgnore[index]);
     return backupCurrent.enabled !== backupFactory.enabled ||
       (backupCurrent.warningDays ?? DEFAULT_BACKUP_WARNING) !==
-      (backupFactory.warningDays ?? DEFAULT_BACKUP_WARNING) ||
+        (backupFactory.warningDays ?? DEFAULT_BACKUP_WARNING) ||
       (backupCurrent.criticalDays ?? DEFAULT_BACKUP_CRITICAL) !==
-      (backupFactory.criticalDays ?? DEFAULT_BACKUP_CRITICAL) ||
+        (backupFactory.criticalDays ?? DEFAULT_BACKUP_CRITICAL) ||
       (backupCurrent.freshHours ?? DEFAULT_BACKUP_FRESH_HOURS) !==
-      (backupFactory.freshHours ?? DEFAULT_BACKUP_FRESH_HOURS) ||
+        (backupFactory.freshHours ?? DEFAULT_BACKUP_FRESH_HOURS) ||
       (backupCurrent.staleHours ?? DEFAULT_BACKUP_STALE_HOURS) !==
-      (backupFactory.staleHours ?? DEFAULT_BACKUP_STALE_HOURS) ||
+        (backupFactory.staleHours ?? DEFAULT_BACKUP_STALE_HOURS) ||
       (backupCurrent.alertOrphaned ?? true) !== (backupFactory.alertOrphaned ?? true) ||
       ignoreDiff
       ? 1
@@ -1496,11 +1497,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
 
     const filteredGuests = search
       ? guests.filter(
-        (g) =>
-          g.name.toLowerCase().includes(search) ||
-          g.vmid?.toString().includes(search) ||
-          g.node?.toLowerCase().includes(search),
-      )
+          (g) =>
+            g.name.toLowerCase().includes(search) ||
+            g.vmid?.toString().includes(search) ||
+            g.node?.toLowerCase().includes(search),
+        )
       : guests;
 
     // Group by instance (not node - node is just the hostname which may be duplicated)
@@ -1567,7 +1568,8 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           // PBS uses pbsDefaults for CPU/Memory (not nodeDefaults)
           return (
             override.thresholds[k] !== undefined &&
-            override.thresholds[k] !== (props.pbsDefaults?.[k as keyof typeof props.pbsDefaults] ?? (k === 'cpu' ? 80 : 85))
+            override.thresholds[k] !==
+              (props.pbsDefaults?.[k as keyof typeof props.pbsDefaults] ?? (k === 'cpu' ? 80 : 85))
           );
         });
 
@@ -2664,7 +2666,12 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
             aria-label="Dismiss tips"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              />
             </svg>
           </button>
           <div class="flex items-start gap-2 pr-6">
@@ -2687,11 +2694,15 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                 0
               </code>{' '}
               to disable alerts for that metric. Click on disabled thresholds showing{' '}
-              <span class="italic">Off</span> to re-enable them. Resources with custom settings show a{' '}
+              <span class="italic">Off</span> to re-enable them. Resources with custom settings show
+              a{' '}
               <span class="inline-flex items-center px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded text-xs">
                 Custom
               </span>{' '}
-              badge. <span class="text-blue-600/70 dark:text-blue-400/70">Click sections to collapse/expand.</span>
+              badge.{' '}
+              <span class="text-blue-600/70 dark:text-blue-400/70">
+                Click sections to collapse/expand.
+              </span>
             </div>
           </div>
         </div>
@@ -2703,10 +2714,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           <button
             type="button"
             onClick={() => handleTabClick('proxmox')}
-            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab() === 'proxmox'
-              ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-              }`}
+            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab() === 'proxmox'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
           >
             <Server class="w-4 h-4" />
             <span class="hidden sm:inline">Proxmox / PBS</span>
@@ -2715,10 +2727,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           <button
             type="button"
             onClick={() => handleTabClick('pmg')}
-            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab() === 'pmg'
-              ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-              }`}
+            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab() === 'pmg'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
           >
             <Mail class="w-4 h-4" />
             <span class="hidden sm:inline">Mail Gateway</span>
@@ -2727,10 +2740,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           <button
             type="button"
             onClick={() => handleTabClick('hosts')}
-            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab() === 'hosts'
-              ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-              }`}
+            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab() === 'hosts'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
           >
             <Users class="w-4 h-4" />
             <span class="hidden sm:inline">Host Agents</span>
@@ -2739,10 +2753,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           <button
             type="button"
             onClick={() => handleTabClick('docker')}
-            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${activeTab() === 'docker'
-              ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
-              }`}
+            class={`py-3 px-1 border-b-2 font-medium text-sm transition-colors cursor-pointer flex items-center gap-1.5 ${
+              activeTab() === 'docker'
+                ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
+            }`}
           >
             <Boxes class="w-4 h-4" />
             <span>Containers</span>
@@ -2937,7 +2952,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                       props.setGuestDisableConnectivity(true);
                     } else {
                       props.setGuestDisableConnectivity(false);
-                      props.setGuestPoweredOffSeverity(state === 'critical' ? 'critical' : 'warning');
+                      props.setGuestPoweredOffSeverity(
+                        state === 'critical' ? 'critical' : 'warning',
+                      );
                     }
                     props.setHasUnsavedChanges(true);
                   }}
@@ -2965,8 +2982,12 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
               <div class="grid grid-cols-1 gap-6 p-4 xl:grid-cols-3">
                 <Card padding="md" tone="glass">
                   <div class="mb-2">
-                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Ignored Prefixes</h3>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">Skip metrics for guests starting with:</p>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      Ignored Prefixes
+                    </h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                      Skip metrics for guests starting with:
+                    </p>
                   </div>
                   <textarea
                     value={ignoredGuestInput()}
@@ -2978,8 +2999,13 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                 </Card>
                 <Card padding="md" tone="glass">
                   <div class="mb-2">
-                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Tag Whitelist</h3>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">Only monitor guests with at least one of these tags (leave empty to disable whitelist):</p>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      Tag Whitelist
+                    </h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                      Only monitor guests with at least one of these tags (leave empty to disable
+                      whitelist):
+                    </p>
                   </div>
                   <textarea
                     value={guestTagWhitelistInput()}
@@ -2991,8 +3017,12 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                 </Card>
                 <Card padding="md" tone="glass">
                   <div class="mb-2">
-                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Tag Blacklist</h3>
-                    <p class="text-xs text-gray-600 dark:text-gray-400">Ignore guests with any of these tags:</p>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                      Tag Blacklist
+                    </h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                      Ignore guests with any of these tags:
+                    </p>
                   </div>
                   <textarea
                     value={guestTagBlacklistInput()}
@@ -3106,7 +3136,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                 <Card padding="md" tone="glass" class="mt-6">
                   <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                      <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Orphaned backups</h3>
+                      <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                        Orphaned backups
+                      </h3>
                       <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
                         Alert when backups exist for VMIDs that are no longer in inventory.
                       </p>
@@ -3119,7 +3151,11 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                           alertOrphaned: !(prev.alertOrphaned ?? true),
                         }))
                       }
-                      label={<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Alerts</span>}
+                      label={
+                        <span class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                          Alerts
+                        </span>
+                      }
                       description={
                         <span class="text-xs text-gray-500 dark:text-gray-400">
                           Toggle orphaned VM/CT backup alerts
@@ -3290,11 +3326,15 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                   }}
                   setHasUnsavedChanges={props.setHasUnsavedChanges}
                   globalDisableFlag={props.disableAllStorage}
-                  onToggleGlobalDisable={() => props.setDisableAllStorage(!props.disableAllStorage())}
+                  onToggleGlobalDisable={() =>
+                    props.setDisableAllStorage(!props.disableAllStorage())
+                  }
                   showDelayColumn={true}
                   globalDelaySeconds={props.timeThresholds().storage}
                   metricDelaySeconds={props.metricTimeThresholds().storage ?? {}}
-                  onMetricDelayChange={(metric, value) => updateMetricDelay('storage', metric, value)}
+                  onMetricDelayChange={(metric, value) =>
+                    updateMetricDelay('storage', metric, value)
+                  }
                   factoryDefaults={
                     props.factoryStorageDefault !== undefined
                       ? { usage: props.factoryStorageDefault }
@@ -3500,9 +3540,13 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
           <Card padding="md" tone="glass" class="mb-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">Swarm service alerts</h3>
+                <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
+                  Swarm service alerts
+                </h3>
                 <p class="mt-1 text-xs text-gray-600 dark:text-gray-400">
-                  Pulse raises alerts when running replicas fall behind the desired count or a rollout gets stuck. Adjust the gap thresholds below or disable service alerts entirely.
+                  Pulse raises alerts when running replicas fall behind the desired count or a
+                  rollout gets stuck. Adjust the gap thresholds below or disable service alerts
+                  entirely.
                 </p>
               </div>
               <Toggle
@@ -3511,8 +3555,14 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                   props.setDisableAllDockerServices(!props.disableAllDockerServices());
                   props.setHasUnsavedChanges(true);
                 }}
-                label={<span class="text-sm font-medium text-gray-900 dark:text-gray-100">Alerts</span>}
-                description={<span class="text-xs text-gray-500 dark:text-gray-400">Toggle Swarm service replica monitoring</span>}
+                label={
+                  <span class="text-sm font-medium text-gray-900 dark:text-gray-100">Alerts</span>
+                }
+                description={
+                  <span class="text-xs text-gray-500 dark:text-gray-400">
+                    Toggle Swarm service replica monitoring
+                  </span>
+                }
                 size="sm"
               />
             </div>
@@ -3533,7 +3583,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                   value={props.dockerDefaults.serviceWarnGapPercent}
                   onInput={(event) => {
                     const value = Number(event.currentTarget.value);
-                    const normalized = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+                    const normalized = Number.isFinite(value)
+                      ? Math.max(0, Math.min(100, value))
+                      : 0;
                     props.setDockerDefaults((prev) => ({
                       ...prev,
                       serviceWarnGapPercent: normalized,
@@ -3561,7 +3613,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                   value={props.dockerDefaults.serviceCriticalGapPercent}
                   onInput={(event) => {
                     const value = Number(event.currentTarget.value);
-                    const normalized = Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : 0;
+                    const normalized = Number.isFinite(value)
+                      ? Math.max(0, Math.min(100, value))
+                      : 0;
                     props.setDockerDefaults((prev) => ({
                       ...prev,
                       serviceCriticalGapPercent: normalized,
@@ -3698,7 +3752,9 @@ export function ThresholdsTable(props: ThresholdsTableProps) {
                     props.setDockerDisableConnectivity(true);
                   } else {
                     props.setDockerDisableConnectivity(false);
-                    props.setDockerPoweredOffSeverity(state === 'critical' ? 'critical' : 'warning');
+                    props.setDockerPoweredOffSeverity(
+                      state === 'critical' ? 'critical' : 'warning',
+                    );
                   }
                   props.setHasUnsavedChanges(true);
                 }}

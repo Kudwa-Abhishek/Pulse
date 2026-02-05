@@ -81,15 +81,16 @@ export const SecurityPostureSummary: Component<SecurityPostureSummaryProps> = (p
   // Calculate security score
   const securityScore = createMemo(() => {
     const list = items();
-    const criticalItems = list.filter(i => i.critical);
-    const enabledCritical = criticalItems.filter(i => i.enabled).length;
-    const allItems = list.filter(i => i.enabled).length;
+    const criticalItems = list.filter((i) => i.critical);
+    const enabledCritical = criticalItems.filter((i) => i.enabled).length;
+    const allItems = list.filter((i) => i.enabled).length;
 
     // Weight critical items more heavily
     const criticalWeight = 0.7;
     const optionalWeight = 0.3;
 
-    const criticalScore = criticalItems.length > 0 ? (enabledCritical / criticalItems.length) * criticalWeight : 0;
+    const criticalScore =
+      criticalItems.length > 0 ? (enabledCritical / criticalItems.length) * criticalWeight : 0;
     const optionalScore = list.length > 0 ? (allItems / list.length) * optionalWeight : 0;
 
     return Math.round((criticalScore + optionalScore) * 100);
@@ -153,26 +154,32 @@ export const SecurityPostureSummary: Component<SecurityPostureSummaryProps> = (p
         <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           <For each={items()}>
             {(item) => (
-              <div class={`rounded-xl border p-4 transition-all ${item.enabled
-                  ? 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/20'
-                  : item.critical
-                    ? 'border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-900/20'
-                    : 'border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50'
-                }`}>
+              <div
+                class={`rounded-xl border p-4 transition-all ${
+                  item.enabled
+                    ? 'border-green-200 dark:border-green-800 bg-green-50/50 dark:bg-green-900/20'
+                    : item.critical
+                      ? 'border-red-200 dark:border-red-800 bg-red-50/50 dark:bg-red-900/20'
+                      : 'border-gray-200 dark:border-gray-700 bg-gray-50/50 dark:bg-gray-800/50'
+                }`}
+              >
                 <div class="flex items-center justify-between mb-2">
                   <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">
                     {item.label}
                   </span>
-                  <Show when={item.enabled} fallback={
-                    <XCircle class={`w-5 h-5 ${item.critical ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'}`} />
-                  }>
+                  <Show
+                    when={item.enabled}
+                    fallback={
+                      <XCircle
+                        class={`w-5 h-5 ${item.critical ? 'text-red-500' : 'text-gray-400 dark:text-gray-500'}`}
+                      />
+                    }
+                  >
                     <CheckCircle class="w-5 h-5 text-green-500" />
                   </Show>
                 </div>
                 <div class="flex items-center justify-between">
-                  <p class="text-xs text-gray-600 dark:text-gray-400">
-                    {item.description}
-                  </p>
+                  <p class="text-xs text-gray-600 dark:text-gray-400">{item.description}</p>
                   <Show when={item.critical && !item.enabled}>
                     <span class="text-[10px] font-medium text-red-600 dark:text-red-400 uppercase">
                       Critical

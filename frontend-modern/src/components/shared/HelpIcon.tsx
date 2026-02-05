@@ -94,10 +94,16 @@ export const HelpIcon: Component<HelpIconProps> = (props) => {
       }
 
       // Clamp horizontal position to viewport
-      left = Math.max(viewportPadding, Math.min(left, window.innerWidth - popoverRect.width - viewportPadding));
+      left = Math.max(
+        viewportPadding,
+        Math.min(left, window.innerWidth - popoverRect.width - viewportPadding),
+      );
 
       // Clamp vertical position to viewport
-      top = Math.max(viewportPadding, Math.min(top, window.innerHeight - popoverRect.height - viewportPadding));
+      top = Math.max(
+        viewportPadding,
+        Math.min(top, window.innerHeight - popoverRect.height - viewportPadding),
+      );
 
       setPopoverPosition({ top, left });
     });
@@ -176,7 +182,10 @@ export const HelpIcon: Component<HelpIconProps> = (props) => {
           >
             {/* Header */}
             <div class="px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-2">
-              <span id="help-popover-title" class="text-sm font-medium text-gray-900 dark:text-gray-100">
+              <span
+                id="help-popover-title"
+                class="text-sm font-medium text-gray-900 dark:text-gray-100"
+              >
                 {helpContent.title}
               </span>
               <button

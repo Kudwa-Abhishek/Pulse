@@ -2,7 +2,11 @@ import { Component, createSignal, Show, onMount } from 'solid-js';
 import { notificationStore } from '@/stores/notifications';
 import { logger } from '@/utils/logger';
 import { copyToClipboard } from '@/utils/clipboard';
-import { clearAuth as clearApiClientAuth, setApiToken as setApiClientToken, apiFetchJSON } from '@/utils/apiClient';
+import {
+  clearAuth as clearApiClientAuth,
+  setApiToken as setApiClientToken,
+  apiFetchJSON,
+} from '@/utils/apiClient';
 import { getPulseBaseUrl } from '@/utils/url';
 import { SectionHeader } from '@/components/shared/SectionHeader';
 import { showTokenReveal } from '@/stores/tokenReveal';
@@ -262,12 +266,15 @@ IMPORTANT: Keep these credentials secure!
           <div class="mb-6 rounded-xl border border-amber-300 bg-amber-50/80 dark:border-amber-700 dark:bg-amber-900/40 p-4 text-amber-900 dark:text-amber-100">
             <h2 class="text-lg font-semibold mb-2">Authentication forced off via environment</h2>
             <p class="text-sm mb-3">
-              Pulse detected the legacy <code class="font-mono text-xs">DISABLE_AUTH</code> flag. Complete the
-              setup below to rotate credentials, then remove the environment variable and restart Pulse.
+              Pulse detected the legacy <code class="font-mono text-xs">DISABLE_AUTH</code> flag.
+              Complete the setup below to rotate credentials, then remove the environment variable
+              and restart Pulse.
             </p>
             <p class="text-xs text-amber-700 dark:text-amber-200">
-              If you still need a temporary bypass after rotating, create <code class="font-mono text-xs">.auth_recovery</code>
-              in the Pulse data directory and restart. Remove the file and restart again once you regain access.
+              If you still need a temporary bypass after rotating, create{' '}
+              <code class="font-mono text-xs">.auth_recovery</code>
+              in the Pulse data directory and restart. Remove the file and restart again once you
+              regain access.
             </p>
           </div>
         </Show>
@@ -324,7 +331,9 @@ IMPORTANT: Keep these credentials secure!
                     fallback={
                       <div class="space-y-2">
                         <div class="bg-white dark:bg-gray-800 rounded p-3 font-mono text-xs text-gray-800 dark:text-gray-200">
-                          <div class="text-blue-600 dark:text-blue-400 mb-1"># Standard installation:</div>
+                          <div class="text-blue-600 dark:text-blue-400 mb-1">
+                            # Standard installation:
+                          </div>
                           cat /etc/pulse/.bootstrap_token
                         </div>
                         <div class="bg-white dark:bg-gray-800 rounded p-3 font-mono text-xs text-gray-800 dark:text-gray-200">
@@ -338,25 +347,34 @@ IMPORTANT: Keep these credentials secure!
                     <div class="bg-white dark:bg-gray-800 rounded p-3 font-mono text-xs text-gray-800 dark:text-gray-200">
                       {/* LXC with detected CTID */}
                       <Show when={inContainer() && !isDocker() && lxcCtid()}>
-                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold"># Run from Proxmox host:</div>
+                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold">
+                          # Run from Proxmox host:
+                        </div>
                         pct exec {lxcCtid()} -- cat {bootstrapTokenPath()}
                       </Show>
 
                       {/* LXC without CTID */}
                       <Show when={inContainer() && !isDocker() && !lxcCtid()}>
-                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold"># Run from Proxmox host:</div>
+                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold">
+                          # Run from Proxmox host:
+                        </div>
                         pct exec &lt;ctid&gt; -- cat {bootstrapTokenPath()}
                       </Show>
 
                       {/* Docker (with detected name or placeholder) */}
                       <Show when={isDocker()}>
-                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold"># From Docker host:</div>
-                        docker exec {dockerContainerName() || '<container-name>'} cat {bootstrapTokenPath()}
+                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold">
+                          # From Docker host:
+                        </div>
+                        docker exec {dockerContainerName() || '<container-name>'} cat{' '}
+                        {bootstrapTokenPath()}
                       </Show>
 
                       {/* Bare metal / inside container */}
                       <Show when={!inContainer()}>
-                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold"># On this host:</div>
+                        <div class="text-blue-600 dark:text-blue-400 mb-1 font-semibold">
+                          # On this host:
+                        </div>
                         cat {bootstrapTokenPath()}
                       </Show>
                     </div>
@@ -379,7 +397,8 @@ IMPORTANT: Keep these credentials secure!
                             </div>
                             <div class="bg-gray-50 dark:bg-gray-900 rounded p-3 font-mono text-xs">
                               <div class="mb-1"># For Proxmox LXC running Docker:</div>
-                              pct exec &lt;ctid&gt; -- docker exec &lt;container-name&gt; cat {bootstrapTokenPath()}
+                              pct exec &lt;ctid&gt; -- docker exec &lt;container-name&gt; cat{' '}
+                              {bootstrapTokenPath()}
                             </div>
                           </Show>
                           <Show when={inContainer() && !isDocker()}>
@@ -422,10 +441,12 @@ IMPORTANT: Keep these credentials secure!
                 {/* Security Note */}
                 <div class="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
                   <p class="text-sm text-gray-600 dark:text-gray-400">
-                    <span class="font-semibold text-gray-800 dark:text-gray-200">Why this step?</span>
+                    <span class="font-semibold text-gray-800 dark:text-gray-200">
+                      Why this step?
+                    </span>
                     <br />
-                    The bootstrap token prevents unauthorized access to your unconfigured Pulse instance.
-                    It's automatically removed after you complete the setup wizard.
+                    The bootstrap token prevents unauthorized access to your unconfigured Pulse
+                    instance. It's automatically removed after you complete the setup wizard.
                   </p>
                 </div>
 
@@ -477,20 +498,22 @@ IMPORTANT: Keep these credentials secure!
                     <button
                       type="button"
                       onClick={() => setUseCustomPassword(false)}
-                      class={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${!useCustomPassword()
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                      class={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                        !useCustomPassword()
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      }`}
                     >
                       Generate Secure Password
                     </button>
                     <button
                       type="button"
                       onClick={() => setUseCustomPassword(true)}
-                      class={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${useCustomPassword()
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                      class={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                        useCustomPassword()
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      }`}
                     >
                       Set Custom Password
                     </button>
@@ -537,10 +560,11 @@ IMPORTANT: Keep these credentials secure!
                         setThemeMode('system');
                         applyTheme('system');
                       }}
-                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${themeMode() === 'system'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                        themeMode() === 'system'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      }`}
                     >
                       System
                     </button>
@@ -550,10 +574,11 @@ IMPORTANT: Keep these credentials secure!
                         setThemeMode('light');
                         applyTheme('light');
                       }}
-                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${themeMode() === 'light'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                        themeMode() === 'light'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      }`}
                     >
                       Light
                     </button>
@@ -563,10 +588,11 @@ IMPORTANT: Keep these credentials secure!
                         setThemeMode('dark');
                         applyTheme('dark');
                       }}
-                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${themeMode() === 'dark'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
-                        }`}
+                      class={`py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+                        themeMode() === 'dark'
+                          ? 'bg-blue-600 text-white'
+                          : 'bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600'
+                      }`}
                     >
                       Dark
                     </button>

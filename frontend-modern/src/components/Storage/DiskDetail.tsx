@@ -18,9 +18,7 @@ function formatPowerOnHours(hours: number): string {
 
 /** Color class for attribute values. */
 function attrColor(ok: boolean): string {
-  return ok
-    ? 'text-green-600 dark:text-green-400'
-    : 'text-red-600 dark:text-red-400';
+  return ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400';
 }
 
 interface DiskDetailProps {
@@ -41,16 +39,10 @@ export const DiskDetail: Component<DiskDetailProps> = (props) => {
         <span class="font-semibold text-gray-900 dark:text-gray-100">
           {props.disk.model || 'Unknown Disk'}
         </span>
-        <span class="text-gray-500 dark:text-gray-400 font-mono">
-          {props.disk.devPath}
-        </span>
-        <span class="text-gray-500 dark:text-gray-400">
-          {props.disk.node}
-        </span>
+        <span class="text-gray-500 dark:text-gray-400 font-mono">{props.disk.devPath}</span>
+        <span class="text-gray-500 dark:text-gray-400">{props.disk.node}</span>
         <Show when={props.disk.serial}>
-          <span class="text-gray-400 font-mono">
-            S/N: {props.disk.serial}
-          </span>
+          <span class="text-gray-400 font-mono">S/N: {props.disk.serial}</span>
         </Show>
       </div>
 
@@ -154,7 +146,13 @@ export const DiskDetail: Component<DiskDetailProps> = (props) => {
         <div class="space-y-2">
           {/* Time range selector */}
           <div class="flex items-center gap-2">
-            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <svg
+              class="w-3.5 h-3.5 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
               <circle cx="12" cy="12" r="10" />
               <path stroke-linecap="round" d="M12 6v6l4 2" />
             </svg>
@@ -162,7 +160,12 @@ export const DiskDetail: Component<DiskDetailProps> = (props) => {
               value={chartRange()}
               onChange={(e) => setChartRange(e.currentTarget.value as HistoryTimeRange)}
               class="text-[11px] font-medium pl-2 pr-6 py-1 rounded-md border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 cursor-pointer focus:ring-1 focus:ring-blue-500 focus:border-blue-500 appearance-none"
-              style={{ "background-image": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")", "background-repeat": "no-repeat", "background-position": "right 6px center" }}
+              style={{
+                'background-image':
+                  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                'background-repeat': 'no-repeat',
+                'background-position': 'right 6px center',
+              }}
             >
               <option value="1h">Last 1 hour</option>
               <option value="6h">Last 6 hours</option>
@@ -263,9 +266,7 @@ const AttrCard: Component<{ label: string; value: string; ok: boolean }> = (prop
       <div class="text-[10px] font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-0.5">
         {props.label}
       </div>
-      <div class={`text-sm font-semibold ${attrColor(props.ok)}`}>
-        {props.value}
-      </div>
+      <div class={`text-sm font-semibold ${attrColor(props.ok)}`}>{props.value}</div>
     </div>
   );
 };

@@ -12,7 +12,9 @@ const mockNavigate = vi.fn();
 vi.mock('@solidjs/router', () => ({
   useNavigate: () => mockNavigate,
   useLocation: () => ({
-    get pathname() { return getPathname(); }
+    get pathname() {
+      return getPathname();
+    },
   }),
 }));
 
@@ -23,7 +25,9 @@ vi.mock('../ResourceTable', () => ({
     groupedResources?: Record<string, any[]>;
     formatMetricValue?: (metric: string, value: number | undefined) => string;
   }) => {
-    const resources = props.resources || (props.groupedResources ? Object.values(props.groupedResources).flat() : []);
+    const resources =
+      props.resources ||
+      (props.groupedResources ? Object.values(props.groupedResources).flat() : []);
     const title = props.title ?? 'unnamed';
     return (
       <div data-testid={`resource-table-${title}`}>
@@ -32,7 +36,9 @@ vi.mock('../ResourceTable', () => ({
           <div data-testid={`resource-row-${r.id}`}>
             <div data-testid={`resource-name-${r.id}`}>{r.name}</div>
             <div data-testid={`resource-cpu-${r.id}`}>
-              {props.formatMetricValue && r.thresholds ? props.formatMetricValue('cpu', r.thresholds.cpu) : (r.thresholds?.cpu ?? '')}
+              {props.formatMetricValue && r.thresholds
+                ? props.formatMetricValue('cpu', r.thresholds.cpu)
+                : (r.thresholds?.cpu ?? '')}
             </div>
           </div>
         ))}
@@ -45,9 +51,7 @@ vi.mock('../ResourceTable', () => ({
 
 vi.mock('../Thresholds/sections/CollapsibleSection', () => ({
   CollapsibleSection: (props: any) => (
-    <div data-testid={`section-${props.title}`}>
-      {props.children}
-    </div>
+    <div data-testid={`section-${props.title}`}>{props.children}</div>
   ),
 }));
 
@@ -230,17 +234,24 @@ describe('ThresholdsTable navigation and redirection', () => {
   it('redirects legacy docker path to containers', () => {
     setPathname('/alerts/thresholds/docker');
     render(() => <ThresholdsTable {...(baseProps() as any)} />);
-    expect(mockNavigate).toHaveBeenCalledWith('/alerts/thresholds/containers', { replace: true, scroll: false });
+    expect(mockNavigate).toHaveBeenCalledWith('/alerts/thresholds/containers', {
+      replace: true,
+      scroll: false,
+    });
   });
 
   it('navigates to correct route when tabs are clicked', () => {
     render(() => <ThresholdsTable {...(baseProps() as any)} />);
 
-    const hostsTab = screen.getAllByRole('button').find(el => el.textContent?.includes('Host Agents'));
+    const hostsTab = screen
+      .getAllByRole('button')
+      .find((el) => el.textContent?.includes('Host Agents'));
     if (hostsTab) fireEvent.click(hostsTab);
     expect(mockNavigate).toHaveBeenCalledWith('/alerts/thresholds/hosts');
 
-    const mailTab = screen.getAllByRole('button').find(el => el.textContent?.includes('Mail Gateway'));
+    const mailTab = screen
+      .getAllByRole('button')
+      .find((el) => el.textContent?.includes('Mail Gateway'));
     if (mailTab) fireEvent.click(mailTab);
     expect(mockNavigate).toHaveBeenCalledWith('/alerts/thresholds/mail-gateway');
   });
@@ -284,11 +295,9 @@ describe('ThresholdsTable Resource Rendering', () => {
       node: 'pve1',
     };
 
-    render(() => <ThresholdsTable
-      {...(baseProps() as any)}
-      nodes={[node]}
-      allGuests={() => [guest]}
-    />);
+    render(() => (
+      <ThresholdsTable {...(baseProps() as any)} nodes={[node]} allGuests={() => [guest]} />
+    ));
 
     await waitFor(() => {
       expect(screen.getByTestId('section-Proxmox Nodes')).toBeInTheDocument();
@@ -299,7 +308,6 @@ describe('ThresholdsTable Resource Rendering', () => {
     expect(screen.getByTestId('section-VMs & Containers')).toBeInTheDocument();
     expect(screen.getByTestId('resource-name-guest1')).toHaveTextContent('vm1');
   });
-
 });
 
 describe('ThresholdsTable Metric Formatting', () => {
@@ -319,15 +327,13 @@ describe('ThresholdsTable Metric Formatting', () => {
       name: 'host1',
       type: 'hostAgent' as const,
       thresholds: {
-        cpu: 85
-      }
+        cpu: 85,
+      },
     };
 
-    render(() => <ThresholdsTable
-      {...(baseProps() as any)}
-      hosts={[host]}
-      overrides={() => [override]}
-    />);
+    render(() => (
+      <ThresholdsTable {...(baseProps() as any)} hosts={[host]} overrides={() => [override]} />
+    ));
 
     await waitFor(() => {
       expect(screen.getByTestId('resource-cpu-h1')).toHaveTextContent('85%');

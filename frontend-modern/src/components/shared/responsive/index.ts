@@ -3,7 +3,12 @@
 
 export { ResponsiveHeader, StickyHeader } from './ResponsiveHeader';
 export { ResponsiveMetricCell, MetricText, DualMetricCell } from './ResponsiveMetricCell';
-export { useGridTemplate, generateStaticGridTemplate, generateResponsiveTemplates, getColumnVisibilityClass } from './useGridTemplate';
+export {
+  useGridTemplate,
+  generateStaticGridTemplate,
+  generateResponsiveTemplates,
+  getColumnVisibilityClass,
+} from './useGridTemplate';
 
 // Re-export types for convenience
 export type { ResponsiveHeaderProps } from './ResponsiveHeader';

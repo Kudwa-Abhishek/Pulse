@@ -107,8 +107,13 @@ export function MetricBar(props: MetricBarProps) {
       fallback={
         // Progress bar mode - full width, flex centered like stacked bars
         <div ref={containerRef} class="metric-text w-full h-4 flex items-center justify-center">
-          <div class={`relative w-full h-full overflow-hidden bg-gray-200 dark:bg-gray-600 rounded ${props.class || ''}`}>
-            <div class={`absolute top-0 left-0 h-full ${progressColorClass()}`} style={{ width: `${width()}%` }} />
+          <div
+            class={`relative w-full h-full overflow-hidden bg-gray-200 dark:bg-gray-600 rounded ${props.class || ''}`}
+          >
+            <div
+              class={`absolute top-0 left-0 h-full ${progressColorClass()}`}
+              style={{ width: `${width()}%` }}
+            />
             <span class="absolute inset-0 flex items-center justify-center text-[10px] font-semibold text-gray-700 dark:text-gray-100 leading-none">
               <span class="flex items-center gap-1 whitespace-nowrap px-0.5">
                 <span>{props.label}</span>
@@ -125,12 +130,7 @@ export function MetricBar(props: MetricBarProps) {
     >
       {/* Sparkline mode - full width, flex centered like stacked bars */}
       <div class="metric-text w-full h-4 flex items-center justify-center min-w-0 overflow-hidden">
-        <Sparkline
-          data={metricHistory()}
-          metric={sparklineMetric()}
-          width={0}
-          height={16}
-        />
+        <Sparkline data={metricHistory()} metric={sparklineMetric()} width={0} height={16} />
       </div>
     </Show>
   );

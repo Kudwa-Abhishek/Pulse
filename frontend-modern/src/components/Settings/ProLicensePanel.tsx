@@ -181,7 +181,16 @@ export const ProLicensePanel: Component = () => {
             onInput={(event) => setLicenseKey(event.currentTarget.value)}
           />
           <p class={formHelpText}>
-            Keys are validated locally and never sent to a license server. By activating a license, you agree to the <a href="https://github.com/rcourtman/Pulse/blob/main/TERMS.md" target="_blank" class="text-blue-600 hover:underline">Terms of Service</a>.
+            Keys are validated locally and never sent to a license server. By activating a license,
+            you agree to the{' '}
+            <a
+              href="https://github.com/rcourtman/Pulse/blob/main/TERMS.md"
+              target="_blank"
+              class="text-blue-600 hover:underline"
+            >
+              Terms of Service
+            </a>
+            .
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -207,7 +216,10 @@ export const ProLicensePanel: Component = () => {
         description="Review your active tier, expiry, and available features."
         icon={<BadgeCheck class="w-5 h-5" />}
       >
-        <Show when={!loading()} fallback={<p class="text-sm text-gray-500">Loading license status...</p>}>
+        <Show
+          when={!loading()}
+          fallback={<p class="text-sm text-gray-500">Loading license status...</p>}
+        >
           <div class="flex flex-wrap items-center gap-2">
             <span class={`px-2 py-1 text-xs font-medium rounded-full ${statusTone()}`}>
               {statusLabel()}
@@ -219,34 +231,49 @@ export const ProLicensePanel: Component = () => {
             </Show>
           </div>
 
-          <Show when={hasLicenseDetails()} fallback={
-            <div class="text-sm text-gray-500 dark:text-gray-400">
-              No Pulse Pro license is active.
-            </div>
-          }>
+          <Show
+            when={hasLicenseDetails()}
+            fallback={
+              <div class="text-sm text-gray-500 dark:text-gray-400">
+                No Pulse Pro license is active.
+              </div>
+            }
+          >
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
                 <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Tier</p>
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{formattedTier()}</p>
+                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  {formattedTier()}
+                </p>
               </div>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Licensed Email</p>
-                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{status()?.email || 'Not available'}</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Licensed Email
+                </p>
+                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
+                  {status()?.email || 'Not available'}
+                </p>
               </div>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Expires</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Expires
+                </p>
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
                   {status()?.is_lifetime ? 'Never (Lifetime)' : formatDate(status()?.expires_at)}
                 </p>
               </div>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Days Remaining</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Days Remaining
+                </p>
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
-                  {status()?.is_lifetime ? 'Unlimited' : status()?.days_remaining ?? 'Unknown'}
+                  {status()?.is_lifetime ? 'Unlimited' : (status()?.days_remaining ?? 'Unknown')}
                 </p>
               </div>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Max Nodes</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Max Nodes
+                </p>
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
                   {(() => {
                     const maxNodes = status()?.max_nodes;
@@ -255,7 +282,9 @@ export const ProLicensePanel: Component = () => {
                 </p>
               </div>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">Max Guests</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                  Max Guests
+                </p>
                 <p class="text-sm font-medium text-gray-900 dark:text-gray-100">
                   {(() => {
                     const maxGuests = status()?.max_guests;
@@ -278,7 +307,9 @@ export const ProLicensePanel: Component = () => {
 
             <Show when={formattedFeatures().length > 0}>
               <div>
-                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">Features</p>
+                <p class="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400 mb-2">
+                  Features
+                </p>
                 <ul class="grid gap-2 sm:grid-cols-2">
                   <For each={formattedFeatures()}>
                     {(feature) => (

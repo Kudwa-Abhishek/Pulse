@@ -25,18 +25,18 @@ const anomalySeverityClass: Record<string, string> = {
 
 // Color palette for disk segments - distinct colors for visual differentiation
 const SEGMENT_COLORS = [
-  'rgba(34, 197, 94, 0.6)',   // green
-  'rgba(59, 130, 246, 0.6)',  // blue
-  'rgba(168, 85, 247, 0.6)',  // purple
-  'rgba(249, 115, 22, 0.6)',  // orange
-  'rgba(236, 72, 153, 0.6)',  // pink
-  'rgba(20, 184, 166, 0.6)',  // teal
+  'rgba(34, 197, 94, 0.6)', // green
+  'rgba(59, 130, 246, 0.6)', // blue
+  'rgba(168, 85, 247, 0.6)', // purple
+  'rgba(249, 115, 22, 0.6)', // orange
+  'rgba(236, 72, 153, 0.6)', // pink
+  'rgba(20, 184, 166, 0.6)', // teal
 ];
 
 // Get color based on usage percentage
 function getUsageColor(percentage: number): string {
-  if (percentage >= 90) return 'rgba(239, 68, 68, 0.6)';  // red
-  if (percentage >= 80) return 'rgba(234, 179, 8, 0.6)';  // yellow
+  if (percentage >= 90) return 'rgba(239, 68, 68, 0.6)'; // red
+  if (percentage >= 80) return 'rgba(234, 179, 8, 0.6)'; // yellow
   return 'rgba(34, 197, 94, 0.6)'; // green
 }
 
@@ -82,7 +82,9 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
 
   const aggregateMode = createMemo(() => props.mode === 'aggregate');
   const miniMode = createMemo(() => props.mode === 'mini');
-  const useStackedSegments = createMemo(() => hasMultipleDisks() && !aggregateMode() && !miniMode());
+  const useStackedSegments = createMemo(
+    () => hasMultipleDisks() && !aggregateMode() && !miniMode(),
+  );
 
   // Calculate total capacity across all disks
   const totalCapacity = createMemo(() => {
@@ -118,9 +120,12 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
       const usedPercent = (disk.used / total) * 100;
       const diskPercent = disk.total > 0 ? (disk.used / disk.total) * 100 : 0;
       // Use warning/critical colors for high usage, otherwise use the color palette
-      const color = diskPercent >= 90 ? getUsageColor(90) :
-        diskPercent >= 80 ? getUsageColor(80) :
-          SEGMENT_COLORS[idx % SEGMENT_COLORS.length];
+      const color =
+        diskPercent >= 90
+          ? getUsageColor(90)
+          : diskPercent >= 80
+            ? getUsageColor(80)
+            : SEGMENT_COLORS[idx % SEGMENT_COLORS.length];
       return {
         disk,
         widthPercent: Math.min(usedPercent, 100),
@@ -210,13 +215,15 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
     // Fallback for aggregate disk
     if (props.aggregateDisk && props.aggregateDisk.total > 0) {
       const percent = (props.aggregateDisk.used / props.aggregateDisk.total) * 100;
-      return [{
-        label: 'Total',
-        used: formatBytes(props.aggregateDisk.used),
-        total: formatBytes(props.aggregateDisk.total),
-        percent: formatPercent(percent),
-        color: getUsageColor(percent),
-      }];
+      return [
+        {
+          label: 'Total',
+          used: formatBytes(props.aggregateDisk.used),
+          total: formatBytes(props.aggregateDisk.total),
+          percent: formatPercent(percent),
+          color: getUsageColor(percent),
+        },
+      ];
     }
     return [];
   });
@@ -284,7 +291,10 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
                       style={{
                         width: `${segment.widthPercent}%`,
                         'background-color': segment.color,
-                        'border-right': idx() < segments().length - 1 ? '1px solid rgba(255,255,255,0.3)' : 'none',
+                        'border-right':
+                          idx() < segments().length - 1
+                            ? '1px solid rgba(255,255,255,0.3)'
+                            : 'none',
                       }}
                     />
                   )}
@@ -349,7 +359,10 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
             <For each={miniDisks()}>
               {(disk) => (
                 <div class="flex flex-col items-stretch gap-0.5">
-                  <span class="text-[8px] text-gray-500 dark:text-gray-400 truncate" title={disk.label}>
+                  <span
+                    class="text-[8px] text-gray-500 dark:text-gray-400 truncate"
+                    title={disk.label}
+                  >
                     {disk.label}
                   </span>
                   <div class="relative h-2.5 rounded-sm bg-gray-300/70 dark:bg-gray-500/70 overflow-hidden">
@@ -385,12 +398,12 @@ export function StackedDiskBar(props: StackedDiskBarProps) {
               </div>
               <For each={tooltipContent()}>
                 {(item, idx) => (
-                  <div class="flex flex-col gap-1 py-0.5" classList={{ 'border-t border-gray-700/50': idx() > 0 }}>
+                  <div
+                    class="flex flex-col gap-1 py-0.5"
+                    classList={{ 'border-t border-gray-700/50': idx() > 0 }}
+                  >
                     <div class="flex justify-between gap-3">
-                      <span
-                        class="truncate max-w-[100px]"
-                        style={{ color: item.color }}
-                      >
+                      <span class="truncate max-w-[100px]" style={{ color: item.color }}>
                         {item.label}
                       </span>
                       <span class="whitespace-nowrap text-gray-300">

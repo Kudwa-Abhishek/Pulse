@@ -35,7 +35,6 @@ interface NodeModalProps {
   onToggleTemperatureMonitoring?: (enabled: boolean) => Promise<void> | void;
 }
 
-
 const deriveNameFromHost = (host: string): string => {
   let value = host.trim();
   if (!value) {
@@ -181,11 +180,11 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
     const pmgConfig =
       node.type === 'pmg'
         ? (node as NodeConfig & {
-          monitorMailStats?: boolean;
-          monitorQueues?: boolean;
-          monitorQuarantine?: boolean;
-          monitorDomainStats?: boolean;
-        })
+            monitorMailStats?: boolean;
+            monitorQueues?: boolean;
+            monitorQuarantine?: boolean;
+            monitorDomainStats?: boolean;
+          })
         : undefined;
 
     const formSource: ReturnType<typeof getCleanFormData> = {
@@ -202,11 +201,12 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
       verifySSL: node.verifySSL ?? true,
       monitorPhysicalDisks:
         node.type === 'pve'
-          ? (node as NodeConfig & { monitorPhysicalDisks?: boolean }).monitorPhysicalDisks ?? true
+          ? ((node as NodeConfig & { monitorPhysicalDisks?: boolean }).monitorPhysicalDisks ?? true)
           : false,
       physicalDiskPollingMinutes:
         node.type === 'pve'
-          ? (node as NodeConfig & { physicalDiskPollingMinutes?: number }).physicalDiskPollingMinutes ?? 5
+          ? ((node as NodeConfig & { physicalDiskPollingMinutes?: number })
+              .physicalDiskPollingMinutes ?? 5)
           : 5,
       monitorMailStats: pmgConfig?.monitorMailStats ?? true,
       monitorQueues: pmgConfig?.monitorQueues ?? true,
@@ -494,7 +494,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                           class={controlClass()}
                         />
                         <p class={formHelpText}>
-                          Required and must be unique. We can auto-fill it from the Host URL if you leave it blank.
+                          Required and must be unique. We can auto-fill it from the Host URL if you
+                          leave it blank.
                         </p>
                       </div>
 
@@ -530,7 +531,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
 
                       <div class={formField}>
                         <label class={labelClass('flex items-center gap-1')}>
-                          Guest URL <span class="text-gray-500 text-xs font-normal">(Optional)</span>
+                          Guest URL{' '}
+                          <span class="text-gray-500 text-xs font-normal">(Optional)</span>
                         </label>
                         <input
                           type="text"
@@ -546,7 +548,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                           class={controlClass()}
                         />
                         <p class={formHelpText}>
-                          Optional guest-accessible URL for navigation. If specified, this URL will be used when opening the web UI instead of the Host URL.
+                          Optional guest-accessible URL for navigation. If specified, this URL will
+                          be used when opening the web UI instead of the Host URL.
                         </p>
                       </div>
                     </div>
@@ -598,9 +601,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                       </div>
                       <Show when={props.nodeType === 'pmg'}>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
-                          Proxmox Mail Gateway does not support API tokens. Use a service account with
-                          password authentication (for example <code>root@pam</code> or a dedicated{' '}
-                          <code>api@pmg</code> user).
+                          Proxmox Mail Gateway does not support API tokens. Use a service account
+                          with password authentication (for example <code>root@pam</code> or a
+                          dedicated <code>api@pmg</code> user).
                         </p>
                       </Show>
                     </div>
@@ -682,10 +685,11 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'agent')}
-                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'agent'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'agent'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   Agent Install
                                   <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-semibold bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 rounded">
@@ -695,20 +699,22 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'auto')}
-                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'auto'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'auto'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   API Only
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'manual')}
-                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'manual'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'manual'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   Manual
                                 </button>
@@ -718,13 +724,16 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                               <Show when={formData().setupMode === 'agent'}>
                                 <div class="space-y-3">
                                   <p class="text-xs text-gray-600 dark:text-gray-400">
-                                    Install the Pulse agent on your Proxmox node. This single command sets everything up:
+                                    Install the Pulse agent on your Proxmox node. This single
+                                    command sets everything up:
                                   </p>
                                   <ul class="text-xs text-gray-600 dark:text-gray-400 list-disc list-inside space-y-1">
                                     <li>Creates monitoring user and API token automatically</li>
                                     <li>Registers the node with Pulse</li>
                                     <li>Enables temperature monitoring (no SSH required)</li>
-                                    <li>Enables Pulse Patrol automation for managing VMs/containers</li>
+                                    <li>
+                                      Enables Pulse Patrol automation for managing VMs/containers
+                                    </li>
                                   </ul>
                                   <p class="text-blue-800 dark:text-blue-200 font-medium">
                                     Run this command on your Proxmox VE node:
@@ -742,19 +751,24 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                             enableProxmox: true,
                                           });
 
-
                                           if (data.command) {
                                             setAgentInstallCommand(data.command);
                                             const copied = await copyToClipboard(data.command);
                                             if (copied) {
-                                              notificationStore.success('Command copied! Run it on your Proxmox node.');
+                                              notificationStore.success(
+                                                'Command copied! Run it on your Proxmox node.',
+                                              );
                                             } else {
-                                              notificationStore.error('Failed to copy to clipboard');
+                                              notificationStore.error(
+                                                'Failed to copy to clipboard',
+                                              );
                                             }
                                           }
                                         } catch (error) {
                                           logger.error('[Agent Install] Error:', error);
-                                          notificationStore.error('Failed to generate install command');
+                                          notificationStore.error(
+                                            'Failed to generate install command',
+                                          );
                                         } finally {
                                           setLoadingAgentCommand(false);
                                         }
@@ -762,15 +776,48 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                       class="absolute top-2 right-2 p-1.5 text-gray-400 hover:text-gray-200 bg-gray-700 rounded-md transition-colors disabled:opacity-50"
                                       title="Copy command"
                                     >
-                                      <Show when={loadingAgentCommand()} fallback={
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
-                                        </svg>
-                                      }>
-                                        <svg class="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                          <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
-                                          <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+                                      <Show
+                                        when={loadingAgentCommand()}
+                                        fallback={
+                                          <svg
+                                            width="16"
+                                            height="16"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                          >
+                                            <rect
+                                              x="9"
+                                              y="9"
+                                              width="13"
+                                              height="13"
+                                              rx="2"
+                                              ry="2"
+                                            ></rect>
+                                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+                                          </svg>
+                                        }
+                                      >
+                                        <svg
+                                          class="animate-spin"
+                                          width="16"
+                                          height="16"
+                                          viewBox="0 0 24 24"
+                                          fill="none"
+                                          stroke="currentColor"
+                                          stroke-width="2"
+                                        >
+                                          <circle
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke-opacity="0.25"
+                                          ></circle>
+                                          <path
+                                            d="M12 2a10 10 0 0 1 10 10"
+                                            stroke-linecap="round"
+                                          ></path>
                                         </svg>
                                       </Show>
                                     </button>
@@ -788,7 +835,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                     </Show>
                                   </div>
                                   <p class="text-[11px] text-gray-500 dark:text-gray-400 italic">
-                                    The node will appear in Pulse automatically after the agent starts.
+                                    The node will appear in Pulse automatically after the agent
+                                    starts.
                                   </p>
                                 </div>
                               </Show>
@@ -797,8 +845,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                               <Show when={formData().setupMode === 'auto'}>
                                 <div class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 mb-3 dark:border-amber-700 dark:bg-amber-900/20">
                                   <p class="text-xs text-amber-800 dark:text-amber-200">
-                                    <strong>Limited functionality:</strong> API-only mode does not include temperature monitoring or Pulse Patrol automation.
-                                    For full functionality, use the Agent Install tab instead.
+                                    <strong>Limited functionality:</strong> API-only mode does not
+                                    include temperature monitoring or Pulse Patrol automation. For
+                                    full functionality, use the Agent Install tab instead.
                                   </p>
                                 </div>
                                 <p class="text-blue-800 dark:text-blue-200">
@@ -816,13 +865,18 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                           // Check if host is populated
                                           if (!formData().host || formData().host.trim() === '') {
                                             logger.debug('[Quick Setup] No host entered');
-                                            notificationStore.error('Please enter the Host URL first');
+                                            notificationStore.error(
+                                              'Please enter the Host URL first',
+                                            );
                                             return;
                                           }
 
-                                          logger.debug('[Quick Setup] Generating setup URL for host', {
-                                            host: formData().host,
-                                          });
+                                          logger.debug(
+                                            '[Quick Setup] Generating setup URL for host',
+                                            {
+                                              host: formData().host,
+                                            },
+                                          );
                                           // Always regenerate URL when host changes
                                           const { apiFetch } = await import('@/utils/apiClient');
                                           const response = await apiFetch('/api/setup-script-url', {
@@ -844,19 +898,29 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                             logger.debug('[Quick Setup] Setup data received', data);
 
                                             setQuickSetupToken(data.setupToken ?? '');
-                                            setQuickSetupExpiry(typeof data.expires === 'number' ? data.expires : null);
+                                            setQuickSetupExpiry(
+                                              typeof data.expires === 'number'
+                                                ? data.expires
+                                                : null,
+                                            );
 
                                             // Backend returns url, command, and expires
                                             // Just copy the command - don't show the modal
                                             if (data.command) {
-                                              logger.debug('[Quick Setup] Copying command to clipboard');
+                                              logger.debug(
+                                                '[Quick Setup] Copying command to clipboard',
+                                              );
                                               setQuickSetupCommand(data.command);
                                               const copied = await copyToClipboard(data.command);
                                               logger.debug('[Quick Setup] Copy result', copied);
                                               if (copied) {
-                                                notificationStore.success('Command copied to clipboard! Paste the setup token shown below when prompted.');
+                                                notificationStore.success(
+                                                  'Command copied to clipboard! Paste the setup token shown below when prompted.',
+                                                );
                                               } else {
-                                                notificationStore.error('Failed to copy to clipboard');
+                                                notificationStore.error(
+                                                  'Failed to copy to clipboard',
+                                                );
                                               }
                                             } else {
                                               logger.debug('[Quick Setup] No command in response');
@@ -963,9 +1027,7 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                           try {
                                             const hostValue = formData().host || '';
                                             const encodedHost = encodeURIComponent(hostValue);
-                                            const pulseUrl = encodeURIComponent(
-                                              getPulseBaseUrl(),
-                                            );
+                                            const pulseUrl = encodeURIComponent(getPulseBaseUrl());
                                             const scriptUrl = `/api/setup-script?type=pve&host=${encodedHost}&pulse_url=${pulseUrl}&backup_perms=true`;
 
                                             // Fetch the script using the current session
@@ -1146,7 +1208,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                       </code>
                                     </div>
                                     <p class="text-amber-600 dark:text-amber-400 text-xs mt-1">
-                                      Important: Copy the token value immediately - it won't be shown again!
+                                      Important: Copy the token value immediately - it won't be
+                                      shown again!
                                     </p>
                                   </div>
 
@@ -1232,9 +1295,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                     </div>
                                     <p class="text-gray-600 dark:text-gray-400 text-xs mt-1">
                                       Note: PVEAuditor gives read-only API access. PulseMonitor adds
-                                      Sys.Audit plus either VM.Monitor (PVE 8) or VM.GuestAgent.Audit
-                                      (PVE 9+) for disk and guest metrics. PVEDatastoreAdmin on
-                                      /storage adds backup visibility.
+                                      Sys.Audit plus either VM.Monitor (PVE 8) or
+                                      VM.GuestAgent.Audit (PVE 9+) for disk and guest metrics.
+                                      PVEDatastoreAdmin on /storage adds backup visibility.
                                     </p>
                                   </div>
 
@@ -1268,31 +1331,36 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'agent')}
-                                  class={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'agent'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'agent'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   Agent Install
-                                  <span class="text-[10px] px-1.5 py-0.5 bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 rounded">Recommended</span>
+                                  <span class="text-[10px] px-1.5 py-0.5 bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300 rounded">
+                                    Recommended
+                                  </span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'auto')}
-                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'auto'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'auto'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   API Only
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => updateField('setupMode', 'manual')}
-                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${formData().setupMode === 'manual'
-                                    ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
-                                    : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
-                                    }`}
+                                  class={`inline-flex items-center px-3 py-1.5 text-sm font-medium rounded-md border border-transparent transition-colors ${
+                                    formData().setupMode === 'manual'
+                                      ? 'bg-white dark:bg-gray-800 text-blue-600 dark:text-blue-300 border-gray-300 dark:border-gray-600 shadow-sm'
+                                      : 'text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-300 hover:bg-gray-200/60 dark:hover:bg-gray-700/60'
+                                  }`}
                                 >
                                   Manual Setup
                                 </button>
@@ -1302,10 +1370,13 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                               <Show when={formData().setupMode === 'agent'}>
                                 <div class="space-y-3">
                                   <p class="text-xs text-gray-600 dark:text-gray-400">
-                                    Install the Pulse agent on your Proxmox Backup Server. This is the recommended method as it provides:
+                                    Install the Pulse agent on your Proxmox Backup Server. This is
+                                    the recommended method as it provides:
                                   </p>
                                   <ul class="text-xs text-gray-600 dark:text-gray-400 list-disc list-inside space-y-1">
-                                    <li>One-command setup (creates API user and token automatically)</li>
+                                    <li>
+                                      One-command setup (creates API user and token automatically)
+                                    </li>
                                     <li>Built-in temperature monitoring (no SSH required)</li>
                                     <li>Pulse features (execute commands via Pulse Assistant)</li>
                                     <li>Automatic reconnection on network issues</li>
@@ -1321,26 +1392,39 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                           setLoadingAgentCommand(true);
                                           setAgentCommandError(null);
                                           const { apiFetch } = await import('@/utils/apiClient');
-                                          const response = await apiFetch('/api/agent-install-command', {
-                                            method: 'POST',
-                                            headers: { 'Content-Type': 'application/json' },
-                                            body: JSON.stringify({ type: 'pbs' }),
-                                          });
+                                          const response = await apiFetch(
+                                            '/api/agent-install-command',
+                                            {
+                                              method: 'POST',
+                                              headers: { 'Content-Type': 'application/json' },
+                                              body: JSON.stringify({ type: 'pbs' }),
+                                            },
+                                          );
                                           if (!response.ok) {
-                                            throw new Error(`Failed to generate command: ${response.status}`);
+                                            throw new Error(
+                                              `Failed to generate command: ${response.status}`,
+                                            );
                                           }
                                           const data = await response.json();
                                           if (data.command) {
                                             setAgentInstallCommand(data.command);
                                             const copied = await copyToClipboard(data.command);
                                             if (copied) {
-                                              notificationStore.success('Command copied to clipboard');
+                                              notificationStore.success(
+                                                'Command copied to clipboard',
+                                              );
                                             }
                                           }
                                         } catch (error) {
                                           logger.error('[Agent Install] Error:', error);
-                                          setAgentCommandError(error instanceof Error ? error.message : 'Failed to generate command');
-                                          notificationStore.error('Failed to generate install command');
+                                          setAgentCommandError(
+                                            error instanceof Error
+                                              ? error.message
+                                              : 'Failed to generate command',
+                                          );
+                                          notificationStore.error(
+                                            'Failed to generate install command',
+                                          );
                                         } finally {
                                           setLoadingAgentCommand(false);
                                         }
@@ -1349,26 +1433,58 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                       title="Copy to clipboard"
                                       disabled={loadingAgentCommand()}
                                     >
-                                      <Show when={loadingAgentCommand()} fallback={
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                        </svg>
-                                      }>
-                                        <svg class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                      <Show
+                                        when={loadingAgentCommand()}
+                                        fallback={
+                                          <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            class="h-4 w-4"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                          >
+                                            <path
+                                              stroke-linecap="round"
+                                              stroke-linejoin="round"
+                                              stroke-width="2"
+                                              d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                            />
+                                          </svg>
+                                        }
+                                      >
+                                        <svg
+                                          class="animate-spin h-4 w-4"
+                                          xmlns="http://www.w3.org/2000/svg"
+                                          fill="none"
+                                          viewBox="0 0 24 24"
+                                        >
+                                          <circle
+                                            class="opacity-25"
+                                            cx="12"
+                                            cy="12"
+                                            r="10"
+                                            stroke="currentColor"
+                                            stroke-width="4"
+                                          ></circle>
+                                          <path
+                                            class="opacity-75"
+                                            fill="currentColor"
+                                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                          ></path>
                                         </svg>
                                       </Show>
                                     </button>
                                     <code class="text-green-400 whitespace-pre-wrap break-all pr-10">
-                                      {agentInstallCommand() || 'Click the copy button to generate and copy the install command'}
+                                      {agentInstallCommand() ||
+                                        'Click the copy button to generate and copy the install command'}
                                     </code>
                                   </div>
                                   <Show when={agentCommandError()}>
                                     <p class="text-xs text-red-500">{agentCommandError()}</p>
                                   </Show>
                                   <p class="text-xs text-gray-500 dark:text-gray-500">
-                                    The node will automatically appear in Pulse once the agent connects.
+                                    The node will automatically appear in Pulse once the agent
+                                    connects.
                                   </p>
                                 </div>
                               </Show>
@@ -1389,7 +1505,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                           try {
                                             // Check if host is populated
                                             if (!formData().host || formData().host.trim() === '') {
-                                              notificationStore.error('Please enter the Host URL first');
+                                              notificationStore.error(
+                                                'Please enter the Host URL first',
+                                              );
                                               return;
                                             }
 
@@ -1413,13 +1531,19 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                               if (data.command) {
                                                 setQuickSetupCommand(data.command);
                                                 if (await copyToClipboard(data.command)) {
-                                                  notificationStore.success('Command copied to clipboard!');
+                                                  notificationStore.success(
+                                                    'Command copied to clipboard!',
+                                                  );
                                                 } else {
-                                                  notificationStore.error('Failed to copy to clipboard');
+                                                  notificationStore.error(
+                                                    'Failed to copy to clipboard',
+                                                  );
                                                 }
                                               }
                                             } else {
-                                              notificationStore.error('Failed to generate setup URL');
+                                              notificationStore.error(
+                                                'Failed to generate setup URL',
+                                              );
                                             }
                                           } catch (error) {
                                             logger.error('Failed to copy command:', error);
@@ -1517,9 +1641,7 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                                           try {
                                             const hostValue = formData().host || '';
                                             const encodedHost = encodeURIComponent(hostValue);
-                                            const pulseUrl = encodeURIComponent(
-                                              getPulseBaseUrl(),
-                                            );
+                                            const pulseUrl = encodeURIComponent(getPulseBaseUrl());
                                             const scriptUrl = `/api/setup-script?type=pbs&host=${encodedHost}&pulse_url=${pulseUrl}`;
 
                                             // Fetch the script using the current session
@@ -1828,17 +1950,30 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                           <Show when={props.nodeType === 'pmg'}>
                             <div class="space-y-3 text-xs text-gray-700 dark:text-gray-200">
                               <p>
-                                Generate a dedicated API token in <strong>Configuration → API Tokens</strong> on your
-                                Mail Gateway. We recommend creating a service user such as <code class="font-mono">pulse-monitor@pmg</code>
+                                Generate a dedicated API token in{' '}
+                                <strong>Configuration → API Tokens</strong> on your Mail Gateway. We
+                                recommend creating a service user such as{' '}
+                                <code class="font-mono">pulse-monitor@pmg</code>
                                 with <em>Auditor</em> privileges.
                               </p>
                               <ol class="list-decimal ml-4 space-y-1">
-                                <li>Click <em>Add</em> and choose the service user (or create one if needed).</li>
-                                <li>Enable <em>Privilege Separation</em> and assign the <em>Auditor</em> role.</li>
-                                <li>Copy the generated Token ID (e.g. <code class="font-mono">pulse-monitor@pmg!pulse-edge</code>) and the secret value into the fields below.</li>
+                                <li>
+                                  Click <em>Add</em> and choose the service user (or create one if
+                                  needed).
+                                </li>
+                                <li>
+                                  Enable <em>Privilege Separation</em> and assign the{' '}
+                                  <em>Auditor</em> role.
+                                </li>
+                                <li>
+                                  Copy the generated Token ID (e.g.{' '}
+                                  <code class="font-mono">pulse-monitor@pmg!pulse-edge</code>) and
+                                  the secret value into the fields below.
+                                </li>
                               </ol>
                               <p class="text-xs text-gray-500 dark:text-gray-400">
-                                Pulse only requires read-only access. Avoid granting administrator permissions to the token.
+                                Pulse only requires read-only access. Avoid granting administrator
+                                permissions to the token.
                               </p>
                             </div>
                           </Show>
@@ -1957,14 +2092,19 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                       <div class="rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
                         <div class="flex items-start justify-between gap-3">
                           <div>
-                            <p class="font-medium text-gray-900 dark:text-gray-100">Monitor physical disk health (SMART)</p>
+                            <p class="font-medium text-gray-900 dark:text-gray-100">
+                              Monitor physical disk health (SMART)
+                            </p>
                             <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                              This will spin up idle HDDs; leave disabled if you rely on drive standby.
+                              This will spin up idle HDDs; leave disabled if you rely on drive
+                              standby.
                             </p>
                           </div>
                           <TogglePrimitive
                             checked={formData().monitorPhysicalDisks}
-                            onChange={(event) => updateField('monitorPhysicalDisks', event.currentTarget.checked)}
+                            onChange={(event) =>
+                              updateField('monitorPhysicalDisks', event.currentTarget.checked)
+                            }
                             ariaLabel={
                               formData().monitorPhysicalDisks
                                 ? 'Disable physical disk monitoring'
@@ -1974,11 +2114,18 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         </div>
                         <Show when={formData().monitorPhysicalDisks}>
                           <div class="mt-3 flex items-center gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
-                            <label class="text-xs text-gray-600 dark:text-gray-400">Poll every</label>
+                            <label class="text-xs text-gray-600 dark:text-gray-400">
+                              Poll every
+                            </label>
                             <select
                               class="rounded border border-gray-300 bg-white px-2 py-1 text-xs text-gray-700 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200"
                               value={formData().physicalDiskPollingMinutes}
-                              onChange={(e) => updateField('physicalDiskPollingMinutes', parseInt(e.currentTarget.value, 10))}
+                              onChange={(e) =>
+                                updateField(
+                                  'physicalDiskPollingMinutes',
+                                  parseInt(e.currentTarget.value, 10),
+                                )
+                              }
                             >
                               <option value={5}>5 minutes</option>
                               <option value={15}>15 minutes</option>
@@ -1993,9 +2140,13 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         <div class="rounded-lg border border-gray-200 bg-white p-3 text-sm text-gray-700 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200">
                           <div class="flex items-start justify-between gap-3">
                             <div>
-                              <p class="font-medium text-gray-900 dark:text-gray-100">Temperature monitoring</p>
+                              <p class="font-medium text-gray-900 dark:text-gray-100">
+                                Temperature monitoring
+                              </p>
                               <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                Uses the Pulse sensors key or proxy to read CPU/NVMe temperatures for this node. Disable if you don't need temperature data or haven't deployed the proxy yet.
+                                Uses the Pulse sensors key or proxy to read CPU/NVMe temperatures
+                                for this node. Disable if you don't need temperature data or haven't
+                                deployed the proxy yet.
                               </p>
                             </div>
                             <TogglePrimitive
@@ -2003,7 +2154,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                               onChange={(event) => {
                                 props.onToggleTemperatureMonitoring?.(event.currentTarget.checked);
                               }}
-                              disabled={props.savingTemperatureSetting || props.temperatureMonitoringLocked}
+                              disabled={
+                                props.savingTemperatureSetting || props.temperatureMonitoringLocked
+                              }
                               ariaLabel={
                                 temperatureMonitoringEnabledValue()
                                   ? 'Disable temperature monitoring'
@@ -2013,12 +2166,15 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                           </div>
                           <Show when={!temperatureMonitoringEnabledValue()}>
                             <p class="mt-3 rounded border border-blue-200 bg-blue-50 p-2 text-xs text-blue-700 dark:border-blue-700 dark:bg-blue-900/20 dark:text-blue-200">
-                              Pulse will skip SSH temperature polling for this node. Existing dashboard readings will stop refreshing.
+                              Pulse will skip SSH temperature polling for this node. Existing
+                              dashboard readings will stop refreshing.
                             </p>
                           </Show>
                           <Show when={props.temperatureMonitoringLocked}>
                             <p class="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
-                              Locked by environment variables. Remove the override (ENABLE_TEMPERATURE_MONITORING) and restart Pulse to manage it in the UI.
+                              Locked by environment variables. Remove the override
+                              (ENABLE_TEMPERATURE_MONITORING) and restart Pulse to manage it in the
+                              UI.
                             </p>
                           </Show>
                         </div>
@@ -2034,7 +2190,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         titleClass="text-gray-900 dark:text-gray-100"
                       />
                       <p class="text-xs text-gray-600 dark:text-gray-400">
-                        Control which PMG data sets Pulse ingests. Disable individual collectors if you want to limit API usage.
+                        Control which PMG data sets Pulse ingests. Disable individual collectors if
+                        you want to limit API usage.
                       </p>
 
                       <label class="flex items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
@@ -2062,7 +2219,8 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         <div>
                           <div>Queue health insights</div>
                           <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                            Track Postfix queue depth and rejection trends to spot delivery bottlenecks.
+                            Track Postfix queue depth and rejection trends to spot delivery
+                            bottlenecks.
                           </p>
                         </div>
                       </label>
@@ -2071,7 +2229,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         <input
                           type="checkbox"
                           checked={formData().monitorQuarantine}
-                          onChange={(e) => updateField('monitorQuarantine', e.currentTarget.checked)}
+                          onChange={(e) =>
+                            updateField('monitorQuarantine', e.currentTarget.checked)
+                          }
                           class={formCheckbox + ' mt-0.5'}
                         />
                         <div>
@@ -2086,7 +2246,9 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                         <input
                           type="checkbox"
                           checked={formData().monitorDomainStats}
-                          onChange={(e) => updateField('monitorDomainStats', e.currentTarget.checked)}
+                          onChange={(e) =>
+                            updateField('monitorDomainStats', e.currentTarget.checked)
+                          }
                           class={formCheckbox + ' mt-0.5'}
                         />
                         <div>
@@ -2111,12 +2273,13 @@ export const NodeModal: Component<NodeModalProps> = (props) => {
                     return null;
                   })()}
                   <div
-                    class={`mx-6 p-3 rounded-lg text-sm ${testResult()?.status === 'success'
-                      ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
-                      : testResult()?.status === 'warning'
-                        ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
-                        : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
-                      }`}
+                    class={`mx-6 p-3 rounded-lg text-sm ${
+                      testResult()?.status === 'success'
+                        ? 'bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200'
+                        : testResult()?.status === 'warning'
+                          ? 'bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200'
+                          : 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200'
+                    }`}
                   >
                     <div class="flex items-start gap-2">
                       <Show when={testResult()?.status === 'success'}>

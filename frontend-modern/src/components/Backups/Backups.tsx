@@ -14,9 +14,9 @@ const Backups: Component = () => {
   const hasBackupData = () =>
     Boolean(
       state.backups?.pve?.guestSnapshots?.length ||
-        state.backups?.pve?.storageBackups?.length ||
-        state.backups?.pbs?.length ||
-        state.backups?.pmg?.length,
+      state.backups?.pve?.storageBackups?.length ||
+      state.backups?.pbs?.length ||
+      state.backups?.pmg?.length,
     );
 
   const allWarnings = () => {
@@ -45,8 +45,7 @@ const Backups: Component = () => {
               <For each={allWarnings()}>
                 {(item) => (
                   <div class="text-sm text-amber-700 dark:text-amber-300">
-                    <span class="font-medium">{item.instance}:</span>{' '}
-                    <span>{item.warning}</span>
+                    <span class="font-medium">{item.instance}:</span> <span>{item.warning}</span>
                   </div>
                 )}
               </For>
@@ -56,9 +55,7 @@ const Backups: Component = () => {
       </Show>
 
       {/* Loading State */}
-      <Show
-        when={connected() && !initialDataReceived() && !hasBackupData()}
-      >
+      <Show when={connected() && !initialDataReceived() && !hasBackupData()}>
         <Card padding="lg">
           <EmptyState
             icon={

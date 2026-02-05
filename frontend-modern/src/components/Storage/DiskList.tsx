@@ -50,9 +50,7 @@ export const DiskList: Component<DiskListProps> = (props) => {
     if (props.selectedNode) {
       const node = state.nodes?.find((n) => n.id === props.selectedNode);
       if (node) {
-        disks = disks.filter(
-          (d) => d.instance === node.instance && d.node === node.name,
-        );
+        disks = disks.filter((d) => d.instance === node.instance && d.node === node.name);
       }
     }
 
@@ -80,9 +78,7 @@ export const DiskList: Component<DiskListProps> = (props) => {
     const healthValue = (disk.health || '').trim();
     const normalizedHealth = healthValue.toUpperCase();
     const isHealthy =
-      normalizedHealth === 'PASSED' ||
-      normalizedHealth === 'OK' ||
-      normalizedHealth === 'GOOD';
+      normalizedHealth === 'PASSED' || normalizedHealth === 'OK' || normalizedHealth === 'GOOD';
 
     if (isHealthy) {
       // Check wearout for SSDs
@@ -130,7 +126,7 @@ export const DiskList: Component<DiskListProps> = (props) => {
   // Get selected node name for display
   const selectedNodeName = createMemo(() => {
     if (!props.selectedNode) return null;
-    const node = state.nodes?.find(n => n.id === props.selectedNode);
+    const node = state.nodes?.find((n) => n.id === props.selectedNode);
     return node?.name || null;
   });
 
@@ -158,7 +154,8 @@ export const DiskList: Component<DiskListProps> = (props) => {
               fallback={
                 <div class="mt-4 p-4 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-left">
                   <p class="text-sm text-gray-600 dark:text-gray-400">
-                    No Proxmox nodes configured. Add a Proxmox VE cluster in Settings to monitor physical disks.
+                    No Proxmox nodes configured. Add a Proxmox VE cluster in Settings to monitor
+                    physical disks.
                   </p>
                 </div>
               }
@@ -168,8 +165,14 @@ export const DiskList: Component<DiskListProps> = (props) => {
                   Physical disk monitoring requirements:
                 </p>
                 <ol class="text-xs text-blue-800 dark:text-blue-200 space-y-1.5 ml-4 list-decimal">
-                  <li>Enable "Monitor physical disk health (SMART)" in Settings → Proxmox Nodes (Advanced)</li>
-                  <li>Enable SMART monitoring in Proxmox VE at Datacenter → Node → System → Advanced → "Monitor physical disk health"</li>
+                  <li>
+                    Enable "Monitor physical disk health (SMART)" in Settings → Proxmox Nodes
+                    (Advanced)
+                  </li>
+                  <li>
+                    Enable SMART monitoring in Proxmox VE at Datacenter → Node → System → Advanced →
+                    "Monitor physical disk health"
+                  </li>
                   <li>Wait 5 minutes for Proxmox to collect SMART data</li>
                 </ol>
                 <p class="text-xs text-blue-700 dark:text-blue-300 mt-3 italic">
@@ -184,7 +187,7 @@ export const DiskList: Component<DiskListProps> = (props) => {
       <Show when={filteredDisks().length > 0}>
         <Card padding="none" tone="glass" class="overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full" style={{ "min-width": "800px" }}>
+            <table class="w-full" style={{ 'min-width': '800px' }}>
               <thead>
                 <tr class="bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-300 border-b border-gray-200 dark:border-gray-600">
                   <th class="px-1 py-1.5 text-left text-[11px] sm:text-xs font-medium uppercase tracking-wider w-[10%]">
@@ -237,8 +240,18 @@ export const DiskList: Component<DiskListProps> = (props) => {
                               <div
                                 class={`cursor-pointer transition-transform duration-200 ${isSelected() ? 'rotate-90' : ''}`}
                               >
-                                <svg class="w-3.5 h-3.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                <svg
+                                  class="w-3.5 h-3.5 text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M9 5l7 7-7 7"
+                                  />
                                 </svg>
                               </div>
                               <span class="font-medium text-gray-900 dark:text-gray-100">
@@ -280,7 +293,10 @@ export const DiskList: Component<DiskListProps> = (props) => {
                               {health.text}
                             </span>
                             <Show when={warning}>
-                              <span class="ml-1 text-yellow-500 dark:text-yellow-400" title="SMART warning: critical counters non-zero">
+                              <span
+                                class="ml-1 text-yellow-500 dark:text-yellow-400"
+                                title="SMART warning: critical counters non-zero"
+                              >
                                 &#9888;
                               </span>
                             </Show>
@@ -292,14 +308,15 @@ export const DiskList: Component<DiskListProps> = (props) => {
                             >
                               <div class="relative w-24 h-3.5 rounded overflow-hidden bg-gray-200 dark:bg-gray-600">
                                 <div
-                                  class={`absolute top-0 left-0 h-full ${disk.wearout >= 50
-                                    ? 'bg-green-500/60 dark:bg-green-500/50'
-                                    : disk.wearout >= 20
-                                      ? 'bg-yellow-500/60 dark:bg-yellow-500/50'
-                                      : disk.wearout >= 10
-                                        ? 'bg-orange-500/60 dark:bg-orange-500/50'
-                                        : 'bg-red-500/60 dark:bg-red-500/50'
-                                    }`}
+                                  class={`absolute top-0 left-0 h-full ${
+                                    disk.wearout >= 50
+                                      ? 'bg-green-500/60 dark:bg-green-500/50'
+                                      : disk.wearout >= 20
+                                        ? 'bg-yellow-500/60 dark:bg-yellow-500/50'
+                                        : disk.wearout >= 10
+                                          ? 'bg-orange-500/60 dark:bg-orange-500/50'
+                                          : 'bg-red-500/60 dark:bg-red-500/50'
+                                  }`}
                                   style={{ width: `${disk.wearout}%` }}
                                 />
                                 <span class="absolute inset-0 flex items-center justify-center text-[10px] font-medium text-gray-800 dark:text-gray-100 leading-none">
@@ -324,12 +341,13 @@ export const DiskList: Component<DiskListProps> = (props) => {
                               fallback={<span class="font-medium text-gray-400">-</span>}
                             >
                               <span
-                                class={`font-medium ${disk.temperature > 70
-                                  ? 'text-red-600 dark:text-red-400'
-                                  : disk.temperature > 60
-                                    ? 'text-yellow-600 dark:text-yellow-400'
-                                    : 'text-green-600 dark:text-green-400'
-                                  }`}
+                                class={`font-medium ${
+                                  disk.temperature > 70
+                                    ? 'text-red-600 dark:text-red-400'
+                                    : disk.temperature > 60
+                                      ? 'text-yellow-600 dark:text-yellow-400'
+                                      : 'text-green-600 dark:text-green-400'
+                                }`}
                               >
                                 {formatTemperature(disk.temperature)}
                               </span>
@@ -343,7 +361,10 @@ export const DiskList: Component<DiskListProps> = (props) => {
                         </tr>
                         <Show when={isSelected()}>
                           <tr>
-                            <td colSpan={10} class="bg-gray-50/50 dark:bg-gray-900/20 px-4 py-4 border-b border-gray-100 dark:border-gray-700 shadow-inner">
+                            <td
+                              colSpan={10}
+                              class="bg-gray-50/50 dark:bg-gray-900/20 px-4 py-4 border-b border-gray-100 dark:border-gray-700 shadow-inner"
+                            >
                               <DiskDetail disk={disk} />
                             </td>
                           </tr>

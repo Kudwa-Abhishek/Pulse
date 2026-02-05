@@ -93,8 +93,8 @@ describe('AIAPI', () => {
           message: 'msg',
           duration: '1m',
         },
-        () => undefined
-      )
+        () => undefined,
+      ),
     ).rejects.toThrow('backend error');
   });
 
@@ -114,8 +114,8 @@ describe('AIAPI', () => {
           message: 'msg',
           duration: '1m',
         },
-        () => undefined
-      )
+        () => undefined,
+      ),
     ).rejects.toThrow('No response body');
   });
 });

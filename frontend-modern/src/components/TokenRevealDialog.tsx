@@ -64,10 +64,10 @@ export const TokenRevealDialog: Component = () => {
           info.record?.prefix && info.record?.suffix
             ? `${info.record.prefix}…${info.record.suffix}`
             : info.record?.prefix
-            ? `${info.record.prefix}…`
-            : info.record?.suffix
-            ? `…${info.record.suffix}`
-            : null;
+              ? `${info.record.prefix}…`
+              : info.record?.suffix
+                ? `…${info.record.suffix}`
+                : null;
 
         return (
           <div class="fixed inset-0 z-[60] flex items-center justify-center px-4 py-6">
@@ -130,7 +130,8 @@ export const TokenRevealDialog: Component = () => {
                     </button>
                   </div>
                   <div class="text-xs text-gray-600 dark:text-gray-400">
-                    Label: <span class="font-semibold text-gray-800 dark:text-gray-200">{recordName}</span>
+                    Label:{' '}
+                    <span class="font-semibold text-gray-800 dark:text-gray-200">{recordName}</span>
                     <Show when={tokenHint}>
                       <span>
                         {' '}

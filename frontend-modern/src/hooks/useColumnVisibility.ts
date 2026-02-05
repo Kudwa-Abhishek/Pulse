@@ -1,7 +1,12 @@
 import { createMemo, Accessor } from 'solid-js';
 import type { JSX } from 'solid-js';
 import { usePersistentSignal } from './usePersistentSignal';
-import { useBreakpoint, type ColumnPriority, PRIORITY_BREAKPOINTS, type Breakpoint } from './useBreakpoint';
+import {
+  useBreakpoint,
+  type ColumnPriority,
+  PRIORITY_BREAKPOINTS,
+  type Breakpoint,
+} from './useBreakpoint';
 
 export interface ColumnDef {
   id: string;
@@ -9,7 +14,7 @@ export interface ColumnDef {
   icon?: JSX.Element; // Optional icon for compact column headers
   priority: ColumnPriority;
   toggleable?: boolean;
-  width?: string;      // Fixed width for consistent column sizing
+  width?: string; // Fixed width for consistent column sizing
   minWidth?: string;
   maxWidth?: string;
   flex?: number;
@@ -36,15 +41,16 @@ function breakpointIndex(bp: Breakpoint): number {
 export function useColumnVisibility(
   storageKey: string,
   columns: ColumnDef[],
-  defaultHidden: string[] = []
+  defaultHidden: string[] = [],
 ) {
   const { breakpoint } = useBreakpoint();
 
   // Get list of toggleable column IDs
-  const toggleableIds = columns.filter(c => c.toggleable).map(c => c.id);
+  const toggleableIds = columns.filter((c) => c.toggleable).map((c) => c.id);
 
   // Check if user has any saved preference
-  const hasUserPreference = typeof window !== 'undefined' && window.localStorage.getItem(storageKey) !== null;
+  const hasUserPreference =
+    typeof window !== 'undefined' && window.localStorage.getItem(storageKey) !== null;
 
   // Persist hidden columns to localStorage
   // Use defaultHidden only if no user preference exists yet
@@ -61,7 +67,7 @@ export function useColumnVisibility(
           return [];
         }
       },
-    }
+    },
   );
 
   // Check if a column is hidden by user preference
@@ -79,7 +85,7 @@ export function useColumnVisibility(
   const toggle = (id: string) => {
     const current = hiddenColumns();
     if (current.includes(id)) {
-      setHiddenColumns(current.filter(c => c !== id));
+      setHiddenColumns(current.filter((c) => c !== id));
     } else {
       setHiddenColumns([...current, id]);
     }
@@ -87,7 +93,7 @@ export function useColumnVisibility(
 
   // Show a column (remove from hidden)
   const show = (id: string) => {
-    setHiddenColumns(hiddenColumns().filter(c => c !== id));
+    setHiddenColumns(hiddenColumns().filter((c) => c !== id));
   };
 
   // Hide a column (add to hidden)
@@ -104,7 +110,7 @@ export function useColumnVisibility(
 
   // Compute visible columns based on breakpoint and user preferences
   const visibleColumns: Accessor<ColumnDef[]> = createMemo(() => {
-    return columns.filter(col => {
+    return columns.filter((col) => {
       // Always show essential columns regardless of breakpoint
       // However, check for toggle status later (removed early return)
 
@@ -121,7 +127,7 @@ export function useColumnVisibility(
   // Get columns that could be toggled at the current breakpoint
   // (i.e., screen is wide enough to show them)
   const availableToggles: Accessor<ColumnDef[]> = createMemo(() => {
-    return columns.filter(col => {
+    return columns.filter((col) => {
       if (!col.toggleable) return false;
       return hasSpaceForColumn(col);
     });
@@ -129,7 +135,7 @@ export function useColumnVisibility(
 
   // Check if a specific column is currently visible
   const isColumnVisible = (id: string): boolean => {
-    return visibleColumns().some(col => col.id === id);
+    return visibleColumns().some((col) => col.id === id);
   };
 
   return {

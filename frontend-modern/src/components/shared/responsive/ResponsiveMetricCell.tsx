@@ -88,9 +88,7 @@ export const ResponsiveMetricCell: Component<ResponsiveMetricCellProps> = (props
       <div class={props.class}>
         {/* Mobile: Colored percentage text */}
         <Show when={props.showMobile}>
-          <div class={`md:hidden text-xs text-center ${colorClass()}`}>
-            {displayLabel()}
-          </div>
+          <div class={`md:hidden text-xs text-center ${colorClass()}`}>{displayLabel()}</div>
         </Show>
 
         {/* Desktop: Full MetricBar with sparkline support */}
@@ -122,9 +120,7 @@ export const MetricText: Component<{
   const colorClass = createMemo(() => getMetricColorClass(props.value, props.type));
 
   return (
-    <span class={`text-xs text-center ${colorClass()} ${props.class || ''}`}>
-      {displayLabel()}
-    </span>
+    <span class={`text-xs text-center ${colorClass()} ${props.class || ''}`}>{displayLabel()}</span>
   );
 };
 
@@ -156,9 +152,7 @@ export const DualMetricCell: Component<{
   );
 
   const defaultMobileContent = (
-    <div class={`text-xs text-center ${colorClass()}`}>
-      {displayLabel()}
-    </div>
+    <div class={`text-xs text-center ${colorClass()}`}>{displayLabel()}</div>
   );
 
   const defaultDesktopContent = (

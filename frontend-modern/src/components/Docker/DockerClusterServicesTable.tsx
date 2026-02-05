@@ -41,11 +41,7 @@ const STATUS_PRIORITY: Record<string, number> = {
 
 const parseSearchTerm = (term?: string): string[] => {
   if (!term) return [];
-  return term
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
+  return term.trim().toLowerCase().split(/\s+/).filter(Boolean);
 };
 
 const serviceMatchesSearch = (service: ClusterService, tokens: string[]): boolean => {
@@ -71,10 +67,10 @@ const ClusterGroupHeader: Component<{
   onToggle: () => void;
 }> = (props) => {
   const managerCount = createMemo(
-    () => props.cluster.hosts.filter((h) => h.swarm?.nodeRole === 'manager').length
+    () => props.cluster.hosts.filter((h) => h.swarm?.nodeRole === 'manager').length,
   );
   const workerCount = createMemo(
-    () => props.cluster.hosts.filter((h) => h.swarm?.nodeRole === 'worker').length
+    () => props.cluster.hosts.filter((h) => h.swarm?.nodeRole === 'worker').length,
   );
 
   return (
@@ -171,7 +167,10 @@ const ServiceRow: Component<{ service: ClusterService }> = (props) => {
             {props.service.service.name}
           </span>
           <Show when={props.service.service.image}>
-            <span class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]" title={props.service.service.image || undefined}>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 truncate max-w-[200px]"
+              title={props.service.service.image || undefined}
+            >
               {getShortImageName(props.service.service.image)}
             </span>
           </Show>
@@ -289,15 +288,13 @@ const ClusterSection: Component<{
 };
 
 export const DockerClusterServicesTable: Component<DockerClusterServicesTableProps> = (props) => {
-  const [sortKey, setSortKey] = usePersistentSignal<SortKey>(
-    'dockerClusterSortKey',
-    'name',
-    { deserialize: (v) => (SORT_KEYS.includes(v as SortKey) ? (v as SortKey) : 'name') }
-  );
+  const [sortKey, setSortKey] = usePersistentSignal<SortKey>('dockerClusterSortKey', 'name', {
+    deserialize: (v) => (SORT_KEYS.includes(v as SortKey) ? (v as SortKey) : 'name'),
+  });
   const [sortDirection, setSortDirection] = usePersistentSignal<SortDirection>(
     'dockerClusterSortDirection',
     'asc',
-    { deserialize: (v) => (v === 'asc' || v === 'desc' ? v : 'asc') }
+    { deserialize: (v) => (v === 'asc' || v === 'desc' ? v : 'asc') },
   );
 
   const handleSort = (key: SortKey) => {
@@ -331,7 +328,7 @@ export const DockerClusterServicesTable: Component<DockerClusterServicesTablePro
   });
 
   const totalServices = createMemo(() =>
-    clustersWithServices().reduce((sum, c) => sum + c.services.length, 0)
+    clustersWithServices().reduce((sum, c) => sum + c.services.length, 0),
   );
 
   return (
